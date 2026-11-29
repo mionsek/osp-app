@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:osp_app/models/dpa_consent.dart';
 import 'package:osp_app/services/auth_service.dart';
 import 'package:osp_app/services/database_service.dart';
 import 'package:osp_app/services/sync_service.dart';
@@ -56,6 +57,15 @@ class FakeServerAuth implements AuthService {
     if (failRefresh case final e?) throw e;
   }
 
+  /// Ile razy usunięto konto.
+  int deletedAccounts = 0;
+
+  @override
+  Future<void> deleteAccount() async {
+    deletedAccounts++;
+    await signOut();
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -97,7 +107,7 @@ class ServerPhones {
   /// ustawień telefonu, potem zakłada się jednostkę.
   Future<String> create(SyncService sync, [String unitName = 'OSP Test']) async {
     await db.saveConfig(db.getConfig().copyWith(unitFullName: unitName));
-    return sync.createUnit(unitName);
+    return sync.createUnit(unitName, consent: consentFor(unitName));
   }
 
   /// [founder] zakłada jednostkę, zaprasza [member], a ten dołącza — na
@@ -111,6 +121,14 @@ class ServerPhones {
     expect(await b.joinUnit(code), isTrue);
     return code;
   }
+
+  /// Akceptacja umowy powierzenia, jak w oknie przy zakładaniu jednostki.
+  static DpaConsent consentFor(String unitName) => DpaConsent(
+        unitName: unitName,
+        krs: '0000123456',
+        personName: 'Jan Prezes',
+        personFunction: 'prezes',
+      );
 
   Future<Map<String, dynamic>?> doc(String path) async =>
       (await fs.doc(path).get()).data();

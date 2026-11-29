@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/providers.dart';
 import '../../core/theme/osp_theme.dart';
 import '../../services/sync_service.dart';
+import '../../models/dpa_consent.dart';
+import '../../widgets/dpa_dialog.dart';
 import '../../widgets/unit_account_dialogs.dart';
 import '../../widgets/navigation.dart';
 
@@ -74,6 +76,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     try {
       final syncState = ref.read(syncStateProvider);
 
+      DpaConsent? consent;
       if (syncState.userEmail != null) {
         final choice = await confirmCreateOrJoinOwnUnit(context, ref);
         if (!mounted || choice == CreateUnitChoice.cancelled) return;
@@ -81,6 +84,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           goHome(context);
           return;
         }
+        // Dane pójdą na serwer — najpierw umowa powierzenia (docs/085).
+        consent = await showDpaDialog(context, fullName);
+        if (!mounted || consent == null) return;
       }
 
       final configNotifier = ref.read(unitConfigProvider.notifier);
@@ -93,9 +99,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       await db.initializeDefaultThreats();
       ref.read(threatsProvider.notifier).refresh();
 
-      if (syncState.userEmail != null) {
-        final code =
-            await ref.read(syncStateProvider.notifier).createUnit(fullName);
+      if (consent != null) {
+        final code = await ref
+            .read(syncStateProvider.notifier)
+            .createUnit(fullName, consent: consent);
         if (!mounted) return;
         await showInviteCodeDialog(context, code);
       }

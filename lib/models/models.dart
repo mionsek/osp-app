@@ -10,3 +10,4 @@ export 'equipment.dart';
 export 'equipment_work.dart';
 export 'vehicle_trip.dart';
 export 'unit_member.dart';
+export 'dpa_consent.dart';

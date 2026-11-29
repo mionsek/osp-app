@@ -7,6 +7,7 @@ import 'package:osp_app/models/sync_state.dart';
 import 'package:osp_app/providers/providers.dart';
 import 'package:osp_app/screens/settings/settings_screen.dart';
 import 'package:osp_app/services/auth_service.dart';
+import 'package:osp_app/models/dpa_consent.dart';
 import 'package:osp_app/models/unit_member.dart';
 import 'package:osp_app/services/sync_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -25,8 +26,11 @@ void main() {
   late Directory tempDir;
   late FakeSyncService sync;
 
-  setUpAll(() => registerFallbackValue(
-      const UnitCandidate(unitId: '', unitName: '')));
+  setUpAll(() {
+    registerFallbackValue(const UnitCandidate(unitId: '', unitName: ''));
+    registerFallbackValue(const DpaConsent(
+        unitName: '', krs: '', personName: '', personFunction: ''));
+  });
 
   setUp(() async {
     tempDir = await setUpTestHive();
@@ -412,7 +416,8 @@ void main() {
 
     await tester.tap(find.text('Anuluj'));
     await tester.pumpAndSettle();
-    verifyNever(() => sync.createUnit(any()));
+    verifyNever(
+        () => sync.createUnit(any(), consent: any(named: 'consent')));
   });
 
   testWidgets('wylogowanie przypomina kod potrzebny do powrotu',

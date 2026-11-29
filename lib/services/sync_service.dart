@@ -236,7 +236,11 @@ class SyncService {
   // ── Zakładanie jednostki i dołączanie ──────────────────────────────
 
   /// Zakłada jednostkę z danymi z telefonu. Zwraca kod zaproszenia.
-  Future<String> createUnit(String unitName) async {
+  ///
+  /// Bez zaakceptowanej umowy powierzenia ([consent]) jednostki nie ma —
+  /// zapis akceptacji idzie w tej samej paczce co jednostka.
+  Future<String> createUnit(String unitName,
+      {required DpaConsent consent}) async {
     await _resetUnitState();
     final email = _me;
     final config = _db.getConfig();
@@ -260,6 +264,18 @@ class SyncService {
           'updatedAt': DateTime.now().toIso8601String(),
         })
         ..set(unit.collection('members').doc(_uid), _memberRecord('owner'))
+        ..set(unit.collection('consents').doc(), {
+          'type': 'dpa',
+          'version': DpaConsent.version,
+          'unitName': consent.unitName,
+          'krs': consent.krs,
+          'personName': consent.personName,
+          'personFunction': consent.personFunction,
+          'uid': _uid,
+          'email': email,
+          'acceptedAt': FieldValue.serverTimestamp(),
+          'appVersion': appVersion,
+        })
         ..set(_fs.collection('inviteCodes').doc(code), {'unitId': unit.id});
       try {
         await batch.commit().timeout(serverTimeout);
@@ -781,6 +797,87 @@ class SyncService {
       return;
     }
     throw StateError('$email nie jest członkiem jednostki.');
+  }
+
+  // ── Usunięcie konta (Google Play, art. 17 RODO) ──────────────────
+
+  /// Czy zalogowane konto założyło jednostkę — usunięcie konta usuwa wtedy
+  /// całą jednostkę.
+  bool get isUnitOwner =>
+      _state.unitId != null && _state.isFounder(_state.userEmail ?? '');
+
+  /// Usuwa konto z serwera aplikacji i dane jednostki z telefonu.
+  ///
+  /// Członek odchodzi z jednostki: znika jego rekord członka, a wpisy, które
+  /// dodał, zostają — należą do jednostki (to ona jest administratorem
+  /// danych). Założyciel usuwa razem z kontem całą jednostkę: inaczej
+  /// zostałaby na zawsze bez stałego administratora (przekazania jednostki
+  /// innemu kontu jeszcze nie ma). Rejestr akceptacji umowy powierzenia
+  /// zostaje na serwerze — jako dowód zawarcia umowy.
+  ///
+  /// Dane jednostki znikają przed kontem: gdy usunięcie konta się nie uda
+  /// (np. nie potwierdzono ponownego logowania), wystarczy ponowić — konto
+  /// zostaje już bez jednostki.
+  Future<void> deleteAccount() async {
+    stopAutoSync();
+    final unitId = _state.unitId;
+    if (unitId != null) {
+      await _withAuthRetry(() async {
+        if (isUnitOwner) {
+          await _deleteUnit(unitId);
+        } else {
+          await _unitRef(unitId)
+              .collection('members')
+              .doc(_uid)
+              .delete()
+              .timeout(serverTimeout);
+        }
+      });
+    }
+    await authService.deleteAccount();
+    await _db.settingsBox.delete(_unitKey);
+    await _db.cacheSharedFounder(false);
+    await _resetUnitState();
+    await _db.wipeUnitData();
+    _updateState(const SyncState());
+  }
+
+  /// Cała jednostka: wpisy, listy, słownik, zaproszenia, pozostali członkowie
+  /// i kod — na końcu sama jednostka razem z rekordem założyciela (zasady
+  /// serwera pozwalają założycielowi odejść tylko razem z jednostką).
+  Future<void> _deleteUnit(String unitId) async {
+    final unit = _unitRef(unitId);
+    final refs = <DocumentReference<Map<String, dynamic>>>[];
+    for (final collection in [
+      ..._collections.values,
+      _threatsCollection,
+      'invites',
+    ]) {
+      final snap = await unit.collection(collection).get().timeout(serverTimeout);
+      refs.addAll(snap.docs.map((d) => d.reference));
+    }
+    final members =
+        await unit.collection('members').get().timeout(serverTimeout);
+    refs.addAll([
+      for (final d in members.docs)
+        if (d.id != _uid) d.reference,
+    ]);
+    final code = _text((await unit.get().timeout(serverTimeout)).data()?[
+        'inviteCode']);
+    if (code != null) refs.add(_fs.collection('inviteCodes').doc(code));
+
+    for (var i = 0; i < refs.length; i += 400) {
+      final batch = _fs.batch();
+      for (final r in refs.skip(i).take(400)) {
+        batch.delete(r);
+      }
+      await batch.commit().timeout(serverTimeout);
+    }
+    await (_fs.batch()
+          ..delete(unit)
+          ..delete(unit.collection('members').doc(_uid)))
+        .commit()
+        .timeout(serverTimeout);
   }
 
   // ── Odłączenie i usunięcie danych ──────────────────────────────────

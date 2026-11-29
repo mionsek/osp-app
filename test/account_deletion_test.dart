@@ -1,0 +1,165 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:osp_app/models/models.dart';
+import 'package:osp_app/models/sync_state.dart';
+import 'package:osp_app/services/database_service.dart';
+import 'package:osp_app/services/sync_service.dart';
+
+import 'helpers/server_phones.dart';
+
+/// RODO (docs/085): umowa powierzenia przy zakładaniu jednostki i usuwanie
+/// konta z aplikacji (wymóg Google Play, art. 17 RODO).
+void main() {
+  late Directory root;
+  late ServerPhones phones;
+  final db = DatabaseService();
+
+  setUpAll(DatabaseService.registerAdapters);
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('osp_rodo');
+    phones = ServerPhones(root);
+    SyncService.appVersion = '2.0.1';
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    if (root.existsSync()) root.deleteSync(recursive: true);
+  });
+
+  Report report(String id, String by) => Report(
+        id: id,
+        reportNumber: '0001/2026',
+        year: 2026,
+        date: DateTime(2026, 12, 1),
+        departureTime: DateTime(2026, 12, 1, 10),
+        addressLocality: 'Kielno',
+        addressStreet: '',
+        addressDescription: '',
+        threatCategory: 'Pożar',
+        createdBy: by,
+        createdAt: DateTime(2026, 12, 1),
+        updatedAt: DateTime(2026, 12, 1),
+      );
+
+  Future<List<Map<String, dynamic>>> consents(String code) async => [
+        for (final d in (await phones.docs(code, 'consents')).values) d,
+      ];
+
+  group('umowa powierzenia', () {
+    test('akceptacja trafia na serwer razem z jednostką', () async {
+      final a = await phones.phone('a');
+      final code = await phones.create(a, 'OSP Kielno');
+
+      final list = await consents(code);
+      expect(list, hasLength(1));
+      final c = list.single;
+      expect(c['type'], 'dpa');
+      expect(c['version'], DpaConsent.version);
+      expect(c['unitName'], 'OSP Kielno');
+      expect(c['krs'], '0000123456');
+      expect(c['personName'], 'Jan Prezes');
+      expect(c['personFunction'], 'prezes');
+      expect(c['uid'], 'a');
+      expect(c['email'], 'a@gmail.com');
+      expect(c['acceptedAt'], isA<Timestamp>());
+      expect(c['appVersion'], '2.0.1');
+    });
+
+    test('numer KRS: same cyfry, uzupełnione zerami do 10', () {
+      expect(DpaConsent.normalizeKrs('123456'), '0000123456');
+      expect(DpaConsent.normalizeKrs(' 0000 123-456 '), '0000123456');
+      expect(DpaConsent.normalizeKrs('0000123456'), '0000123456');
+      expect(DpaConsent.normalizeKrs(''), isNull);
+      expect(DpaConsent.normalizeKrs('0'), isNull);
+      expect(DpaConsent.normalizeKrs('12345678901'), isNull);
+      expect(DpaConsent.normalizeKrs('KRS 123'), isNull);
+    });
+  });
+
+  group('usunięcie konta', () {
+    test('członek: znika jego rekord i konto, wpisy zostają w jednostce, '
+        'telefon wyczyszczony', () async {
+      final code = await phones.unitWith('a', 'b');
+      final unitId = await phones.unitIdOf(code);
+      var b = await phones.phone('b');
+      await db.addReport(report('r-b', 'b@gmail.com'));
+      await b.syncAll();
+      final auth = phones.auth;
+
+      expect(b.isUnitOwner, isFalse);
+      await b.deleteAccount();
+
+      expect(auth.deletedAccounts, 1);
+      expect(await phones.doc('units/$unitId/members/b'), isNull);
+      expect(await phones.doc('units/$unitId/members/a'), isNotNull);
+      expect(await phones.doc('units/$unitId/reports/r-b'), isNotNull,
+          reason: 'wpis należy do jednostki');
+      expect(b.state, isA<SyncState>());
+      expect(b.state.unitId, isNull);
+      expect(db.getReport('r-b'), isNull, reason: 'telefon wyczyszczony');
+
+      // Po ponownym uruchomieniu telefon nie wraca do jednostki.
+      b = await phones.phone('b');
+      expect(b.state.unitId, isNull);
+    });
+
+    test('założyciel: z kontem znika cała jednostka, u wszystkich; zostaje '
+        'tylko rejestr akceptacji umowy', () async {
+      final code = await phones.unitWith('a', 'b');
+      final unitId = await phones.unitIdOf(code);
+      final b = await phones.phone('b');
+      await db.addReport(report('r-b', 'b@gmail.com'));
+      await b.syncAll();
+      var a = await phones.phone('a');
+      await db.addFirefighter(Firefighter(
+          id: 'f1', firstName: 'Jan', lastName: 'Kowalski', rank: ''));
+      await a.syncAll();
+      await a.inviteMember('c@gmail.com');
+
+      expect(a.isUnitOwner, isTrue);
+      await a.deleteAccount();
+
+      expect(phones.auth.deletedAccounts, 1);
+      expect(await phones.doc('units/$unitId'), isNull);
+      expect(await phones.doc('inviteCodes/$code'), isNull);
+      for (final c in [
+        'members', 'invites', 'reports', 'handovers', 'trips',
+        'equipmentWork', 'firefighters', 'vehicles', 'equipment',
+        'threatTypes',
+      ]) {
+        expect(
+            (await phones.fs.collection('units/$unitId/$c').get()).docs,
+            isEmpty,
+            reason: c);
+      }
+      // Rejestru akceptacji umowy aplikacja nie usuwa — prawdziwy serwer
+      // zostawia podkolekcję po usunięciu jednostki, a zasady i tak nie
+      // pozwalają jej usunąć (firebase/test). Atrapa usuwa podkolekcje razem
+      // z dokumentem, więc tu tego nie sprawdzimy.
+      expect(phones.mentions('Kowalski'), isFalse);
+      expect(a.state.unitId, isNull);
+
+      // Telefon członka dowiaduje się przy synchronizacji, dane ma u siebie.
+      final b2 = await phones.phone('b');
+      await b2.syncAll();
+      expect(b2.state.status, SyncStatus.error);
+      expect(b2.state.errorMessage, contains('nie ma już dostępu'));
+      expect(db.getReport('r-b'), isNotNull);
+
+      a = await phones.phone('a');
+      expect(a.state.unitId, isNull);
+    });
+
+    test('bez jednostki — samo konto', () async {
+      final solo = await phones.phone('solo');
+      await db.addReport(report('r1', ''));
+      await solo.deleteAccount();
+      expect(phones.auth.deletedAccounts, 1);
+      expect(solo.state.userEmail, isNull);
+    });
+  });
+}

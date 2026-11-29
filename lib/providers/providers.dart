@@ -121,8 +121,9 @@ class SyncStateNotifier extends StateNotifier<SyncState> {
   /// Imię i nazwisko z zalogowanego konta Google.
   String? get displayName => _syncService.authService.displayName;
 
-  Future<String> createUnit(String unitName) async {
-    final code = await _syncService.createUnit(unitName);
+  Future<String> createUnit(String unitName,
+      {required DpaConsent consent}) async {
+    final code = await _syncService.createUnit(unitName, consent: consent);
     state = _syncService.state;
     _syncService.startAutoSync();
     return code;
@@ -172,6 +173,13 @@ class SyncStateNotifier extends StateNotifier<SyncState> {
     await _syncService.authService.signOut();
     await _syncService.disconnectUnit();
     state = const SyncState();
+  }
+
+  /// Usunięcie konta — członek odchodzi z jednostki, założyciel usuwa całą
+  /// jednostkę ([SyncService.deleteAccount]).
+  Future<void> deleteAccount() async {
+    await _syncService.deleteAccount();
+    state = _syncService.state;
   }
 
   /// Wylogowanie razem z usunięciem danych jednostki z telefonu. Ekran

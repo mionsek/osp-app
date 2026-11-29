@@ -6,8 +6,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../providers/providers.dart';
 import '../../models/sync_state.dart';
 import '../../services/bluetooth_print_service.dart';
+import '../../services/sync_service.dart' show describeSyncError;
 import '../../widgets/admin_only_notice.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
+import '../../widgets/delete_account_dialog.dart';
+import '../../widgets/dpa_dialog.dart';
 import '../../widgets/shared_account_guide.dart';
 import '../../widgets/sync_feedback.dart';
 import '../../widgets/unit_account_dialogs.dart';
@@ -413,6 +416,36 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     }
   }
 
+  /// Usunięcie konta z aplikacji (Google Play, art. 17 RODO). Członek
+  /// najpierw wysyła swoje zmiany — wpisy zostają w jednostce.
+  Future<void> _deleteAccount(SyncState s) async {
+    final sync = ref.read(syncServiceProvider);
+    final owner = sync.isUnitOwner;
+    final confirmed = await confirmDeleteAccount(
+      context,
+      email: s.userEmail ?? '',
+      unitName: s.unitId == null ? null : ref.read(unitConfigProvider).fullName,
+      unitCode: s.unitId == null ? null : s.unitInviteCode,
+      isOwner: owner,
+    );
+    if (!confirmed || !mounted) return;
+    final notifier = ref.read(syncStateProvider.notifier);
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      if (s.unitId != null && !owner) await notifier.syncNow();
+      await notifier.deleteAccount();
+      refreshLocalDataProviders(ref);
+      _snack('Konto usunięte.');
+      router.go('/onboarding');
+    } catch (e) {
+      _snack('Nie udało się usunąć konta: ${describeSyncError(e)}. '
+          'Spróbuj jeszcze raz.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _join() async {
     final joined = await showJoinUnitDialog(context);
     if (joined) {
@@ -455,7 +488,11 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
             '${ref.read(unitConfigProvider).fullName}');
       }
       if (choice != CreateUnitChoice.create || !mounted) return;
-      final code = await ref.read(syncStateProvider.notifier).createUnit(name);
+      final consent = await showDpaDialog(context, name);
+      if (consent == null || !mounted) return;
+      final code = await ref
+          .read(syncStateProvider.notifier)
+          .createUnit(name, consent: consent);
       if (!mounted) return;
       await showInviteCodeDialog(context, code);
     });
@@ -518,6 +555,15 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
                 ),
               ),
             ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _busy ? null : () => _deleteAccount(syncState),
+              style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
+              icon: const Icon(Icons.person_off_outlined, size: 18),
+              label: const Text('Usuń konto'),
+            ),
           ),
           const SizedBox(height: 16),
           if (!hasUnit) ...[

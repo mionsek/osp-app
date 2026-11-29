@@ -8,6 +8,7 @@
 //   x — obcy: zalogowany, ale bez zaproszenia
 
 import { after, before, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   assertFails,
@@ -565,6 +566,38 @@ describe('dane jednostki', () => {
     await seedUnit();
     await assertFails(deleteDoc(doc(as('c'), 'units', U)));
     await assertSucceeds(deleteDoc(doc(as('a'), 'units', U)));
+  });
+
+  // „Usuń konto” założyciela (docs/085) — kolejność jak w SyncService.
+  test('założyciel usuwa konto razem z jednostką tak, jak robi to aplikacja; '
+      + 'rejestr umowy zostaje', async () => {
+    await seedUnit();
+    await assertSucceeds(put('b', 'reports', 'r1', 'b@gmail.com'));
+    await assertSucceeds(inviteFrom('a', 'd@gmail.com'));
+    const db = as('a');
+    for (const path of [
+      ['reports', 'r1'], ['invites', 'd@gmail.com'], ['members', 'b'],
+      ['members', 'c'],
+    ]) {
+      await assertSucceeds(deleteDoc(doc(db, 'units', U, ...path)));
+    }
+    await assertSucceeds(deleteDoc(doc(db, 'inviteCodes', CODE)));
+    const last = writeBatch(db);
+    last.delete(doc(db, 'units', U));
+    last.delete(doc(db, 'units', U, 'members', 'a'));
+    await assertSucceeds(last.commit());
+
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const left = await getDocs(collection(ctx.firestore(), 'units', U, 'consents'));
+      assert.equal(left.size, 1);
+    });
+  });
+
+  test('członek usuwa konto: znika tylko jego rekord', async () => {
+    await seedUnit();
+    await assertSucceeds(deleteDoc(doc(as('b'), 'units', U, 'members', 'b')));
+    await assertFails(deleteDoc(doc(as('b'), 'units', U, 'reports', 'r-nieistniejacy')));
+    await assertFails(deleteDoc(doc(as('b'), 'inviteCodes', CODE)));
   });
 });
 

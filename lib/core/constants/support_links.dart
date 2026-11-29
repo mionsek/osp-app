@@ -28,6 +28,10 @@ const String kContactEmail = 'raporty.osp@gmail.com';
 const String kWebsiteUrl = 'https://mionsek.github.io/osp-app/';
 const String kPrivacyPolicyUrl = '${kWebsiteUrl}polityka-prywatnosci.html';
 
+/// Wzór umowy powierzenia przetwarzania danych (art. 28 RODO), którą
+/// przedstawiciel jednostki akceptuje przy zakładaniu jednostki.
+const String kDpaUrl = '${kWebsiteUrl}umowa-powierzenia.html';
+
 /// Komunikat pokazywany, gdy zbiórka nie ma jeszcze adresu.
 const String kCoffeeNotReadyMessage =
     'Zbiórka nie jest jeszcze uruchomiona — dzięki za chęci!';
