@@ -2,6 +2,40 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/osp_theme.dart';
 
+/// „Usuń konto" na wspólnym urządzeniu jednostki (np. tablecie w wozie) —
+/// zamiast usuwania wyjaśnienie, kto i jak może to zrobić.
+///
+/// Tablet trzyma każdy, kto jedzie wozem, a kod jednostki widać w jego
+/// Ustawieniach. Na koncie założyciela usunięcie konta usunęłoby całą
+/// jednostkę (Dawid, 29.11.2026: „co, jak założyciel nie ma już uprawnień
+/// administratora, bo jest kontem wspólnym?").
+Future<void> showSharedDeviceDeletionInfo(
+  BuildContext context, {
+  required bool founder,
+}) => showDialog<void>(
+  context: context,
+  builder: (ctx) => AlertDialog(
+    title: const Text('Wspólne urządzenie'),
+    content: Text(
+      'To wspólne urządzenie jednostki — konta nie usuwa się z niego, '
+      'bo korzysta z niego każdy, kto jedzie wozem.\n\n'
+      '${founder ? 'To konto założyło jednostkę: jego usunięcie usunęłoby '
+                'całą jednostkę. ' : ''}'
+      'Administrator na własnym koncie może w Ustawieniach → Członkowie '
+      'jednostki, w menu przy tym koncie, '
+      '${founder ? 'wyłączyć „Wspólne urządzenie" — dopiero wtedy konto da '
+                'się usunąć.' : 'odebrać mu dostęp albo wyłączyć „Wspólne '
+                'urządzenie".'}',
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () => Navigator.pop(ctx),
+        child: const Text('Rozumiem'),
+      ),
+    ],
+  ),
+);
+
 /// Potwierdzenie usunięcia konta (Google Play, art. 17 RODO, docs/085).
 ///
 /// Założyciel usuwa razem z kontem całą jednostkę — u wszystkich jej
@@ -64,26 +98,29 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
 
     final String text;
     if (ownerDeletesUnit) {
-      text = 'Założyłeś $unit. Usunięcie konta usunie z serwera całą '
+      text =
+          'Założyłeś $unit. Usunięcie konta usunie z serwera całą '
           'jednostkę — wyjazdy, przekazania mienia, ewidencję, listy '
           'i członków — u wszystkich jej członków. Tego nie da się cofnąć.\n\n'
           'Jeśli jednostka ma działać dalej, nie usuwaj konta — napisz na '
           'raporty.osp@gmail.com.\n\n'
           'Żeby potwierdzić, wpisz kod jednostki: ${widget.unitCode}';
     } else if (widget.unitCode != null) {
-      text = 'Konto ${widget.email} zostanie usunięte z serwera aplikacji, '
+      text =
+          'Konto ${widget.email} zostanie usunięte z serwera aplikacji, '
           'a telefon odłączony od $unit i wyczyszczony z jej danych.\n\n'
           'Wyjazdy, przekazania i przejazdy, które dodałeś, zostają '
           'w jednostce — należą do niej. Tego nie da się cofnąć.';
     } else {
-      text = 'Konto ${widget.email} zostanie usunięte z serwera aplikacji. '
+      text =
+          'Konto ${widget.email} zostanie usunięte z serwera aplikacji. '
           'Tego nie da się cofnąć.';
     }
 
     return AlertDialog(
-      title: Text(ownerDeletesUnit
-          ? 'Usunąć konto i jednostkę?'
-          : 'Usunąć konto?'),
+      title: Text(
+        ownerDeletesUnit ? 'Usunąć konto i jednostkę?' : 'Usunąć konto?',
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -113,7 +150,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           onPressed: ownerDeletesUnit && !_codeOk
               ? null
               : () => Navigator.of(context).pop(true),
-          child: Text(ownerDeletesUnit ? 'Usuń konto i jednostkę' : 'Usuń konto'),
+          child: Text(
+            ownerDeletesUnit ? 'Usuń konto i jednostkę' : 'Usuń konto',
+          ),
         ),
       ],
     );

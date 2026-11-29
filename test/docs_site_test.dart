@@ -113,6 +113,8 @@ void main() {
     expect(page, contains('Ustawienia → Usuń konto'));
     expect(page, contains('Usunięcie konta bez aplikacji'));
     expect(page, contains('Delete account'));
+    expect(page, contains('Wspólne urządzenie jednostki'),
+        reason: 'tablet nie usuwa konta (SharedDeviceDeletionException)');
     final lib = [
       read('lib/screens/settings/settings_screen.dart'),
       read('lib/widgets/delete_account_dialog.dart'),

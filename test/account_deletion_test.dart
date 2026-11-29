@@ -154,6 +154,62 @@ void main() {
       expect(a.state.unitId, isNull);
     });
 
+    // Dawid, 29.11.2026: „co, jak założyciel nie ma już uprawnień
+    // administratora, bo jest kontem wspólnym?". Tablet trzyma każdy, a kod
+    // jednostki widać w jego Ustawieniach.
+    test('wspólne konto założyciela (tablet) nie usunie konta ani '
+        'jednostki', () async {
+      final code = await phones.unitWith('ospkielno', 'dawid');
+      final unitId = await phones.unitIdOf(code);
+      final tablet = await phones.phone('ospkielno');
+      await tablet.syncAll();
+      await tablet.grantAdmin('dawid@gmail.com');
+      await tablet.setSharedFounder(true);
+      expect(tablet.state.isSharedAccount, isTrue);
+      expect(tablet.isUnitOwner, isTrue);
+
+      await expectLater(tablet.deleteAccount(),
+          throwsA(isA<SharedDeviceDeletionException>()));
+      expect(phones.auth.deletedAccounts, 0);
+      expect(await phones.doc('units/$unitId'), isNotNull);
+      expect(tablet.state.unitId, unitId);
+    });
+
+    test('wspólne urządzenie spoza założycieli też nie — dostęp odbiera '
+        'administrator', () async {
+      final code = await phones.unitWith('a', 'tablet');
+      final unitId = await phones.unitIdOf(code);
+      final a = await phones.phone('a');
+      await a.listMembers();
+      await a.setSharedDevice('tablet@gmail.com', true);
+      final t = await phones.phone('tablet');
+      await t.syncAll();
+      expect(t.state.isSharedAccount, isTrue);
+
+      await expectLater(
+          t.deleteAccount(), throwsA(isA<SharedDeviceDeletionException>()));
+      expect(await phones.doc('units/$unitId/members/tablet'), isNotNull);
+    });
+
+    test('po wyłączeniu wspólnego urządzenia założyciel usuwa konto '
+        'z jednostką jak zwykle', () async {
+      final code = await phones.unitWith('ospkielno', 'dawid');
+      final unitId = await phones.unitIdOf(code);
+      var tablet = await phones.phone('ospkielno');
+      await tablet.syncAll();
+      await tablet.grantAdmin('dawid@gmail.com');
+      await tablet.setSharedFounder(true);
+      final d = await phones.phone('dawid');
+      await d.syncAll();
+      await d.setSharedFounder(false);
+
+      tablet = await phones.phone('ospkielno');
+      await tablet.syncAll();
+      expect(tablet.state.isSharedAccount, isFalse);
+      await tablet.deleteAccount();
+      expect(await phones.doc('units/$unitId'), isNull);
+    });
+
     test('bez jednostki — samo konto', () async {
       final solo = await phones.phone('solo');
       await db.addReport(report('r1', ''));

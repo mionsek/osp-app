@@ -419,6 +419,12 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
   /// Usunięcie konta z aplikacji (Google Play, art. 17 RODO). Członek
   /// najpierw wysyła swoje zmiany — wpisy zostają w jednostce.
   Future<void> _deleteAccount(SyncState s) async {
+    // Wspólne urządzenie (np. tablet w wozie) — wyjaśnienie zamiast usuwania.
+    if (s.isSharedAccount) {
+      await showSharedDeviceDeletionInfo(context,
+          founder: s.isFounder(s.userEmail ?? ''));
+      return;
+    }
     final sync = ref.read(syncServiceProvider);
     final owner = sync.isUnitOwner;
     final confirmed = await confirmDeleteAccount(

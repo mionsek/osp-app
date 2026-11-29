@@ -140,6 +140,47 @@ void main() {
       expect(confirmed, isTrue);
     });
 
+    testWidgets('wspólne urządzenie (tablet na koncie założyciela): '
+        'wyjaśnienie zamiast usuwania', (tester) async {
+      tallScreen(tester);
+      final auth = _MockAuth();
+      when(() => auth.displayName).thenReturn(null);
+      final sync = fakeSync();
+      when(() => sync.authService).thenReturn(auth);
+      when(() => sync.isUnitOwner).thenReturn(true);
+
+      await tester.pumpWidget(testApp(
+        const SettingsScreen(),
+        sync: sync,
+        overrides: [
+          syncStateProvider.overrideWith((ref) => FixedSyncState(
+              ref.watch(syncServiceProvider),
+              const SyncState(
+                status: SyncStatus.idle,
+                userEmail: 'ospkielno@gmail.com',
+                unitId: 'u1',
+                unitInviteCode: 'ABC234',
+                founderEmail: 'ospkielno@gmail.com',
+                adminEmails: ['dawid@gmail.com'],
+                sharedFounder: true,
+              ))),
+        ],
+      ));
+      await tester.pumpAndSettle();
+
+      final open = find.widgetWithText(TextButton, 'Usuń konto');
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wspólne urządzenie'), findsOneWidget);
+      expect(find.textContaining('usunęłoby całą jednostkę'), findsOneWidget);
+      expect(find.text('Usunąć konto i jednostkę?'), findsNothing);
+      await tester.tap(find.text('Rozumiem'));
+      await tester.pumpAndSettle();
+      verifyNever(() => sync.deleteAccount());
+    });
+
     testWidgets('członek w Ustawieniach: potwierdzenie, wysłanie zmian, '
         'usunięcie i powrót do wprowadzenia', (tester) async {
       tallScreen(tester);

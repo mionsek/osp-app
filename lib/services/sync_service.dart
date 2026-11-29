@@ -819,6 +819,10 @@ class SyncService {
   /// (np. nie potwierdzono ponownego logowania), wystarczy ponowić — konto
   /// zostaje już bez jednostki.
   Future<void> deleteAccount() async {
+    // Wspólne urządzenie (np. tablet w wozie) trzyma każdy — a kod jednostki
+    // widać w jego Ustawieniach. Na koncie założyciela usunięcie konta
+    // usunęłoby całą jednostkę (Dawid, 29.11.2026).
+    if (_state.isSharedAccount) throw const SharedDeviceDeletionException();
     stopAutoSync();
     final unitId = _state.unitId;
     if (unitId != null) {
@@ -1926,6 +1930,18 @@ class LastPersonalAdminException implements Exception {
       'Przy wspólnym koncie jednostki musi być co najmniej jeden '
       'administrator na własnym koncie, który już dołączył do jednostki. '
       'Najpierw nadaj uprawnienia komuś innemu albo wyłącz wspólne konto.';
+}
+
+/// Konta wspólnego urządzenia jednostki nie usuwa się z niego samego
+/// ([SyncService.deleteAccount]).
+class SharedDeviceDeletionException implements Exception {
+  const SharedDeviceDeletionException();
+
+  @override
+  String toString() =>
+      'To wspólne urządzenie jednostki — konta nie usuwa się z niego. '
+      'Administrator na własnym koncie może odebrać mu dostęp albo wyłączyć '
+      'wspólne urządzenie.';
 }
 
 /// Wynik [SyncService.lookupUnit].
