@@ -188,6 +188,56 @@ opcjonalne) — inaczej deklaracja nie zgadza się z aplikacją.
 Termin badań to dana z pogranicza. Lepiej ją zadeklarować, niż ryzykować
 zarzut ukrycia, bo skutkiem jest tylko dodatkowa pozycja w etykiecie.
 
+### Wersja 2.0 (serwer jednostek) — zmiany razem z wgraniem paczki
+
+Wersja 2.0 synchronizuje przez serwer aplikacji (Firebase, Warszawa), a nie
+przez Dysk. Wszystko poniżej zmienić **w tym samym wydaniu**, w którym idzie
+paczka 2.0 — wcześniej deklaracje nie zgadzałyby się z wersją w Sklepie.
+
+**Opis w sklepie** — zamiast punktów o Dysku i prywatności:
+
+```
+CAŁA JEDNOSTKA NA KILKU TELEFONACH I TABLETACH
+• Wspólne dane jednostki — druhowie dołączają kodem zaproszenia, tablet w wozie działa na koncie jednostki i pyta, kto wpisuje.
+• Administrator decyduje, kto ma dostęp i kto może poprawiać dane — pilnuje tego serwer.
+
+PRYWATNOŚĆ
+Bez reklam i bez statystyk użycia. Dane jednostki są na telefonach jej członków i na serwerze aplikacji w Warszawie, widoczne tylko dla członków jednostki. Konto Google służy tylko do logowania — bez dostępu do Dysku i poczty.
+```
+
+**Dostęp do aplikacji (dla recenzenta)** — bez akapitu o „unverified app”
+(aplikacja prosi już tylko o e-mail i imię):
+
+```
+All features work without signing in: on the welcome screen tap "Utwórz nową jednostkę" (Create a new unit), then "Kontynuuj bez logowania (tryb offline)" (Continue without signing in) and enter any unit name and locality. To test unit sync, sign in with the account above and create a unit - the app asks to accept the data processing agreement (any 10-digit KRS number, e.g. 0000123456). Account deletion: Settings -> "Usuń konto".
+```
+
+**Bezpieczeństwo danych** — zmiany względem tabeli wyżej:
+
+| Pytanie | Odpowiedź 2.0 |
+|---|---|
+| Czy wszystkie dane są szyfrowane podczas przesyłania? | Tak (TLS do serwera Firebase) |
+| Metody tworzenia kont | OAuth (logowanie przez Google) |
+| Usuwanie konta w aplikacji | Tak: Ustawienia → Usuń konto |
+| Link do usuwania konta | `https://mionsek.github.io/osp-app/usuwanie-danych.html` (także prośba e-mailem bez aplikacji) |
+| Udostępnianie | Nie — Google (Firebase) to dostawca usługi działający w imieniu autora (umowa powierzenia), a nie odbiorca danych |
+
+Typy danych: wszystkie z tabeli wyżej zostają (zbierane, nieudostępniane,
+opcjonalne — tryb offline nie wysyła niczego; cel **Funkcje aplikacji**),
+a dochodzą:
+
+| Kategoria → typ | Skąd w aplikacji 2.0 |
+|---|---|
+| Dane osobowe → Identyfikatory użytkownika | identyfikator konta w Firebase (klucz rekordu członka); cel **Zarządzanie kontem** |
+| Dane osobowe → Imię i nazwisko | także imię i nazwisko z konta Google na liście członków i przy zaproszeniu; osoba akceptująca umowę powierzenia |
+
+„Interakcje z aplikacją” (data dołączenia i ostatniej synchronizacji)
+i „Inne dane o działaniu aplikacji” (wersja) są teraz w rekordzie członka
+na serwerze — deklaracja bez zmian.
+
+**Polityka prywatności** — strona `docs/polityka-prywatnosci.html` opisuje
+już obie wersje (2.0 i 1.x), więc można ją opublikować przed paczką 2.0.
+
 ## 4. Test zamknięty
 
 - Testowanie → Test zamknięty → ścieżka „Closed testing - Alpha” (domyślna).

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:osp_app/core/constants/constants.dart';
+import 'package:osp_app/core/constants/support_links.dart';
+import 'package:osp_app/models/dpa_consent.dart';
 import 'package:osp_app/screens/info/info_screen.dart';
 
 import 'helpers/test_app.dart';
@@ -20,6 +22,7 @@ void main() {
     'pl': read('docs/polityka-prywatnosci.html'),
     'en': read('docs/privacy-policy.html'),
     'usuwanie': read('docs/usuwanie-danych.html'),
+    'umowa': read('docs/umowa-powierzenia.html'),
   };
 
   test('strona główna prowadzi do obu wersji polityki', () {
@@ -38,6 +41,8 @@ void main() {
         reason: 'GitHub Pages bez przetwarzania przez Jekylla');
   });
 
+  // Zasady danych z API Google i „Limited Use" dotyczą zakresu Dysku z wersji
+  // 1.x — polityka opisuje ją, dopóki ta wersja jest w Sklepie (punkt 10).
   test('wymagane przez Google: zasady danych z API i ograniczone użycie', () {
     for (final key in ['pl', 'en']) {
       expect(pages[key],
@@ -49,14 +54,73 @@ void main() {
     }
   });
 
-  // Polityka w docs/ opisuje jeszcze wersję 1.x na Dysku (ta jest w Sklepie
-  // Play). Kod od 2.0 nie ma już Dysku, więc sprawdzenia folderu i zakresu
-  // Dysku zniknęły razem z nim — politykę trzeba przepisać przed wydaniem
-  // 2.0 (BACKLOG, feature/081).
   test('polityka zgadza się z kodem: kopia zapasowa Androida wyłączona', () {
     final manifest = read('android/app/src/main/AndroidManifest.xml');
     expect(manifest, contains('android:allowBackup="false"'),
         reason: 'polityka obiecuje brak kopii zapasowej Androida');
+  });
+
+  // RODO w wersji 2.0 (docs/085): serwer, role, umowa powierzenia, usuwanie
+  // konta — strona mówi to samo, co robi aplikacja.
+  test('polityka 2.0: serwer w Warszawie, jednostka administratorem, autor '
+      'podmiotem przetwarzającym, umowa i usuwanie konta', () {
+    for (final key in ['pl', 'en']) {
+      expect(pages[key], contains('europe-central2'), reason: key);
+      expect(pages[key], contains('Firebase Authentication'), reason: key);
+      expect(pages[key], contains('href="umowa-powierzenia.html"'), reason: key);
+      expect(pages[key], contains('Usuń konto'), reason: key);
+    }
+    expect(pages['pl'], contains('podmiotem przetwarzającym'));
+    expect(pages['pl'], contains('(art. 9 RODO)'),
+        reason: 'termin badań to dana o zdrowiu');
+    expect(pages['en'], contains('(Art. 9 GDPR)'));
+    expect(pages['pl'], contains('Prezesa Urzędu Ochrony Danych Osobowych'));
+    expect(pages['en'], contains('processor'));
+    expect(read('firebase/firestore.rules'),
+        contains('email_verified == true'),
+        reason: 'umowa obiecuje konta z potwierdzonym adresem e-mail');
+  });
+
+  test('umowa powierzenia: wersja jak w aplikacji, elementy z art. 28 '
+      'ust. 3 RODO, link w aplikacji i na stronach', () {
+    final umowa = pages['umowa']!;
+    expect(umowa, contains('Wersja ${DpaConsent.version}'),
+        reason: 'aplikacja zapisuje akceptację tej wersji');
+    expect(kDpaUrl, endsWith('/umowa-powierzenia.html'));
+    for (final part in [
+      'Przedmiot, charakter i cel przetwarzania',
+      'Rodzaj danych i kategorie osób',
+      'Czas trwania',
+      'udokumentowane polecenie',
+      'tajemnicy',
+      'art. 32 RODO',
+      'Dalsze podmioty przetwarzające',
+      'naruszeniu ochrony danych',
+      'usuwa dane jednostki',
+      'audyt',
+      'Google Ireland Limited',
+      'europe-central2',
+    ]) {
+      expect(umowa, contains(part), reason: part);
+    }
+    expect(pages['index'], contains('href="umowa-powierzenia.html"'));
+    expect(umowa, contains('mailto:raporty.osp@gmail.com'));
+  });
+
+  test('usuwanie konta: w aplikacji i bez niej, jak robi to aplikacja '
+      '(wymóg Google Play)', () {
+    final page = pages['usuwanie']!;
+    expect(page, contains('Ustawienia → Usuń konto'));
+    expect(page, contains('Usunięcie konta bez aplikacji'));
+    expect(page, contains('Delete account'));
+    final lib = [
+      read('lib/screens/settings/settings_screen.dart'),
+      read('lib/widgets/delete_account_dialog.dart'),
+    ].join();
+    expect(lib, contains("Text('Usuń konto')"));
+    expect(read('lib/widgets/delete_account_dialog.dart'),
+        contains('wpisz kod jednostki'),
+        reason: 'założyciel usuwa jednostkę dopiero po przepisaniu kodu');
   });
 
   test('kontakt: adres aplikacji, nie prywatny adres autora (chore/063)', () {
@@ -136,11 +200,11 @@ void main() {
       expect(sync, contains(field), reason: field);
     }
     expect(pages['pl'], contains('Członkowie jednostki</strong>'));
-    expect(pages['pl'], contains('wersję aplikacji'));
+    expect(pages['pl'], contains('wersja aplikacji'));
     expect(pages['pl'], isNot(contains('wyłącznie to, co wpisze użytkownik')),
         reason: 'notatka zapisuje się sama, nie jest wpisywana');
     expect(pages['en'], contains('Unit members</strong>'));
-    expect(pages['usuwanie'], contains('notatkę członka'));
+    expect(pages['usuwanie'], contains('rekord członka'));
     expect(read('store/sklep-play.md'), contains('Interakcje z aplikacją'),
         reason: 'deklaracja w Play musi się zgadzać z aplikacją');
   });
