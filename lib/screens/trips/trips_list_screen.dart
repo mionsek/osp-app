@@ -553,6 +553,8 @@ class _TripsListScreenState extends ConsumerState<TripsListScreen> {
         return Icons.local_gas_station;
       case TripPurposes.training:
         return OspIcons.humanMaleBoard;
+      case TripPurposes.inspection:
+        return Icons.fact_check;
       case TripPurposes.service:
         return OspIcons.carWrench;
       default:

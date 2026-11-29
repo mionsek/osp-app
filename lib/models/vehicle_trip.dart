@@ -26,6 +26,11 @@ class TripPurposes {
   static const String economic = 'Wyjazd gospodarczy';
   static const String refuelling = 'Tankowanie';
   static const String training = 'Ćwiczenia';
+
+  /// Inspekcja gotowości operacyjnej (IGO) — niezapowiedziana kontrola
+  /// jednostki przez komendę powiatową PSP, często z wyjazdem (Dawid,
+  /// 29.11.2026).
+  static const String inspection = 'Inspekcja gotowości operacyjnej';
   static const String service = 'Przegląd / naprawa';
   static const String other = 'Inny';
 
@@ -37,6 +42,7 @@ class TripPurposes {
     economic,
     refuelling,
     training,
+    inspection,
     service,
     other,
   ];

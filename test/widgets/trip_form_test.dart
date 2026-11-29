@@ -631,6 +631,21 @@ void main() {
       expect(trip.purpose, TripPurposes.localThreat);
     });
 
+    testWidgets('do wyboru inspekcja gotowości operacyjnej (Dawid, '
+        '29.11.2026)', (tester) async {
+      await pumpForm(tester, routed: true);
+      final purpose = find.widgetWithText(
+          DropdownButtonFormField<String>, 'Wyjazd gospodarczy');
+      await tester.ensureVisible(purpose);
+      await tester.tap(purpose);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Inspekcja gotowości operacyjnej').last);
+      await tester.pumpAndSettle();
+      final trip = await saveNewTrip(tester);
+      expect(trip.purpose, TripPurposes.inspection);
+    });
+
     testWidgets('wyjazd z raportu pokazuje rodzaj zdarzenia z raportu',
         (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);

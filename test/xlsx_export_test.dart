@@ -501,6 +501,22 @@ void main() {
           allOf(contains('shrinkToFit="1"'), isNot(contains('wrapText'))));
     });
 
+    test('„Inspekcja gotowości operacyjnej" w dwóch liniach, mniejszym '
+        'krojem — Excel nie zawinie jej w trzecią (feature/084)', () {
+      final igo = trip('t1', 4310, 4330)..purpose = TripPurposes.inspection;
+      final cel = box(card(trips: [igo])[1], 'Inspekcja gotowości\noperacyjnej');
+      expect(cel.style.size, 7,
+          reason: '„Inspekcja gotowości" przy 7,5 pt ma 82 px — tyle, ile '
+              'mieści kolumna w Excelu');
+      expect(cel.w, 23);
+      expect(box(card(trips: [trip('t1', 4310, 4330)..purpose =
+                  TripPurposes.localThreat])[1], 'Miejscowe\nZagrożenie')
+              .style
+              .size,
+          7.5,
+          reason: 'krótkie linie bez zmian');
+    });
+
     test('liczniki jako liczby, daty i godziny jako tekst', () {
       final bytes = CardSheet.xlsx(card());
       final inner = part(bytes, 'xl/worksheets/sheet2.xml');

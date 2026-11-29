@@ -253,6 +253,19 @@ class TripCard {
   /// marginesu = 26 px. Przy 8 pt linia ma już 13 px i druga by się ucinała.
   static const double _twoLineSize = 7.5;
 
+  /// Dłuższa linia — „Inspekcja gotowości" (feature/084): przy 7,5 pt ma
+  /// 82 px, dokładnie tyle, ile Excel daje w kolumnie „Cel jazdy" (23 mm
+  /// bez marginesu komórki), więc zawijałby ją w trzecią linię. Przy 7 pt
+  /// 77 px i niższe linie.
+  static const double _twoLongLinesSize = 7;
+
+  /// Krój napisu w dwóch liniach: krótkie linie jak „Miejscowe /
+  /// Zagrożenie" — [_twoLineSize], dłuższe niż 14 znaków — mniejszy.
+  static double _twoLinesSizeOf(String text) =>
+      text.split('\n').any((line) => line.length > 14)
+          ? _twoLongLinesSize
+          : _twoLineSize;
+
   /// Wyrównanie kolumn: liczby, godziny i cel na środku, nazwiska i trasa
   /// do lewej.
   static const _left = {1, 2, 4};
@@ -291,7 +304,9 @@ class TripCard {
                 style: _serif.copyWith(
                     // Dwie linie („Miejscowe / Zagrożenie") muszą zmieścić
                     // się w 7 mm także w Excelu, który zawija bez zmniejszania.
-                    size: rows[r][c].contains('\n') ? _twoLineSize : null,
+                    size: rows[r][c].contains('\n')
+                        ? _twoLinesSizeOf(rows[r][c])
+                        : null,
                     align: _left.contains(c) ? CardAlign.left : CardAlign.center)),
       ],
     );

@@ -43,15 +43,26 @@ class TripLabels {
     return category.isNotEmpty ? category : t.purpose;
   }
 
-  /// Cel jazdy w rubryce karty drogowej: „Miejscowe Zagrożenie" w dwóch
-  /// liniach (Dawid, 18.11.2026) — w jednej zmniejszało się do ok. 6,5 pt.
-  /// Krótsze nazwy mieszczą się w jednej linii, więc zostają bez zmian.
+  /// Cel jazdy w rubryce karty drogowej: długie nazwy w dwóch liniach —
+  /// „Miejscowe / Zagrożenie" (Dawid, 18.11.2026; w jednej zmniejszało się
+  /// do ok. 6,5 pt) i „Inspekcja gotowości / operacyjnej" (pierwsza linia
+  /// 21,7 mm przy 21 mm miejsca — zmniejsza się o 3%). Krótsze nazwy
+  /// mieszczą się w jednej linii, więc zostają bez zmian.
   static String cardPurpose(VehicleTrip t, Report? report) {
     final p = purpose(t, report);
-    return p.toLowerCase() == TripPurposes.localThreat.toLowerCase()
-        ? p.replaceFirst(' ', '\n')
-        : p;
+    for (final (name, split) in _twoLines) {
+      if (p.toLowerCase() == name.toLowerCase()) {
+        return '${p.substring(0, split)}\n${p.substring(split + 1)}';
+      }
+    }
+    return p;
   }
+
+  /// Nazwa i miejsce podziału na dwie linie (indeks spacji).
+  static const _twoLines = [
+    (TripPurposes.localThreat, 9), // Miejscowe | Zagrożenie
+    (TripPurposes.inspection, 19), // Inspekcja gotowości | operacyjnej
+  ];
 
   /// „OSP – Kielno" — puste strony trasy pominięte.
   static String route(String from, String to) =>

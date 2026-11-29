@@ -94,6 +94,20 @@ void main() {
             trip(purpose: TripPurposes.localThreat, reportId: null), null),
         'Miejscowe\nZagrożenie',
         reason: 'także wybrane w formularzu, bez raportu');
+    // Inspekcja gotowości operacyjnej (Dawid, 29.11.2026) — pełna nazwa
+    // w dwóch liniach, jak „Miejscowe Zagrożenie".
+    expect(
+        TripLabels.cardPurpose(
+            trip(purpose: TripPurposes.inspection, reportId: null), null),
+        'Inspekcja gotowości\noperacyjnej');
+    expect(
+        TripLabels.purpose(
+            trip(purpose: TripPurposes.inspection, reportId: null), null),
+        'Inspekcja gotowości operacyjnej',
+        reason: 'na ekranie w jednej linii');
+    expect(TripPurposes.all, contains(TripPurposes.inspection));
+    expect(TripPurposes.isAlarm(TripPurposes.inspection), isFalse,
+        reason: 'inspekcja to nie wyjazd do zdarzenia');
     expect(
         TripLabels.purpose(
             trip(purpose: TripPurposes.training, reportId: null), null),

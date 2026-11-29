@@ -236,6 +236,8 @@ void main() {
           reason: 'ćwiczenia — osoba przy tablicy');
       expect(avatar(OspIcons.carWrench), findsOneWidget,
           reason: 'przegląd / naprawa — samochód z kluczem');
+      expect(avatar(Icons.fact_check), findsOneWidget,
+          reason: 'inspekcja gotowości operacyjnej — lista kontrolna');
       expect(avatar(Icons.directions_car), findsOneWidget,
           reason: 'inny — bez zmian');
     });
