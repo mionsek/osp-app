@@ -178,7 +178,8 @@ class _UnitMembersSectionState extends ConsumerState<UnitMembersSection> {
       if (mounted) {
         setState(() => _error =
             'Najpierw nadaj uprawnienia administratora komuś na jego własnym '
-            'koncie — to on będzie zarządzał jednostką.');
+            'koncie i poczekaj, aż dołączy — to on będzie zarządzał '
+            'jednostką.');
       }
     } catch (e) {
       if (mounted) setState(() => _error = 'Nie udało się zmienić: $e');

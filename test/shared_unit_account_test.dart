@@ -74,6 +74,26 @@ void main() {
       expect(tablet.canEditDocument('ospkielno@gmail.com'), isTrue);
       expect(tablet.canEditDocument('wojtek@gmail.com'), isFalse);
     });
+
+    // Dawid, 29.11.2026: „co, jakbym zrobił to od razu na tablecie — nikt
+    // nie byłby administratorem?". Zaproszony z literówką w adresie nigdy
+    // nie dołączy, a tablet nie mógłby już nikogo zaprosić.
+    test('zaproszony administrator, który jeszcze nie dołączył, nie liczy '
+        'się — tablet zostaje administratorem', () {
+      const tablet = SyncState(
+        status: SyncStatus.idle,
+        userEmail: 'ospkielno@gmail.com',
+        unitId: 'u1',
+        founderEmail: 'ospkielno@gmail.com',
+        adminEmails: ['dawid@gmail.com'],
+        invitedEmails: ['dawid@gmail.com'],
+        sharedFounder: true,
+      );
+      expect(tablet.hasPersonalAdmin, isFalse);
+      expect(tablet.isCurrentUserAdmin, isTrue);
+      expect(tablet.isAdmin('dawid@gmail.com'), isTrue,
+          reason: 'zaproszony dołączy z uprawnieniami — lista to pokazuje');
+    });
   });
 
   group('SyncService — wspólne konto założyciela na serwerze', () {
@@ -117,6 +137,32 @@ void main() {
           a.setSharedFounder(true), throwsA(isA<LastPersonalAdminException>()));
       expect(a.state.sharedFounder, isFalse);
       expect(a.state.isCurrentUserAdmin, isTrue);
+    });
+
+    test('administrator tylko zaproszony — jeszcze nie: musi najpierw '
+        'dołączyć; po dołączeniu już tak', () async {
+      final tablet = await phone('ospkielno');
+      code = await phones.create(tablet, 'OSP Kielno');
+      await tablet.inviteMember('dawid@gmail.com');
+      await tablet.grantAdmin('dawid@gmail.com');
+      expect(tablet.state.isAdmin('dawid@gmail.com'), isTrue);
+
+      await expectLater(tablet.setSharedFounder(true),
+          throwsA(isA<LastPersonalAdminException>()));
+      expect((await unitDoc())['sharedOwner'], isFalse);
+      expect(tablet.state.isCurrentUserAdmin, isTrue);
+
+      // Po restarcie bez zasięgu — z pamięci telefonu tak samo.
+      final again = await phone('ospkielno');
+      expect(again.state.hasPersonalAdmin, isFalse);
+
+      final d = await phone('dawid');
+      expect(await d.joinUnit(code), isTrue);
+      final t = await phone('ospkielno');
+      await t.syncAll();
+      expect(t.state.hasPersonalAdmin, isTrue);
+      await t.setSharedFounder(true);
+      expect(t.state.isCurrentUserAdmin, isFalse);
     });
 
     test('włączone z tabletu — od razu traci uprawnienia, także po '
@@ -176,11 +222,21 @@ void main() {
       );
       expect(d.state.adminEmails, ['dawid@gmail.com']);
 
-      // Z drugim administratorem pierwszy może oddać uprawnienia.
+      // Drugi administrator tylko zaproszony — jeszcze nie: może nie dołączyć
+      // nigdy (literówka w adresie).
       await d.inviteMember('prezes@gmail.com');
       await d.grantAdmin('prezes@gmail.com');
-      await d.revokeAdmin('dawid@gmail.com');
-      expect(d.state.adminEmails, ['prezes@gmail.com']);
+      await expectLater(d.revokeAdmin('dawid@gmail.com'),
+          throwsA(isA<LastPersonalAdminException>()));
+
+      // Gdy dołączy, pierwszy może oddać uprawnienia.
+      final p = await phone('prezes');
+      expect(await p.joinUnit(code), isTrue);
+      final d2 = await phone('dawid');
+      await d2.syncAll();
+      await d2.listMembers();
+      await d2.revokeAdmin('dawid@gmail.com');
+      expect(d2.state.adminEmails, ['prezes@gmail.com']);
     });
 
     test('nieznana wartość na serwerze to zwykły założyciel z uprawnieniami',

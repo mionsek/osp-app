@@ -36,7 +36,7 @@ class SyncState {
   final List<String> adminEmails;
 
   /// Konto założyciela to wspólne konto jednostki, np. na tablecie
-  /// w samochodzie (`sharedFounder` w `config/admins.json`). Działa wtedy
+  /// w samochodzie (`sharedOwner` jednostki na serwerze). Działa wtedy
   /// jak zwykły członek, a przy wpisach pyta, kto wpisuje — patrz
   /// [isAdmin] i [isSharedAccount].
   final bool sharedFounder;
@@ -47,6 +47,13 @@ class SyncState {
   /// jednostkę). Jak [sharedFounder]: uprawnienia zwykłego członka i pytanie
   /// „Kto wpisuje?".
   final List<String> sharedEmails;
+
+  /// Zaproszeni, którzy jeszcze nie dołączyli. Zaproszony jako
+  /// administrator jest na [adminEmails] (dołączy z tą rolą), ale nie liczy
+  /// się jako administrator na własnym koncie ([personalAdminEmails]) —
+  /// z literówką w adresie nie dołączyłby nigdy, a tablet ze wspólnym kontem
+  /// nie mógłby już nikogo zaprosić (Dawid, 29.11.2026).
+  final List<String> invitedEmails;
 
   /// Wpisy z serwera pominięte przy ostatniej synchronizacji, bo nie dało
   /// się ich odczytać. Dawniej jeden taki wpis przerywał całą synchronizację.
@@ -73,6 +80,7 @@ class SyncState {
     this.adminEmails = const [],
     this.sharedFounder = false,
     this.sharedEmails = const [],
+    this.invitedEmails = const [],
     this.skippedFiles = 0,
     this.renumberNotes = const [],
   });
@@ -92,6 +100,7 @@ class SyncState {
     List<String>? adminEmails,
     bool? sharedFounder,
     List<String>? sharedEmails,
+    List<String>? invitedEmails,
     int? skippedFiles,
     List<String>? renumberNotes,
     bool clearError = false,
@@ -112,6 +121,7 @@ class SyncState {
       adminEmails: adminEmails ?? this.adminEmails,
       sharedFounder: sharedFounder ?? this.sharedFounder,
       sharedEmails: sharedEmails ?? this.sharedEmails,
+      invitedEmails: invitedEmails ?? this.invitedEmails,
       skippedFiles: skippedFiles ?? this.skippedFiles,
       renumberNotes: renumberNotes ?? this.renumberNotes,
     );
@@ -147,9 +157,16 @@ class SyncState {
     return adminEmails.any((e) => _normalize(e) == normalized);
   }
 
-  /// Administratorzy na własnych kontach — wszyscy poza założycielem.
-  List<String> get personalAdminEmails =>
-      adminEmails.where((e) => !isFounder(e)).toList();
+  /// Administratorzy na własnych kontach — wszyscy poza założycielem
+  /// i poza zaproszonymi, którzy jeszcze nie dołączyli.
+  List<String> get personalAdminEmails => adminEmails
+      .where((e) => !isFounder(e) && !_contains(invitedEmails, e))
+      .toList();
+
+  static bool _contains(List<String> emails, String email) {
+    final normalized = _normalize(email);
+    return emails.any((e) => _normalize(e) == normalized);
+  }
 
   bool get hasPersonalAdmin => personalAdminEmails.isNotEmpty;
 

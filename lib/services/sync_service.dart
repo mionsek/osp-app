@@ -641,9 +641,18 @@ class SyncService {
           ..sort();
     final shared = withRole('shared');
     final admins = withRole('admin');
+    final invited = [
+      for (final email in _invites.keys)
+        if (!_members.containsKey(email)) email,
+    ]..sort();
     await _db.cacheSharedEmails(shared);
     await _db.cacheAdminEmails(admins);
-    _updateState(_state.copyWith(sharedEmails: shared, adminEmails: admins));
+    await _db.cacheInvitedEmails(invited);
+    _updateState(_state.copyWith(
+      sharedEmails: shared,
+      adminEmails: admins,
+      invitedEmails: invited,
+    ));
   }
 
   /// Odbiera dostęp członkowi albo cofa zaproszenie.
@@ -709,8 +718,8 @@ class SyncService {
   /// ([SyncState.sharedFounder]).
   ///
   /// Włączyć można tylko przy co najmniej jednym administratorze na własnym
-  /// koncie — to on potem zarządza jednostką i tylko on może to cofnąć,
-  /// bo wspólne konto przestaje być administratorem.
+  /// koncie, który już dołączył — to on potem zarządza jednostką i tylko on
+  /// może to cofnąć, bo wspólne konto przestaje być administratorem.
   Future<void> setSharedFounder(bool shared) async {
     if (shared && !_state.hasPersonalAdmin) {
       throw const LastPersonalAdminException();
@@ -806,6 +815,7 @@ class SyncService {
   Future<void> _resetUnitState() async {
     await _db.cacheAdminEmails(const []);
     await _db.cacheSharedEmails(const []);
+    await _db.cacheInvitedEmails(const []);
     _remoteListIds.clear();
     _remoteUnitConfig = null;
     _onServer.clear();
@@ -816,7 +826,8 @@ class SyncService {
     _membersReadAt = null;
     _myRole = null;
     await _db.settingsBox.delete(_cacheKey);
-    _updateState(_state.copyWith(sharedEmails: const []));
+    _updateState(
+        _state.copyWith(sharedEmails: const [], invitedEmails: const []));
   }
 
   // ── Pełna synchronizacja ───────────────────────────────────────────
@@ -1170,6 +1181,7 @@ class SyncService {
       adminEmails: _db.cachedAdminEmails,
       sharedFounder: _db.cachedSharedFounder,
       sharedEmails: _db.cachedSharedEmails,
+      invitedEmails: _db.cachedInvitedEmails,
     ));
   }
 
@@ -1814,9 +1826,9 @@ class LastPersonalAdminException implements Exception {
 
   @override
   String toString() =>
-      'Przy wspólnym koncie jednostki musi zostać co najmniej jeden '
-      'administrator na własnym koncie. Najpierw nadaj uprawnienia '
-      'komuś innemu albo wyłącz wspólne konto.';
+      'Przy wspólnym koncie jednostki musi być co najmniej jeden '
+      'administrator na własnym koncie, który już dołączył do jednostki. '
+      'Najpierw nadaj uprawnienia komuś innemu albo wyłącz wspólne konto.';
 }
 
 /// Wynik [SyncService.lookupUnit].

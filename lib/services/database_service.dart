@@ -133,6 +133,20 @@ class DatabaseService {
   Future<void> cacheSharedEmails(List<String> emails) =>
       settingsBox.put(_sharedEmailsKey, emails);
 
+  /// Zaproszeni, którzy jeszcze nie dołączyli ([SyncState.invitedEmails]) —
+  /// po restarcie bez zasięgu tablet ze wspólnym kontem dalej wie, czy jest
+  /// administrator na własnym koncie.
+  static const String _invitedEmailsKey = 'invitedEmails';
+
+  List<String> get cachedInvitedEmails =>
+      (settingsBox.get(_invitedEmailsKey) as List?)
+          ?.map((e) => e.toString())
+          .toList() ??
+      const [];
+
+  Future<void> cacheInvitedEmails(List<String> emails) =>
+      settingsBox.put(_invitedEmailsKey, emails);
+
   // --- Dane jednostki: kiedy ostatnio zmienione na tym telefonie ---
   //
   // Nazwa jednostki i adres remizy są wspólne dla wszystkich telefonów.
