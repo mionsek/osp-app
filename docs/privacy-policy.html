@@ -75,7 +75,9 @@
         firefighter who entered them.</li>
       <li><strong>Data processing agreement</strong> — unit name, KRS register number (or the
         unit's registered address if it has no KRS number), name and role of
-        the person who accepted it, their account, agreement version and acceptance time.</li>
+        the person who accepted it, their account, agreement version and acceptance time; also
+        who handed the unit over to another member or requested its deletion, and when
+        (account, time).</li>
     </ul>
 
     <h2>3. Where the data is stored and who can access it</h2>
@@ -140,12 +142,21 @@
         addresses or phone numbers.</li>
       <li><strong>Account deletion</strong> — in the app: <strong>Settings → “Usuń konto”</strong>
         (Delete account). A member leaves the unit (their account and member record are deleted;
-        entries they added stay with the unit, which owns them). The unit founder deletes the whole
-        unit from the server together with the account.</li>
+        entries they added stay with the unit, which owns them). When the unit founder deletes
+        their account and the unit has other members, the unit passes to a successor (the unit
+        admin who has been in it longest, otherwise the unit's shared account or the
+        longest-standing member) and stays; only if the founder is the only member is the unit
+        deleted with the account.</li>
+      <li><strong>Unit deletion</strong> — requested by the founder: <strong>Settings → “Usuń
+        jednostkę”</strong> (Delete unit). The data is deleted from the server after 7 days;
+        until then all members see the deletion date and any unit admin can cancel it. The
+        first unit device that connects after that date deletes it; if none does, the app's
+        author deletes it within 30 days.</li>
       <li><strong>Phone</strong> — “Wyloguj” → “Wyloguj i usuń dane” (sign out and delete data)
         removes unit data from the phone; uninstalling removes all app data from the phone.</li>
-      <li><strong>Data processing agreement</strong> — the record of its acceptance is kept after
-        the unit is deleted, as proof of the agreement, until claims under it expire.</li>
+      <li><strong>Data processing agreement</strong> — the record of its acceptance, of unit
+        handovers and of the deletion request is kept after the unit is deleted, as proof of the
+        agreement, until claims under it expire.</li>
       <li>Step by step, also without the app: <a href="usuwanie-danych.html#english">deleting
         your account and data</a>.</li>
     </ul>

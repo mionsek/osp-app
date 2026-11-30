@@ -80,7 +80,9 @@
         w wozie) także wskazanie ratownika, który wpisywał.</li>
       <li><strong>Umowa powierzenia</strong> — nazwa jednostki, numer KRS (a gdy jednostka
         go nie ma — adres siedziby), imię, nazwisko
-        i funkcja osoby, która zaakceptowała umowę, jej konto, wersja umowy i czas akceptacji.</li>
+        i funkcja osoby, która zaakceptowała umowę, jej konto, wersja umowy i czas akceptacji;
+        a także kto i kiedy przekazał jednostkę innemu członkowi albo zlecił jej usunięcie
+        (konto, czas).</li>
     </ul>
 
     <h2>3. Gdzie dane są przechowywane i kto ma do nich dostęp</h2>
@@ -153,13 +155,21 @@
         i telefonów (dzięki temu wpis nie wraca z innego telefonu).</li>
       <li><strong>Usunięcie konta</strong> — w aplikacji: <strong>Ustawienia → Usuń konto</strong>.
         Członek odchodzi wtedy z jednostki (znika jego konto i rekord członka; wpisy,
-        które dodał, zostają w jednostce — należą do niej). Założyciel jednostki usuwa
-        razem z kontem całą jednostkę z serwera.</li>
+        które dodał, zostają w jednostce — należą do niej). Gdy konto usuwa założyciel
+        jednostki, a są w niej inni członkowie, jednostka przechodzi na następcę
+        (administratora, który jest w niej najdłużej, a gdy takiego nie ma — na wspólne
+        konto jednostki albo na najdłużej obecnego członka) i zostaje; tylko gdy założyciel
+        jest w niej sam, jednostka znika razem z jego kontem.</li>
+      <li><strong>Usunięcie jednostki</strong> — zleca je założyciel: <strong>Ustawienia →
+        Usuń jednostkę</strong>. Dane znikają z serwera po 7 dniach; do tego czasu wszyscy
+        członkowie widzą datę usunięcia, a każdy administrator jednostki może je anulować.
+        Usuwa je pierwsze urządzenie jednostki, które połączy się po terminie, a jeśli
+        żadne się nie połączy — autor aplikacji, najpóźniej w ciągu 30 dni.</li>
       <li><strong>Telefon</strong> — „Wyloguj” → „Wyloguj i usuń dane” usuwa dane jednostki
         z telefonu; odinstalowanie aplikacji usuwa wszystkie jej dane z telefonu.</li>
-      <li><strong>Umowa powierzenia</strong> — zapis jej akceptacji zostaje także po usunięciu
-        jednostki, jako dowód zawarcia umowy, do czasu przedawnienia roszczeń z niej
-        wynikających.</li>
+      <li><strong>Umowa powierzenia</strong> — zapis jej akceptacji, przekazań jednostki
+        i zlecenia jej usunięcia zostaje także po usunięciu jednostki, jako dowód zawarcia
+        i wykonania umowy, do czasu przedawnienia roszczeń z niej wynikających.</li>
       <li>Krok po kroku, także bez aplikacji: <a href="usuwanie-danych.html">usuwanie konta i danych</a>.</li>
     </ul>
 

@@ -29,9 +29,11 @@
     <div class="note">
       <p><strong>W skrócie:</strong> konto usuniesz w aplikacji
         (<strong>Ustawienia → Usuń konto</strong>) albo e-mailem, bez aplikacji.
-        Członek odchodzi wtedy z jednostki; założyciel usuwa razem z kontem całą
-        jednostkę. Wpisy, które dodałeś, należą do jednostki — o nich decyduje
-        jednostka OSP.</p>
+        Członek odchodzi wtedy z jednostki; gdy konto usuwa założyciel, jednostka
+        przechodzi na innego członka i zostaje. Całą jednostkę usuwa jej założyciel
+        (<strong>Ustawienia → Usuń jednostkę</strong>) — po 7 dniach, w których
+        administratorzy mogą to anulować. Wpisy, które dodałeś, należą do jednostki —
+        o nich decyduje jednostka OSP.</p>
     </div>
 
     <h2>1. Usunięcie konta w aplikacji</h2>
@@ -41,26 +43,42 @@
       <li><strong>Członek jednostki</strong> — usuwa z serwera jego konto i rekord członka
         (adres e-mail, imię, rola, daty, wersja aplikacji), odłącza telefon od jednostki
         i usuwa z niego dane jednostki.</li>
-      <li><strong>Założyciel jednostki</strong> — po przepisaniu kodu jednostki usuwa
-        z serwera całą jednostkę: wyjazdy, przekazania mienia, ewidencję, listy ratowników,
-        pojazdów i sprzętu, zaproszenia i rekordy wszystkich członków, a potem konto.
-        Pozostali członkowie przy najbliższej synchronizacji dostają informację, że
-        jednostki już nie ma; dane zostają na ich telefonach, dopóki ich nie usuną.</li>
+      <li><strong>Założyciel jednostki</strong> — gdy w jednostce są inni członkowie,
+        jednostka przechodzi na następcę i zostaje: na administratora, który jest w niej
+        najdłużej, a gdy takiego nie ma — na wspólne konto jednostki albo na członka, który
+        jest w niej najdłużej. Aplikacja mówi przed usunięciem, kto to będzie; założyciel
+        może też wcześniej przekazać jednostkę wybranej osobie (Ustawienia → Członkowie
+        jednostki → menu przy tej osobie → „Przekaż jednostkę”). Potem usuwa konto
+        i rekord członka, jak u członka. Gdy założyciel jest w jednostce sam — po
+        przepisaniu kodu jednostki usuwa z serwera całą jednostkę i konto.</li>
     </ul>
     <p><strong>Wspólne urządzenie jednostki</strong> (np. tablet w wozie, z którego
-      korzysta każdy) nie usuwa konta — na koncie założyciela usunęłoby to całą jednostkę.
-      Administrator na własnym koncie odbiera mu dostęp albo wyłącza „Wspólne urządzenie”
-      (Ustawienia → Członkowie jednostki, menu przy tym koncie); dopiero wtedy konto da
-      się usunąć.</p>
+      korzysta każdy) nie usuwa konta. Administrator na własnym koncie odbiera mu dostęp
+      albo wyłącza „Wspólne urządzenie” (Ustawienia → Członkowie jednostki, menu przy tym
+      koncie); dopiero wtedy konto da się usunąć.</p>
     <p>Kopie zapasowe serwera (jeśli są) wygasają najpóźniej po 30 dniach.</p>
+
+    <h2>1a. Usunięcie całej jednostki</h2>
+    <p>Usunięcie jednostki zleca jej założyciel: <strong>Ustawienia → Usuń
+      jednostkę</strong> (po przepisaniu kodu jednostki). Dane nie znikają od razu:</p>
+    <ul>
+      <li>przez 7 dni wszyscy członkowie widzą w aplikacji datę usunięcia, a każdy
+        administrator jednostki może je anulować;</li>
+      <li>po tym terminie pierwsze urządzenie jednostki, które połączy się z serwerem, usuwa
+        z niego całą jednostkę: wyjazdy, przekazania mienia, ewidencję, listy ratowników,
+        pojazdów i sprzętu, zaproszenia i rekordy wszystkich członków; jeśli żadne się nie
+        połączy, usuwa ją autor aplikacji najpóźniej w ciągu 30 dni;</li>
+      <li>członkowie dostają informację, że jednostki już nie ma; dane zostają na ich
+        telefonach, dopóki ich nie usuną (punkt 3).</li>
+    </ul>
 
     <h2>2. Usunięcie konta bez aplikacji</h2>
     <p>Napisz z adresu konta, którym logujesz się w aplikacji, na
       <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a> z prośbą
       o usunięcie konta w aplikacji Raporty OSP. Usuniemy konto i rekord członka tak
       jak w punkcie 1 w ciągu 30 dni i potwierdzimy to e-mailem. Jeśli jesteś
-      założycielem jednostki, napisz też, czy usunąć jednostkę, czy jej administrator
-      ma ją przejąć.</p>
+      założycielem jednostki, jednostka przejdzie na następcę jak w punkcie 1 — chyba że
+      napiszesz, że ma zostać usunięta (wtedy zapytamy też jej administratorów).</p>
 
     <h2>3. Dane na telefonie</h2>
     <ul>
@@ -84,7 +102,8 @@
         i datą usunięcia — bez treści, nazwisk, adresów i telefonów.</li>
       <li><strong>Akceptacja umowy powierzenia</strong> (nazwa i KRS albo adres siedziby
         jednostki, osoba, która
-        ją zaakceptowała, data) zostaje jako dowód zawarcia umowy do czasu przedawnienia
+        ją zaakceptowała, data) oraz zapis przekazań jednostki i zlecenia jej usunięcia
+        (konto, data) zostają jako dowód zawarcia i wykonania umowy do czasu przedawnienia
         roszczeń.</li>
     </ul>
 
@@ -110,13 +129,22 @@
         <li><strong>Unit member</strong> — deletes your account and member record (email,
           name, role, dates, app version) from the server, disconnects the phone from the
           unit and removes the unit's data from it.</li>
-        <li><strong>Unit founder</strong> — after typing the unit code, deletes the whole
-          unit from the server (reports, property handovers, logs, lists, invitations and
-          all member records), then the account.</li>
+        <li><strong>Unit founder</strong> — if the unit has other members, it passes to a
+          successor and stays: the unit admin who has been in it longest, otherwise the
+          unit's shared account or the longest-standing member (the app shows who before
+          deleting; the founder can also hand the unit over to a chosen member first —
+          “Przekaż jednostkę”). Then the account and member record are deleted as for a
+          member. If the founder is the only member, after typing the unit code the whole
+          unit is deleted from the server, then the account.</li>
         <li><strong>Shared unit device</strong> (e.g. a tablet in the fire engine used by
           everyone) — cannot delete its account; a unit admin on their own account revokes its
           access or turns off “Wspólne urządzenie” (shared device) first.</li>
       </ul>
+      <p><strong>Deleting the whole unit:</strong> the founder requests it in Settings →
+        “Usuń jednostkę” (Delete unit). For 7 days all members see the deletion date and any
+        unit admin can cancel it; after that, the first unit device that connects deletes
+        the unit from the server (reports, handovers, logs, lists, invitations, member
+        records). If no device connects, the app's author deletes it within 30 days.</p>
       <p><strong>Without the app:</strong> email
         <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a> from the address
         you sign in with and ask to delete your Raporty OSP account. We delete it within
@@ -125,7 +153,8 @@
         your email as author) belong to the fire brigade unit, which controls that data —
         ask the unit to delete or correct them. A deleted entry leaves only a marker with
         its id and deletion date. The record of the unit's acceptance of the data
-        processing agreement is kept as proof of the agreement until claims expire.
+        processing agreement, of unit handovers and of the deletion request is kept as
+        proof of the agreement until claims expire.
         Server backups (if any) expire within 30 days.</p>
       <p><strong>Phone only:</strong> Settings → “Wyloguj” (Sign out) → “Wyloguj i usuń
         dane” (Sign out and delete data); uninstalling the app removes all of its data
