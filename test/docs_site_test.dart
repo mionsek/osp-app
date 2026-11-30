@@ -42,7 +42,7 @@ void main() {
   });
 
   // Zasady danych z API Google i „Limited Use" dotyczą zakresu Dysku z wersji
-  // 1.x — polityka opisuje ją, dopóki ta wersja jest w Sklepie (punkt 10).
+  // do 1.9 — polityka opisuje ją, dopóki ta wersja jest w Sklepie (punkt 10).
   test('wymagane przez Google: zasady danych z API i ograniczone użycie', () {
     for (final key in ['pl', 'en']) {
       expect(pages[key],
@@ -60,9 +60,9 @@ void main() {
         reason: 'polityka obiecuje brak kopii zapasowej Androida');
   });
 
-  // RODO w wersji 2.0 (docs/085): serwer, role, umowa powierzenia, usuwanie
+  // RODO w wersji 1.10 (docs/085): serwer, role, umowa powierzenia, usuwanie
   // konta — strona mówi to samo, co robi aplikacja.
-  test('polityka 2.0: serwer w Warszawie, jednostka administratorem, autor '
+  test('polityka 1.10: serwer w Warszawie, jednostka administratorem, autor '
       'podmiotem przetwarzającym, umowa i usuwanie konta', () {
     for (final key in ['pl', 'en']) {
       expect(pages[key], contains('europe-central2'), reason: key);
