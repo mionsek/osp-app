@@ -160,7 +160,9 @@ class _OspAppState extends ConsumerState<OspApp> with WidgetsBindingObserver {
       if (next.renumberNotes.isEmpty) return;
       _messenger.currentState?.showSnackBar(SnackBar(
         backgroundColor: OspTheme.attention,
-        duration: const Duration(seconds: 12),
+        // Zostaje do „OK" (fix/091): numer mógł już trafić na wydruk,
+        // więc tego nie wolno przegapić.
+        persist: true,
         content: Text(next.renumberNotes.join('\n\n')),
         action: SnackBarAction(
           label: 'OK',

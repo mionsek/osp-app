@@ -251,16 +251,18 @@ class _StepCrewState extends ConsumerState<StepCrew>
   /// godziny swojego zastępu, a z nich liczy się ekwiwalent.
   Widget _crewTimesCard(String vehicleId) {
     final own = widget.crewTimes[vehicleId];
+    final hours = own == null
+        ? TimeFormat.spanOf(widget.departureTime, widget.returnTime)
+        : TimeFormat.spanOf(own.departure, own.returnTime);
     return Card(
       child: Column(
         children: [
           SwitchListTile(
             key: ValueKey('$vehicleId-own-times'),
-            title: const Text('Inne godziny niż wyjazd'),
-            subtitle: Text(own == null
-                ? 'Jak cały wyjazd: '
-                    '${TimeFormat.rangeOf(widget.departureTime, widget.returnTime)}'
-                : 'Np. wóz zadysponowany później albo wrócił wcześniej'),
+            // Napisy Dawida (30.11.2026); pod spodem godziny tego pojazdu —
+            // całego wyjazdu albo własne.
+            title: const Text('Pojazd zadysponowany w innych godzinach'),
+            subtitle: Text('Godziny działań: $hours'),
             value: own != null,
             onChanged: (on) {
               setState(() {
@@ -284,7 +286,7 @@ class _StepCrewState extends ConsumerState<StepCrew>
                   Expanded(
                     child: ReportTimeField(
                       key: ValueKey('$vehicleId-own-departure'),
-                      label: 'Wyjazd zastępu',
+                      label: 'Wyjazd pojazdu',
                       value: own.departure,
                       onChanged: (t) {
                         setState(() => own.departure = t);
@@ -296,7 +298,7 @@ class _StepCrewState extends ConsumerState<StepCrew>
                   Expanded(
                     child: ReportTimeField(
                       key: ValueKey('$vehicleId-own-return'),
-                      label: 'Powrót zastępu',
+                      label: 'Powrót pojazdu',
                       value: own.returnTime,
                       onChanged: (t) {
                         setState(() => own.returnTime = t);
@@ -776,7 +778,12 @@ class _SeatSelectorState extends State<_SeatSelector> {
   /// Ostrzeżenie po wybraniu osoby bez wymaganego uprawnienia —
   /// **bez blokowania wyboru**. Ktoś mógł zrobić kurs, którego nie ma
   /// jeszcze w aplikacji, a w akcji nie ma czasu na kartoteki.
+  ///
+  /// Tylko kierowca i dowódca: KPP u ratownika nie jest obowiązkowe (Dawid,
+  /// 30.11.2026), więc przy miejscach od 3. nie ma ostrzeżenia — zostaje
+  /// tylko podpowiedź „✓ KPP" na liście.
   void _warnIfMissingQualification(Firefighter ff) {
+    if (widget.seatNumber > 2) return;
     if (_hasSeatQualification(ff)) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();

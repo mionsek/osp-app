@@ -109,7 +109,7 @@ class ReportDetailScreen extends ConsumerWidget {
                         TimeFormat.date(report.date)),
                     _Row(
                       'Godziny',
-                      TimeFormat.range(report.departureTime, report.returnTime),
+                      TimeFormat.span(report.departureTime, report.returnTime),
                     ),
                     _Row(
                       'Adres',
@@ -165,7 +165,7 @@ class ReportDetailScreen extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                                'Godziny zastępu: ${TimeFormat.range(report.departureOf(crew), report.returnOf(crew))}',
+                                'Godziny działań: ${TimeFormat.span(report.departureOf(crew), report.returnOf(crew))}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                           ),

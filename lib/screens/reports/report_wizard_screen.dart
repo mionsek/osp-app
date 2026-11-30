@@ -434,7 +434,7 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
     return {
       for (final id in _crewTimes.keys)
         if (crews[id] != null)
-          id: TimeFormat.range(crews[id]!.departure, crews[id]!.returnTime),
+          id: TimeFormat.span(crews[id]!.departure, crews[id]!.returnTime),
     };
   }
 
@@ -573,7 +573,11 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
         content: Text(count == 1
             ? 'Wyjazd dopisany do ewidencji przejazdów. Po powrocie uzupełnij stan licznika.'
             : 'Wyjazd dopisany do ewidencji przejazdów ($count pojazdy). Po powrocie uzupełnij stany liczników.'),
-        duration: const Duration(seconds: 6),
+        // Z przyciskiem Flutter domyślnie trzyma komunikat bez końca — na
+        // tablecie zasłaniał „Dalej" w następnym wyjeździe (fix/091).
+        duration: const Duration(seconds: 8),
+        persist: false,
+        showCloseIcon: true,
         action: SnackBarAction(
           label: 'Otwórz',
           onPressed: () => router.push('/trips'),

@@ -170,6 +170,18 @@ class SyncState {
 
   bool get hasPersonalAdmin => personalAdminEmails.isNotEmpty;
 
+  /// Zalogowany jest jedynym administratorem na własnym koncie, a konto
+  /// założyciela jest wspólne (fix/091). Po jego odejściu jednostka nie
+  /// zostaje bez zarządcy — uprawnienia wracają na wspólne konto
+  /// założyciela ([isAdmin]) — ale trzeba o tym powiedzieć przed
+  /// usunięciem konta.
+  bool get isLastPersonalAdmin {
+    final me = userEmail;
+    if (me == null || !sharedFounder) return false;
+    final admins = personalAdminEmails;
+    return admins.length == 1 && _normalize(admins.single) == _normalize(me);
+  }
+
   /// Zalogowane jest wspólne konto jednostki — wpisy nie mówią same, kto
   /// je wpisał, więc formularze pytają „Kto wpisuje?".
   bool get isSharedAccount {

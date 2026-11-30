@@ -79,7 +79,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: OspTheme.attention,
-            duration: const Duration(seconds: 6),
+            // Z przyciskiem Flutter domyślnie trzyma komunikat bez końca.
+            duration: const Duration(seconds: 8),
+            persist: false,
+            showCloseIcon: true,
+            closeIconColor: Colors.white,
             content: Text(
               'Ten sam numer mają dwa wyjazdy: ${duplicates.join(', ')}. '
               'Późniejszy dostanie nowy numer przy synchronizacji telefonu, '

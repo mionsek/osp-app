@@ -437,6 +437,7 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
       unitName: s.unitId == null ? null : ref.read(unitConfigProvider).fullName,
       unitCode: s.unitId == null ? null : s.unitInviteCode,
       isOwner: owner,
+      lastPersonalAdmin: s.isLastPersonalAdmin,
     );
     if (!confirmed || !mounted) return;
     final notifier = ref.read(syncStateProvider.notifier);
@@ -457,7 +458,9 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
   }
 
   Future<void> _join() async {
-    final joined = await showJoinUnitDialog(context);
+    // Konto już w jednostce — bez kodu (fix/091).
+    final joined = await offerOwnUnitToJoin(context, ref) ||
+        (mounted && await showJoinUnitDialog(context));
     if (joined) {
       _snack('Dołączono do jednostki ${ref.read(unitConfigProvider).fullName}');
     }

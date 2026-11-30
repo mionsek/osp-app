@@ -33,9 +33,17 @@ class TimeFormat {
   static String range(DateTime from, DateTime? to) =>
       '${hhmm(from)} – ${to == null ? '—' : hhmm(to)}';
 
-  /// Zakres godzin dla [TimeOfDay] — jak [range], dla danych z kreatora.
-  static String rangeOf(TimeOfDay from, TimeOfDay? to) =>
-      '${hhmmOf(from)} – ${to == null ? '—' : hhmmOf(to)}';
+  /// Godziny działań na ekranie: `14:05 – 16:30`, a bez powrotu
+  /// `14:05, powrót nieznany` — „14:05 – —" wyglądało jak błąd (fix/091).
+  /// Wydruki zostają przy [range]: tam puste pole to kreska, jak na
+  /// papierowym formularzu.
+  static String span(DateTime from, DateTime? to) =>
+      to == null ? '${hhmm(from)}, powrót nieznany' : range(from, to);
+
+  /// To samo dla [TimeOfDay] — dane z kreatora.
+  static String spanOf(TimeOfDay from, TimeOfDay? to) => to == null
+      ? '${hhmmOf(from)}, powrót nieznany'
+      : '${hhmmOf(from)} – ${hhmmOf(to)}';
 
   static final DateFormat _date = DateFormat('dd.MM.yyyy');
 }

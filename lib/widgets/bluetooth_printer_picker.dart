@@ -169,8 +169,12 @@ Future<void> printOnBluetoothPrinter(
       content: Text(text),
       backgroundColor: ok ? OspTheme.success : OspTheme.danger,
       action: action,
-      // Z przyciskiem — czas, żeby go nacisnąć.
+      // Z przyciskiem — czas, żeby go nacisnąć. Bez `persist: false`
+      // Flutter trzymał taki komunikat bez końca (fix/091).
       duration: Duration(seconds: action != null ? 8 : 4),
+      persist: false,
+      showCloseIcon: action != null,
+      closeIconColor: Colors.white,
     ));
   }
 

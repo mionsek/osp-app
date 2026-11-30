@@ -420,6 +420,66 @@ void main() {
         () => sync.createUnit(any(), consent: any(named: 'consent')));
   });
 
+  testWidgets(
+      '„Dołącz do jednostki kodem", gdy konto już do jednostki należy — '
+      'dołączenie bez kodu (fix/091)', (tester) async {
+    await pumpSettings(tester, const SyncState(userEmail: 'jan@gmail.com'));
+    when(() => sync.ownUnits()).thenAnswer((_) async => [
+          UnitCandidate(
+            unitId: 'kielno',
+            unitName: 'OSP Kielno',
+            ownerEmail: 'ospkielno@gmail.com',
+            inviteCode: 'URZEAZ',
+            createdAt: DateTime(2026, 10, 27),
+          ),
+        ]);
+    when(() => sync.joinFoundUnit(any(), any())).thenAnswer((_) async {});
+
+    // Po dołączeniu idzie zapis do Hive. Ciąg dalszy po każdym `await`
+    // biegnie w strefie, w której zaczęło się dołączanie — więc oba
+    // stuknięcia na prawdziwym czasie, inaczej zapis nigdy się nie kończy
+    // i blokuje następne testy.
+    await tester.ensureVisible(find.text('Dołącz do jednostki kodem'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Dołącz do jednostki kodem'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Na tym koncie jest już jednostka'), findsOneWidget);
+    expect(find.textContaining('dołącz bez wpisywania kodu'), findsOneWidget);
+    expect(find.text('Wpiszę kod'), findsOneWidget);
+    expect(find.text('Utwórz nową'), findsNothing);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Dołącz'));
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await tester.pumpAndSettle();
+    verify(() => sync.joinFoundUnit(any(), 'URZEAZ')).called(1);
+    expect(find.text('Na tym koncie jest już jednostka'), findsNothing);
+  });
+
+  testWidgets('„Wpiszę kod" — zwykłe okno z kodem (fix/091)', (tester) async {
+    await pumpSettings(tester, const SyncState(userEmail: 'jan@gmail.com'));
+    when(() => sync.ownUnits()).thenAnswer((_) async => [
+          const UnitCandidate(
+              unitId: 'kielno', unitName: 'OSP Kielno', inviteCode: 'URZEAZ'),
+        ]);
+
+    await tester.ensureVisible(find.text('Dołącz do jednostki kodem'));
+    await tester.tap(find.text('Dołącz do jednostki kodem'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wpiszę kod'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.descendant(
+            of: find.byType(AlertDialog), matching: find.byType(TextField)),
+        findsOneWidget);
+    verifyNever(() => sync.joinFoundUnit(any(), any()));
+  });
+
   testWidgets('wylogowanie przypomina kod potrzebny do powrotu',
       (tester) async {
     await pumpSettings(tester, founderInUnit);

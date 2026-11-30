@@ -269,5 +269,56 @@ void main() {
       verify(() => sync.deleteAccount()).called(1);
       expect(find.text('wprowadzenie'), findsOneWidget);
     });
+
+    Future<void> openDeleteAs(WidgetTester tester, SyncState state) async {
+      tallScreen(tester);
+      final auth = _MockAuth();
+      when(() => auth.displayName).thenReturn('Dawid');
+      final sync = fakeSync();
+      when(() => sync.authService).thenReturn(auth);
+      when(() => sync.isUnitOwner).thenReturn(false);
+      await tester.pumpWidget(testApp(
+        const SettingsScreen(),
+        sync: sync,
+        overrides: [
+          syncStateProvider.overrideWith(
+              (ref) => FixedSyncState(ref.watch(syncServiceProvider), state)),
+        ],
+      ));
+      await tester.pumpAndSettle();
+      final open = find.widgetWithText(TextButton, 'Usuń konto');
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+    }
+
+    const tabletUnit = SyncState(
+      status: SyncStatus.idle,
+      userEmail: 'dawid@gmail.com',
+      unitId: 'u1',
+      unitInviteCode: 'ABC234',
+      founderEmail: 'ospkielno@gmail.com',
+      sharedFounder: true,
+      adminEmails: ['dawid@gmail.com'],
+    );
+
+    testWidgets('jedyny administrator na własnym koncie przy tablecie '
+        'założyciela — ostrzeżenie, że uprawnienia wrócą na tablet '
+        '(fix/091)', (tester) async {
+      await openDeleteAs(tester, tabletUnit);
+      expect(find.textContaining('Jesteś jedynym administratorem'),
+          findsOneWidget);
+    });
+
+    testWidgets('drugi administrator na własnym koncie — bez ostrzeżenia',
+        (tester) async {
+      await openDeleteAs(
+          tester,
+          tabletUnit.copyWith(
+              adminEmails: ['dawid@gmail.com', 'wojtek@gmail.com']));
+      expect(find.text('Usunąć konto?'), findsOneWidget);
+      expect(find.textContaining('Jesteś jedynym administratorem'),
+          findsNothing);
+    });
   });
 }

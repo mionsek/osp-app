@@ -102,7 +102,7 @@ class StepSummary extends ConsumerWidget {
                       'Data', TimeFormat.date(date)),
                   _SummaryRow(
                     'Godziny',
-                    TimeFormat.rangeOf(departureTime, returnTime),
+                    TimeFormat.spanOf(departureTime, returnTime),
                   ),
                   _SummaryRow(
                     'Adres',
@@ -151,7 +151,7 @@ class StepSummary extends ConsumerWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                              'Godziny zastępu: '
+                              'Godziny działań: '
                               '${crewTimeLabels[crew.vehicleId]}',
                               style: const TextStyle(
                                   fontWeight: FontWeight.w600)),

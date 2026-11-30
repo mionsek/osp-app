@@ -203,6 +203,9 @@ void main() {
       final dep = DateTime(2026, 8, 9, 14, 30);
       expect(TimeFormat.range(dep, null), '14:30 – —');
       expect(TimeFormat.range(dep, DateTime(2026, 8, 9, 16, 0)), '14:30 – 16:00');
+      // Na ekranie zamiast kreski (fix/091); wydruki zostają przy range.
+      expect(TimeFormat.span(dep, null), '14:30, powrót nieznany');
+      expect(TimeFormat.span(dep, DateTime(2026, 8, 9, 16, 0)), '14:30 – 16:00');
     });
   });
 

@@ -139,6 +139,34 @@ void main() {
       expect(find.text('Zapisz raport'), findsNothing);
     });
 
+    testWidgets('ratownik bez KPP — bez ostrzeżenia; kierowca bez uprawnień '
+        '— z ostrzeżeniem (fix/091)', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(testApp(const ReportWizardScreen()));
+      await tester.pumpAndSettle();
+      await fillStepOne(tester);
+      await tapNext(tester, 'Dalej — Zastępy');
+
+      // Miejsca: 1 — kierowca, 2 — dowódca, 3 — pierwszy ratownik.
+      final seats = find.byType(TextField);
+      await tester.enterText(seats.at(2), 'Kowal');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kowalski Jan').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('uprawnień „KPP"'), findsNothing,
+          reason: 'KPP u ratownika nie jest obowiązkowe');
+
+      await tester.enterText(seats.at(0), 'Nowa');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nowak Adam').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('nie ma w aplikacji uprawnień „Kierowca"'),
+          findsOneWidget);
+    });
+
     testWidgets('„Kontynuuj mimo to" przepuszcza przez oba ostrzezenia',
         (tester) async {
       // Kreator pokazuje drugie okno („Mała obsada zastępu") już po tym,
@@ -288,6 +316,27 @@ void main() {
             'w międzyczasie na innym telefonie'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('„Wyjazd dopisany do ewidencji" — z ✕ i „Otwórz", znika sam '
+        'po 8 s (fix/091)', (tester) async {
+      await tester.pumpWidget(wizardApp(fakeSync()));
+      await tester.pumpAndSettle();
+      await goToSummary(tester);
+      await save(tester);
+
+      // Najpierw „Raport zapisany…" (3 s), potem ten.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Wyjazd dopisany do ewidencji'),
+          findsOneWidget);
+      expect(find.text('Otwórz'), findsOneWidget);
+      expect(find.byIcon(Icons.close), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Wyjazd dopisany do ewidencji'), findsNothing,
+          reason: 'dawniej wisiał bez końca i zasłaniał „Dalej"');
     });
 
     testWidgets('ręcznie wpisany zajęty numer — pytanie przed zapisem',
@@ -454,21 +503,21 @@ void main() {
       await tapNext(tester, 'Dalej — Zastępy');
 
       // GBA — jak cały wyjazd.
-      expect(find.text('Jak cały wyjazd: 13:00 – 15:00'), findsOneWidget);
+      expect(find.text('Godziny działań: 13:00 – 15:00'), findsOneWidget);
       await tapNext(tester, 'Następny pojazd');
       await continueAnyway(tester);
 
       // GLM — zadysponowany później.
-      await tester.tap(find.text('Inne godziny niż wyjazd'));
+      await tester.tap(find.text('Pojazd zadysponowany w innych godzinach'));
       await tester.pumpAndSettle();
-      await pickTime(tester, 'Wyjazd zastępu', 16, 0);
-      await pickTime(tester, 'Powrót zastępu', 19, 0);
+      await pickTime(tester, 'Wyjazd pojazdu', 16, 0);
+      await pickTime(tester, 'Powrót pojazdu', 19, 0);
       await tapNext(tester, 'Podsumowanie');
       await continueAnyway(tester);
 
       expect(find.text('13:00 – 19:00'), findsWidgets,
           reason: 'cała akcja: od pierwszego do ostatniego zastępu');
-      expect(find.text('Godziny zastępu: 16:00 – 19:00'), findsOneWidget,
+      expect(find.text('Godziny działań: 16:00 – 19:00'), findsOneWidget,
           reason: 'godziny GLM przy jego zastępie');
 
       await tester.ensureVisible(find.text('Zapisz raport'));
@@ -533,7 +582,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tapNext(tester, 'Dalej — Zastępy');
-      expect(find.text('Inne godziny niż wyjazd'), findsOneWidget);
+      expect(find.text('Pojazd zadysponowany w innych godzinach'), findsOneWidget);
       expect(find.text('13:00'), findsOneWidget, reason: 'GBA od 13:00');
       expect(find.text('15:00'), findsOneWidget, reason: 'GBA do 15:00');
       await tapNext(tester, 'Następny pojazd');
@@ -544,8 +593,8 @@ void main() {
       await continueAnyway(tester);
 
       expect(find.text('13:00 – 19:00'), findsWidgets);
-      expect(find.text('Godziny zastępu: 13:00 – 15:00'), findsOneWidget);
-      expect(find.text('Godziny zastępu: 16:00 – 19:00'), findsOneWidget);
+      expect(find.text('Godziny działań: 13:00 – 15:00'), findsOneWidget);
+      expect(find.text('Godziny działań: 16:00 – 19:00'), findsOneWidget);
     });
   });
 }

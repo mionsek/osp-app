@@ -56,6 +56,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     try {
       final success = await ref.read(syncStateProvider.notifier).signIn();
       if (success && mounted) {
+        // Konto już w jednostce (nowy telefon, zapomniany kod) — dołącza
+        // bez kodu (fix/091).
+        if (!_isCreateMode && await offerOwnUnitToJoin(context, ref)) {
+          if (mounted) goHome(context);
+          return;
+        }
+        if (!mounted) return;
         _goToPage(2);
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

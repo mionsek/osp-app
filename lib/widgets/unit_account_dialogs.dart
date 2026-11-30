@@ -195,11 +195,51 @@ class _OwnUnitPick {
   const _OwnUnitPick(this.unit);
 }
 
+/// Po zalogowaniu w „Dołącz do jednostki”: konto, które już należy do
+/// jednostki (nowy telefon, wylogowanie, zapomniany kod), dołącza bez
+/// kodu (fix/091). `true` — dołączono; `false` — zostaje wpisanie kodu.
+///
+/// Dawniej taką propozycję dostawał tylko ktoś, kto wybrał „Utwórz nową
+/// jednostkę” — nikt nie zgadłby, że tam trzeba szukać.
+Future<bool> offerOwnUnitToJoin(BuildContext context, WidgetRef ref) async {
+  final notifier = ref.read(syncStateProvider.notifier);
+  final List<UnitCandidate> units;
+  try {
+    units = [
+      for (final u in await notifier.ownUnits())
+        if (u.inviteCode != null) u,
+    ];
+  } catch (_) {
+    // Bez zasięgu albo bez logowania — zostaje kod.
+    return false;
+  }
+  if (units.isEmpty || !context.mounted) return false;
+
+  final picked = await showDialog<_OwnUnitPick>(
+    context: context,
+    builder: (_) => _OwnUnitsDialog(
+      units: units,
+      email: ref.read(syncStateProvider).userEmail ?? '',
+      forJoin: true,
+    ),
+  );
+  final unit = picked?.unit;
+  if (unit == null || !context.mounted) return false;
+  await notifier.joinFoundUnit(unit, unit.inviteCode!);
+  await finishJoiningUnit(ref);
+  return true;
+}
+
 class _OwnUnitsDialog extends StatefulWidget {
   final List<UnitCandidate> units;
   final String email;
 
-  const _OwnUnitsDialog({required this.units, required this.email});
+  /// Okno z „Dołącz do jednostki” ([offerOwnUnitToJoin]), a nie
+  /// z zakładania nowej.
+  final bool forJoin;
+
+  const _OwnUnitsDialog(
+      {required this.units, required this.email, this.forJoin = false});
 
   @override
   State<_OwnUnitsDialog> createState() => _OwnUnitsDialogState();
@@ -221,10 +261,14 @@ class _OwnUnitsDialogState extends State<_OwnUnitsDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Konto ${widget.email} należy już do '
-              '${many ? 'jednostek' : 'jednostki'}. Dołącz zamiast zakładać '
-              'kolejną — inaczej będą dwie jednostki o tej samej nazwie '
-              'i łatwo o pomyłkę, w której są dane.',
+              widget.forJoin
+                  ? 'Konto ${widget.email} należy już do '
+                      '${many ? 'jednostek' : 'jednostki'} — dołącz bez '
+                      'wpisywania kodu.'
+                  : 'Konto ${widget.email} należy już do '
+                      '${many ? 'jednostek' : 'jednostki'}. Dołącz zamiast '
+                      'zakładać kolejną — inaczej będą dwie jednostki o tej '
+                      'samej nazwie i łatwo o pomyłkę, w której są dane.',
               style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
@@ -252,14 +296,22 @@ class _OwnUnitsDialogState extends State<_OwnUnitsDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Anuluj'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(const _OwnUnitPick(null)),
-          child: const Text('Utwórz nową'),
-        ),
+        if (widget.forJoin)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Wpiszę kod'),
+          )
+        else ...[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Anuluj'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context).pop(const _OwnUnitPick(null)),
+            child: const Text('Utwórz nową'),
+          ),
+        ],
         ElevatedButton(
           onPressed: () => Navigator.of(context).pop(_OwnUnitPick(_selected)),
           child: const Text('Dołącz'),

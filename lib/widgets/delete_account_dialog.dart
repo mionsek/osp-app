@@ -47,6 +47,7 @@ Future<bool> confirmDeleteAccount(
   String? unitName,
   String? unitCode,
   required bool isOwner,
+  bool lastPersonalAdmin = false,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -55,6 +56,7 @@ Future<bool> confirmDeleteAccount(
         unitName: unitName,
         unitCode: unitCode,
         isOwner: isOwner,
+        lastPersonalAdmin: lastPersonalAdmin,
       ),
     ) ??
     false;
@@ -65,11 +67,16 @@ class _DeleteAccountDialog extends StatefulWidget {
   final String? unitCode;
   final bool isOwner;
 
+  /// Jedyny administrator na własnym koncie przy wspólnym koncie
+  /// założyciela ([SyncState.isLastPersonalAdmin], fix/091).
+  final bool lastPersonalAdmin;
+
   const _DeleteAccountDialog({
     required this.email,
     required this.unitName,
     required this.unitCode,
     required this.isOwner,
+    this.lastPersonalAdmin = false,
   });
 
   @override
@@ -110,7 +117,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           'Konto ${widget.email} zostanie usunięte z serwera aplikacji, '
           'a telefon odłączony od $unit i wyczyszczony z jej danych.\n\n'
           'Wyjazdy, przekazania i przejazdy, które dodałeś, zostają '
-          'w jednostce — należą do niej. Tego nie da się cofnąć.';
+          'w jednostce — należą do niej. Tego nie da się cofnąć.'
+          '${widget.lastPersonalAdmin ? '\n\nJesteś jedynym administratorem '
+              'na własnym koncie — po usunięciu uprawnienia administratora '
+              'wrócą na wspólne konto jednostki (tablet). Najpierw nadaj je '
+              'komuś innemu w Ustawieniach → Członkowie jednostki.' : ''}';
     } else {
       text =
           'Konto ${widget.email} zostanie usunięte z serwera aplikacji. '
