@@ -349,6 +349,31 @@ void main() {
         reason: 'stara wersja niczego nie nadpisuje');
   });
 
+  // fix/087: puste bywa celowo, a w cudzym przejeździe i tak nie wolno go
+  // zmienić.
+  test('celowo puste „Skąd" zostaje puste po synchronizacji', () async {
+    await twoPhones();
+    final a = await phone('a');
+    await db.saveConfig(db.getConfig().copyWith(locality: 'Kielno'));
+    await db.addTrip(VehicleTrip(
+      id: 't-pusty',
+      vehicleId: 'v1',
+      date: DateTime(2026, 10, 27),
+      departureTime: DateTime(2026, 10, 27, 10),
+      routeFrom: '',
+      routeTo: 'Gdynia',
+      createdAt: DateTime(2026, 10, 27),
+      updatedAt: DateTime(2026, 10, 27),
+      createdBy: 'a@gmail.com',
+    ));
+    await a.syncAll();
+    expect(db.getTrip('t-pusty')!.routeFrom, '');
+
+    final b = await phone('b');
+    await b.syncAll();
+    expect(db.getTrip('t-pusty')!.routeFrom, '');
+  });
+
   test('przejazd usunięty ręcznie nie wraca z uzupełniania ewidencji',
       () async {
     await twoPhones();

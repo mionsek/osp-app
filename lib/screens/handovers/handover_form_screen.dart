@@ -53,6 +53,12 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
   /// zmianie powiązanego wyjazdu w stopce zostawała poprzednia miejscowość.
   bool _signLocalityEditedByUser = false;
 
+  /// Miejsce i data wstawione z ostatnio wybranego wyjazdu. Zmiana wyjazdu
+  /// podmienia tylko pola, które nadal mają te wartości — wpisanych ręcznie
+  /// nie rusza (fix/087).
+  String? _autoLocation;
+  DateTime? _autoDate;
+
   late DateTime _eventDate;
   late TimeOfDay _eventTime;
   late DateTime _signDate;
@@ -148,9 +154,26 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
         // decyzję autora, a nie jak wartość do podmiany.
         _signLocalityEditedByUser = h.signLocality.trim().isNotEmpty;
         _signDate = h.signDate;
+        // Miejsce i data zapisane z powiązanego wyjazdu (bez ręcznej
+        // poprawki) zmieniają się razem z wyjazdem jak w nowym przekazaniu.
+        final report =
+            h.reportId == null ? null : db.getReport(h.reportId!);
+        if (report != null) {
+          if (h.eventLocation == _reportPlace(report)) {
+            _autoLocation = h.eventLocation;
+          }
+          if (DateUtils.isSameDay(h.eventDate, report.date)) {
+            _autoDate = h.eventDate;
+          }
+        }
       }
     }
   }
+
+  static String _reportPlace(Report report) =>
+      [report.addressLocality, report.addressStreet]
+          .where((s) => s.isNotEmpty)
+          .join(', ');
 
   @override
   void dispose() {
@@ -165,16 +188,27 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
     super.dispose();
   }
 
+  /// Wybór wyjazdu uzupełnia miejsce i datę zdarzenia — ale nie te, które
+  /// ktoś poprawił ręcznie, i nigdy godziny. Na druku to „W dniu … o godzinie
+  /// … przekazuję", czyli chwila przekazania po działaniach, a nie godzina
+  /// wyjazdu z remizy (fix/087).
   void _applyReport(Report? report) {
     setState(() {
       _linkedReportId = report?.id;
       if (report != null) {
-        final parts = [report.addressLocality, report.addressStreet]
-            .where((s) => s.isNotEmpty)
-            .join(', ');
-        _eventLocationController.text = parts;
-        _eventDate = report.date;
-        _eventTime = TimeOfDay.fromDateTime(report.departureTime);
+        final place = _reportPlace(report);
+        final location = _eventLocationController.text.trim();
+        if (location.isEmpty || location == _autoLocation) {
+          _eventLocationController.text = place;
+          _autoLocation = place;
+        }
+        final today = DateUtils.dateOnly(DateTime.now());
+        if (_autoDate == null
+            ? (!_isEditing && DateUtils.isSameDay(_eventDate, today))
+            : DateUtils.isSameDay(_eventDate, _autoDate)) {
+          _eventDate = report.date;
+          _autoDate = report.date;
+        }
 
         // Stopka „Miejscowość… dnia…” idzie za wybranym wyjazdem, dopóki
         // użytkownik nie wpisze tam czegoś sam. Zmiana powiązanego wyjazdu
@@ -386,7 +420,7 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Wybór wyjazdu uzupełni miejsce i datę zdarzenia poniżej — '
-                  'możesz je jeszcze poprawić.',
+                  'możesz je jeszcze poprawić. Godzinę przekazania wpisz sam.',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 20),

@@ -82,11 +82,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     // Adres remizy przepisuje się do przejazdu przy jego tworzeniu, więc
     // wpisanie go dopiero teraz zostawiłoby puste „skąd" we wszystkim, co
-    // powstało wcześniej. Uzupełniamy tylko puste pola.
-    final filled = await ref
-        .read(databaseServiceProvider)
-        .fillMissingRouteFrom(newConfig.stationAddress);
-    if (filled > 0) ref.read(vehicleTripsProvider.notifier).refresh();
+    // powstało wcześniej. Uzupełniamy tylko puste pola — i tylko gdy adres
+    // się zmienił: zapis innego ustawienia nie może przywracać „Skąd"
+    // wyczyszczonego celowo (fix/087).
+    if (newConfig.stationAddress != currentConfig.stationAddress) {
+      final filled = await ref
+          .read(databaseServiceProvider)
+          .fillMissingRouteFrom(newConfig.stationAddress);
+      if (filled > 0) ref.read(vehicleTripsProvider.notifier).refresh();
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -324,6 +324,45 @@ void main() {
     expect(home(), findsOneWidget);
   });
 
+  // fix/087: „Skąd" wyczyszczone celowo wracało przy każdym starcie, po
+  // synchronizacji i po zapisie dowolnego ustawienia.
+  testWidgets('ustawienia: zapis bez zmiany adresu remizy nie uzupełnia '
+      'pustego „Skąd"; nowy adres — tak', (tester) async {
+    await tester.runAsync(() => db.addTrip(VehicleTrip(
+          id: 't-pusty',
+          vehicleId: 'v1',
+          date: DateTime(2026, 10, 27),
+          departureTime: DateTime(2026, 10, 27, 10),
+          routeFrom: '',
+          routeTo: 'Gdynia',
+          createdAt: DateTime(2026, 10, 27),
+          updatedAt: DateTime(2026, 10, 27),
+        )));
+    await pumpApp(tester);
+    router.push('/settings');
+    await tester.pumpAndSettle();
+
+    Future<void> save() async {
+      await tester.ensureVisible(find.text('Zapisz ustawienia'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Zapisz ustawienia'));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'OSP Testowa'), 'OSP Kielno');
+    await save();
+    expect(db.getTrip('t-pusty')!.routeFrom, '',
+        reason: 'adres remizy się nie zmienił');
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Kielno'), 'Kielno Dolne');
+    await save();
+    expect(db.getTrip('t-pusty')!.routeFrom, 'Kielno Dolne');
+  });
+
   testWidgets('pusty formularz zamyka się bez pytania', (tester) async {
     await pumpApp(tester);
     router.push('/vehicles/add');

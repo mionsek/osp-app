@@ -12,6 +12,7 @@ import 'models/sync_state.dart';
 import 'services/database_service.dart';
 import 'services/sync_service.dart';
 import 'providers/providers.dart';
+import 'services/error_log.dart';
 
 /// Wersja testowa obok wersji ze Sklepu (`--dart-define=OSP_TEST=true`,
 /// razem z `--android-project-arg=testowa=true`, android/app/build.gradle.kts).
@@ -20,6 +21,17 @@ const bool isTestBuild = bool.fromEnvironment('OSP_TEST');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DatabaseService.initialize();
+  // Dziennik błędów do „Zgłoś problem" (fix/087) — dotąd błędy szły tylko
+  // do debugPrint i z prawdziwego telefonu nie było czego obejrzeć.
+  final flutterOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    ErrorLog.record('Ekran', details.exception, details.stack);
+    flutterOnError?.call(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    ErrorLog.record('Aplikacja', error, stack);
+    return false;
+  };
   // Serwer jednostek (feature/081). Konfiguracja z google-services.json;
   // bez niej aplikacja działa dalej, tylko na telefonie (tryb offline).
   try {
@@ -86,10 +98,11 @@ Future<void> _runMigrations(WidgetRef ref) async {
   // Dane rozjechane, zanim istniała synchronizacja raport → ewidencja
   // (np. godzina powrotu dopisana w starszej wersji aplikacji).
   final reconciled = await db.reconcileTripsWithReports();
-  // „Skąd" w przejazdach sprzed wpisania adresu remizy.
-  final filled = await db.fillMissingRouteFrom(stationAddress);
+  // „Skąd" w przejazdach sprzed wpisania adresu remizy uzupełnia się już
+  // tylko przy zapisie nowego adresu w Ustawieniach — przy każdym starcie
+  // wracało też tam, gdzie ktoś je celowo wyczyścił (fix/087).
 
-  if (added + reconciled + filled > 0) {
+  if (added + reconciled > 0) {
     ref.read(vehicleTripsProvider.notifier).refresh();
   }
 }

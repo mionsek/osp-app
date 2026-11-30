@@ -4,17 +4,39 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/constants.dart';
 import '../../core/theme/osp_icons.dart';
 import '../../core/theme/osp_theme.dart';
+import '../../services/error_log.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/shared_account_guide.dart';
 
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
 
-  Future<void> _launchEmail(BuildContext context, String subject) async {
+  /// Przy zgłoszeniu problemu treść e-maila dostaje wersję aplikacji
+  /// i ostatnie błędy z dziennika na telefonie (fix/087) — użytkownik widzi
+  /// je przed wysłaniem i może usunąć.
+  Future<void> _launchEmail(BuildContext context, String subject,
+      {bool withErrorLog = false}) async {
+    var body = '';
+    if (withErrorLog) {
+      var version = '';
+      try {
+        version = (await PackageInfo.fromPlatform()).version;
+      } catch (_) {}
+      final log = ErrorLog.forReport();
+      body = 'Opis problemu:\n\n\n'
+          '— Poniżej dane dla autora aplikacji (możesz je usunąć) —\n'
+          'Wersja aplikacji: $version\n'
+          '${log.isEmpty ? 'Dziennik błędów: pusty' : 'Ostatnie błędy:\n$log'}';
+    }
+    // Kodowanie ręczne, a nie queryParameters: te zamieniają spacje na
+    // „+", które część aplikacji pocztowych pokazuje dosłownie.
     final uri = Uri(
       scheme: 'mailto',
       path: kContactEmail,
-      queryParameters: {'subject': subject},
+      query: [
+        'subject=${Uri.encodeComponent(subject)}',
+        if (body.isNotEmpty) 'body=${Uri.encodeComponent(body)}',
+      ].join('&'),
     );
     if (!await launchUrl(uri)) {
       if (context.mounted) {
@@ -381,9 +403,11 @@ class InfoScreen extends StatelessWidget {
               _ContactButton(
                 icon: Icons.bug_report,
                 label: 'Zgłoś problem',
-                subtitle: 'Wyślij email z opisem błędu',
-                onTap: () =>
-                    _launchEmail(context, 'Raporty OSP — Zgłoszenie problemu'),
+                subtitle: 'Wyślij email z opisem błędu — dołączy się wersja '
+                    'aplikacji i ostatnie błędy z telefonu',
+                onTap: () => _launchEmail(
+                    context, 'Raporty OSP — Zgłoszenie problemu',
+                    withErrorLog: true),
               ),
               const SizedBox(height: 8),
               _ContactButton(

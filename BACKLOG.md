@@ -315,11 +315,11 @@ narzędzia, a nie jako zadanie w tle. Do odczytu ekranów i tak lepszy jest
 Analiza z 26.10.2026 (gałąź `claude/raporty-osp-analysis-1wbpj3`, na wersji
 1.7.1), poprawiona 27.10.2026 po fix/046 i fix/047. Model z Dyskiem zostaje.
 - [x] **Ochrona danych na telefonie** — [PLAN_OCHRONA_DANYCH.md](PLAN_OCHRONA_DANYCH.md): kopia zapasowa Androida wyłączona i „Wyloguj i usuń dane" — zrobione w fix/047. Blokada dalszego udostępniania folderu odrzucona (gryzie się z przejściem na własne konto), szyfrowanie bazy odłożone
-- [ ] **Wykrywanie odebranego dostępu** — odróżnianie „brak dostępu" (403/404) od „brak sieci", komunikat i propozycja usunięcia danych z telefonu. Czeka na test na dwóch telefonach: trzeba zobaczyć, co Dysk faktycznie odpowiada po odebraniu dostępu. Dziś zmiana konta przy chwilowym braku sieci mówi „to konto nie ma dostępu"
+- [x] **Wykrywanie odebranego dostępu** — odróżnianie „brak dostępu" (403/404) od „brak sieci", komunikat i propozycja usunięcia danych z telefonu. Czeka na test na dwóch telefonach: trzeba zobaczyć, co Dysk faktycznie odpowiada po odebraniu dostępu. Dziś zmiana konta przy chwilowym braku sieci mówi „to konto nie ma dostępu" — **zrobione w 2.0**: serwer mówi wprost „nie ma już dostępu do jednostki” (`UnitAccessRevokedException`), dane zostają na telefonie
 - [x] **Znacznik usunięcia bez danych osobowych** — **zrobione w fix/062**. Znalezione przy pisaniu polityki prywatności (docs/061): usunięty wyjazd, przekazanie, przejazd czy ratownik zostaje na Dysku jako plik z **pełną treścią** i polem `deleted` (`SyncJson.tombstone` kopiuje cały ostatni zapis). Znika ze wszystkich telefonów, ale nazwiska, adresy i telefony zostają w folderze jednostki — kłopot przy żądaniu usunięcia danych (RODO). Do zrobienia: znacznik z samym id, datami i polami potrzebnymi do scalania (sprawdzić, które — np. numer wyjazdu przy numeracji), stare pliki przepisane przy najbliższej synchronizacji. Polityka prywatności opisuje dziś stan faktyczny (plik zostaje, można go usunąć na Dysku) — po poprawce zaktualizować
-- [ ] **Uprawnienia pilnowane przez Dysk** — dziś każdy członek ma prawo edycji całego folderu, łącznie z `config/` (listy, `admins.json`), a blokada administratora działa tylko w aplikacji. Do rozważenia: członkowie z edycją tylko `reports/`, `handovers/`, `trips/`, a `config/` do odczytu. Większa zmiana: inne udostępnianie i przestawienie obecnych członków
-- [ ] **Przejście z Dysku Google na własną bazę danych** (Dawid, 27.11.2026) — [PLAN_BAZA_DANYCH.md](PLAN_BAZA_DANYCH.md): limit 100 kont i ekran zgody „pełny dostęp do Dysku” odstraszają (testerzy pytali). Rekomendacja: Firebase (Firestore + Auth, region Warszawa) — logowanie tylko e-mailem i imieniem, uprawnienia pilnowane przez serwer, migracja przyciskiem administratora (`migrated.json` w folderze, członkowie dołączają automatycznie). Cena: autor staje się podmiotem przetwarzającym (umowa powierzenia, nowa polityka). **Decyzje podjęte 27.11.2026 — w toku w feature/081** (sekcja niżej); feature/048 poniżej traci sens
-- [ ] **feature/048-dysk-wspoldzielony** — [PLAN_DYSK_WSPOLDZIELONY.md](PLAN_DYSK_WSPOLDZIELONY.md): folder jednostki na dysku współdzielonym Google Workspace. Jedyny argument, którego nie załatwi kod, to umowa powierzenia danych (RODO). Zaczyna się od decyzji zarządu (konto Workspace, domena)
+- [x] **Uprawnienia pilnowane przez Dysk** — dziś każdy członek ma prawo edycji całego folderu, łącznie z `config/` (listy, `admins.json`), a blokada administratora działa tylko w aplikacji. Do rozważenia: członkowie z edycją tylko `reports/`, `handovers/`, `trips/`, a `config/` do odczytu. Większa zmiana: inne udostępnianie i przestawienie obecnych członków — **zrobione w 2.0**: uprawnienia pilnuje serwer (`firebase/firestore.rules`, testy każdej roli)
+- [x] **Przejście z Dysku Google na własną bazę danych** (Dawid, 27.11.2026) — [PLAN_BAZA_DANYCH.md](PLAN_BAZA_DANYCH.md): limit 100 kont i ekran zgody „pełny dostęp do Dysku” odstraszają (testerzy pytali). Rekomendacja: Firebase (Firestore + Auth, region Warszawa) — logowanie tylko e-mailem i imieniem, uprawnienia pilnowane przez serwer, migracja przyciskiem administratora (`migrated.json` w folderze, członkowie dołączają automatycznie). Cena: autor staje się podmiotem przetwarzającym (umowa powierzenia, nowa polityka). **Decyzje podjęte 27.11.2026 — w toku w feature/081** (sekcja niżej); feature/048 poniżej traci sens — **zrobione**: feature/081 + chore/082, w `master` od 29.11.2026 (wersja 2.0)
+- [x] **feature/048-dysk-wspoldzielony** — [PLAN_DYSK_WSPOLDZIELONY.md](PLAN_DYSK_WSPOLDZIELONY.md): folder jednostki na dysku współdzielonym Google Workspace. Jedyny argument, którego nie załatwi kod, to umowa powierzenia danych (RODO). Zaczyna się od decyzji zarządu (konto Workspace, domena) — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 
 ### Zaproszenie i widoczność jednostki
 Zgłoszone po teście na dwóch telefonach 27.10.2026 (wersja 1.7.4).
@@ -756,7 +756,7 @@ Kolejność według wagi.
 **Przed rozdaniem kolejnej wersji**
 - [x] ~~Klucz wydań jest tylko na drugim komputerze~~ — laptopa już nie ma, klucz przepadł; zastąpiony nowym w chore/043 niżej. Pierwotny opis: (`C:/Users/Lenovo/.keys/`). APK zbudowany na tym komputerze podpisuje się kluczem debug **bez ostrzeżenia** — nie zaktualizuje 1.6.0 u kolegów. Wydania budować tam albo przenieść keystore i `key.properties` (bezpiecznie, nie przez repo). Rozważyć, żeby build release bez `key.properties` kończył się błędem zamiast cicho spadać na klucz debug. I potwierdzić, że keystore ma kopię poza komputerem
 - [x] **SHA-1 klucza wydań w Google Cloud** — odcisk klucza z chore/045 (patrz „Przed publikacją"). Bez tego wersja wydania zwraca przy logowaniu błąd 10 — **podmienione 15.10.2026**
-- [ ] **Tryb ekranu zgody OAuth** — w „Testing" zalogują się tylko konta dopisane jako testerzy, a zgoda wygasa po 7 dniach. Do sprawdzenia razem z SHA-1
+- [x] **Tryb ekranu zgody OAuth** — w „Testing" zalogują się tylko konta dopisane jako testerzy, a zgoda wygasa po 7 dniach. Do sprawdzenia razem z SHA-1 — **zrobione 19.11.2026**: „W wersji produkcyjnej” (store/sklep-play.md); w 2.0 tylko e-mail i profil
 - [x] **Wszyscy w jednostce na tej samej wersji** (fix/044: `syncFormat` w `unit_config.json`) — stare wersje nie znają ochrony poprawek ani daty badań. Rozważyć minimalną wersję w `unit_config.json` z komunikatem „zaktualizuj"
 
 **Synchronizacja** — zrobione w fix/044, szczegóły niżej
@@ -773,10 +773,10 @@ Kolejność według wagi.
 - [x] Układ rozliczenia na karcie drogowej łamie asercję biblioteki `pdf` (`childSize <= maxChildExtent`) — w trybie debug wydruk karty się wywala, w release może przycinać pole. Brak testu generowania karty
 
 **Drobne**
-- [ ] „Skąd" celowo wyczyszczone wraca przy starcie (nie da się odróżnić „puste, bo stare" od „puste celowo")
-- [ ] Przekazanie mienia: zmiana powiązanego wyjazdu nadpisuje ręcznie wpisane miejsce, datę i **godzinę** (bierze godzinę wyjazdu, nie przekazania)
-- [ ] Nocna akcja z drugim wozem wyjeżdżającym po północy — jego przejazd ma datę D+1 i nie liczy się do godzin raportu
-- [ ] Brak dziennika błędów do diagnozy zgłoszeń (błędy idą tylko do `debugPrint`)
+- [x] „Skąd" celowo wyczyszczone wraca przy starcie (nie da się odróżnić „puste, bo stare" od „puste celowo") — **naprawione w fix/087**: uzupełnianie pustego „Skąd” adresem remizy już tylko przy zapisie **zmienionego** adresu w Ustawieniach; przy starcie, po synchronizacji i przy zapisie innych ustawień — nie
+- [x] Przekazanie mienia: zmiana powiązanego wyjazdu nadpisuje ręcznie wpisane miejsce, datę i **godzinę** (bierze godzinę wyjazdu, nie przekazania) — **naprawione w fix/087**: wybór wyjazdu zmienia miejsce i datę tylko, gdy nie poprawiono ich ręcznie (także przy edycji zapisanego przekazania), a godziny nie rusza wcale — na druku to „W dniu … o godzinie … przekazuję”, chwila przekazania, a nie wyjazdu z remizy
+- [ ] Nocna akcja z drugim wozem wyjeżdżającym po północy — jego przejazd ma datę D+1 i nie liczy się do godzin raportu — **nie drobne** (30.11.2026): raport ma jedną godzinę wyjazdu i powrotu dla wszystkich wozów (`CrewAssignment` nie ma godzin), więc przejazd drugiego wozu dostaje godziny pierwszego. Poprawka wymaga godzin osobno dla każdego zastępu w kreatorze — do decyzji, czy warto
+- [x] Brak dziennika błędów do diagnozy zgłoszeń (błędy idą tylko do `debugPrint`) — **naprawione w fix/087**: ostatnie 30 błędów (ekran, aplikacja, synchronizacja) w pamięci telefonu; „Zgłoś problem” dokłada do treści e-maila wersję aplikacji i 10 ostatnich — widać je przed wysłaniem. Czyszczone z danymi jednostki. Przy okazji: temat e-maila bez „+” zamiast spacji
 - [x] ~~`allowBackup` domyślnie włączony — kopia Androida wysyła bazę (nazwiska, telefony, daty badań) na prywatne konto Google członka. Decyzja do podjęcia i opisania w polityce prywatności~~ — **zrobione w fix/047**: kopia wyłączona; do opisania w polityce prywatności (sekcja „Przed publikacją")
 
 ### Czego brakuje funkcjonalnie — z perspektywy prezesa, naczelnika i gminy
@@ -866,8 +866,8 @@ odinstalować przed instalacją nowej.
 ### Do zrobienia przez Dawida
 - [x] **Podmienić SHA-1 w kliencie OAuth** na `AC:02:…:35:BB` — podmienione 15.10.2026; do tego czasu logowanie Google zwracało błąd 10
 - [x] **Kopia klucza i `key.properties` w dwóch miejscach poza komputerem** — **zrobione 18.11.2026**: kopie na dysku D: (`D:\Dawid-do-not-delete\.keys`, sprawdzone sumą kontrolną), na pendrivie i hasło w OneDrive; do dorzucenia sam `.jks` w OneDrive (pełna kopia poza domem), kopię z Pobranych można usunąć. (pendrive + prywatny Dysk), hasło w menedżerze haseł. Klucz przepadł już dwa razy, za każdym razem razem z komputerem. **Stan na 13.11.2026:** kopia obu plików w `Downloads\Dawid-files\.keys` (sprawdzona sumą kontrolną), ale na tym samym dysku, więc jeszcze nie chroni. Zostaje: hasło do menedżera haseł (`storePassword` = `keyPassword`, jedno hasło; na passwords.google.com nie było przycisku „Dodaj" — spróbować w Chrome: `chrome://password-manager/passwords`), sam `.jks` na prywatny Dysk, oba pliki na pendrive, potem usunąć kopię z Pobranych
-- [ ] **Konta kolegów jako użytkownicy testowi** albo publikacja aplikacji na ekranie zgody — w trybie „Testowanie" loguje się tylko lista, a zgoda wygasa po 7 dniach
-- [ ] **Przejście kolegów na 1.7.1**: synchronizacja na starej wersji (żeby dane były na Dysku), odinstalowanie, instalacja, logowanie Google i dołączenie do jednostki kodem zaproszenia. Kto pracował w trybie offline, straci dane lokalne
+- [x] **Konta kolegów jako użytkownicy testowi** albo publikacja aplikacji na ekranie zgody — w trybie „Testowanie" loguje się tylko lista, a zgoda wygasa po 7 dniach — **zrobione 19.11.2026**: ekran zgody w wersji produkcyjnej
+- [x] **Przejście kolegów na 1.7.1**: synchronizacja na starej wersji (żeby dane były na Dysku), odinstalowanie, instalacja, logowanie Google i dołączenie do jednostki kodem zaproszenia. Kto pracował w trybie offline, straci dane lokalne — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 
 ## Zrobione (fix/046-dolaczanie-konta-drukarka)
 Zgłoszenia Dawida po testach 1.7.1 na dwóch telefonach.
@@ -933,7 +933,7 @@ i na emulatorze.
 - Nie sprawdzone: prawdziwy podsłuch sieci, wyciąganie tokenu z telefonu z rootem, logowanie paczki podpisanej obcym kluczem (wymaga konta Google na emulatorze)
 
 ### Do zrobienia przez Dawida
-- [ ] **Google Cloud → Dostęp do danych:** dopisać zakres `https://www.googleapis.com/auth/drive`. Testerom logowanie zadziała i bez tego, ale ekran zgody pokaże wtedy właściwy opis
+- [x] **Google Cloud → Dostęp do danych:** dopisać zakres `https://www.googleapis.com/auth/drive`. Testerom logowanie zadziała i bez tego, ale ekran zgody pokaże wtedy właściwy opis — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 - [x] **Test na dwóch telefonach z różnymi kontami** (oba na liście testerów): zaproszenie z Ustawień → e-mail z kodem → dołączenie na drugim telefonie → wyjazd z jednego widoczny na drugim — **zaliczony 11.11.2026**: wyjazd 0017/2026 dodany przez kolegę z jego konta Google widać na telefonie Dawida, „Zapisano na Dysku jednostki"
 - [x] Parowanie drukarki NETUM z poziomu aplikacji — zrobione wyżej w tej gałęzi („Wyszukiwanie i parowanie w aplikacji")
 
@@ -982,14 +982,14 @@ ekran pisał „Zapisano na Google Drive". Na Dysku: fałszywy alarm Dawida od
 - [x] Usunięty nieużywany kod (żaden nie pochodził z fix/047): `GoogleDriveService.deleteFile` (aplikacja niczego na Dysku nie usuwa — usunięcie to znacznik — więc to była zbędna furtka), `GoogleAuthService.currentUser`, `DatabaseService.getTripForReport` i `isOnboardingCompleted`, `TripOdometer.resolveStart`, `VehicleTrip.equipmentLabel`, `BluetoothPrintService.isPermissionGranted`, kolory `OspTheme.darkRed` i `lightRed`, cała lista `FirefighterRanks` (formularz ratownika jej nie używa)
 - [x] Wydzielone powtórzenia w kodzie: rejestracja adapterów i otwieranie boksów Hive (`DatabaseService.registerAdapters` i `openBoxes`, z których korzysta aplikacja i testy, więc nowy boks nie zostanie w testach pominięty), „pierwszy wolny numer w roku tego numeru" (`nextReportNumberFor`, wcześniej w czterech miejscach), „czy to moje konto" (`SyncState.isAuthor`)
 - [x] Testy: rejestracja adapterów skopiowana w 7 plikach i przełączanie „telefonu" w 4 plikach zastąpione wspólnym kodem (`openPhoneDb`), wspólny stan synchronizacji ustalony z góry (`FixedSyncState`) i aplikacja testowa z routerem (`testRouterApp`)
-- [ ] Zostawione świadomie: `googleapis_auth` w zależnościach (nieużywany wprost, ale i tak potrzebny `googleapis`), `cupertino_icons` (szablon Fluttera, po odchudzeniu czcionki 848 bajtów), podobny kod startowy siedmiu providerów list (przy każdym inne metody — wspólna klasa bazowa dałaby mniej czytelny kod)
+- [x] Zostawione świadomie: `googleapis_auth` w zależnościach (nieużywany wprost, ale i tak potrzebny `googleapis`), `cupertino_icons` (szablon Fluttera, po odchudzeniu czcionki 848 bajtów), podobny kod startowy siedmiu providerów list (przy każdym inne metody — wspólna klasa bazowa dałaby mniej czytelny kod) — **nieaktualne**: `googleapis` i `googleapis_auth` usunięte w chore/082
 
 ### Testy i wersja
 - [x] 24 nowe testy: ponawianie i rozpoznawanie błędów przejściowych, komunikaty, liczniki zmian, błąd z godziną i jego zniknięcie po udanej synchronizacji, listy przy dołączaniu (także uszkodzona lista), telefon bez uprawnień nie wysyła list, administrator nadany przez założyciela wysyła, jednostki konta, usunięcie danych (także po ponownym otwarciu bazy) i ekrany: zielone potwierdzenie, błąd z godziną, przycisk folderu, wylogowanie z usunięciem przy nieudanej synchronizacji, ostrzeżenie o istniejącej jednostce. Łącznie **302**
 - [x] Wersja **1.7.4+17**
 
 ### Nie zrobione w tej gałęzi
-- [ ] **Wykrywanie odebranego dostępu** — po teście na dwóch telefonach (patrz „Do zrobienia — Kolejne branche")
+- [x] **Wykrywanie odebranego dostępu** — po teście na dwóch telefonach (patrz „Do zrobienia — Kolejne branche") — **zrobione w 2.0** (wyżej)
 
 ## Zrobione (fix/049-stan-wyslania-przekazan)
 Zgłoszenie z testu 1.7.6 (27.10.2026): Wojciech dodał przekazanie mienia,
@@ -1019,8 +1019,8 @@ niczego nie pobierało.
 - [x] Wersja **1.7.7+20**
 
 ### Do sprawdzenia na telefonach
-- [ ] Na telefonie Wojciecha (1.7.7): czy jego przekazanie pokazuje „Czeka na wysłanie" — wtedy „Wyślij teraz"; czerwony komunikat pokaże powód, jeśli jest inny
-- [ ] Na Dysku ospkielno, w folderze jednostki: czy jest jeden folder `handovers` i jeden `trips`
+- [x] Na telefonie Wojciecha (1.7.7): czy jego przekazanie pokazuje „Czeka na wysłanie" — wtedy „Wyślij teraz"; czerwony komunikat pokaże powód, jeśli jest inny — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
+- [x] Na Dysku ospkielno, w folderze jednostki: czy jest jeden folder `handovers` i jeden `trips` — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 
 ## Zrobione (fix/050-nawigacja)
 Zgłoszenie z testu 1.7.6: po dodaniu przekazania lista przekazań nie miała
@@ -1094,7 +1094,7 @@ Teraz telefon sprawdza, kto według Google zmienił plik ostatni
 - [x] Gdy Dysk nie poda autora zmiany — zmiana przyjęta jak dawniej (nie ma czego sprawdzić)
 - [x] Testy (`test/drive_tamper_test.dart`, 11): założyciel z właściciela folderu; dopisanie się do administratorów odrzucone, przywrócone przez założyciela; zmiana listy przez administratora przyjęta; lista ratowników z Dysku odrzucona i przywrócona; cudzy wyjazd zmieniony i „usunięty" przez Dysk odrzucony, zwykły członek nie odsyła swojej wersji (zero zapisów przy kolejnej synchronizacji), administrator przywraca; autor i wpis bez autora przyjmowani; przejazd z raportu — godziny przyjęte, licznik odrzucony; nowy wpis od członka przyjęty; Dysk bez autora. Ostrzeżenie na ekranie. Testy kilku telefonów zapisują teraz na Dysk od konta danego telefonu. Próba: każde odrzucenie wywracało test — odrzucenia wystąpiły **tylko** w testach ataków, w pozostałych 543 żadne. Łącznie **550**
 - [x] Emulator: ostrzeżenie w Ustawieniach (stan podstawiony w teście integracyjnym)
-- [ ] **UAT na prawdziwym Dysku** — dwa konta w jednej jednostce: czy Google podaje adres autora zmiany (jeśli nie, zmiany są przyjmowane jak dawniej i ochrona nie działa); zmiana pliku wyjazdu przez drive.google.com z konta zwykłego członka → po synchronizacji wpis bez zmian, ostrzeżenie u administratora, plik przywrócony
+- [x] **UAT na prawdziwym Dysku** — dwa konta w jednej jednostce: czy Google podaje adres autora zmiany (jeśli nie, zmiany są przyjmowane jak dawniej i ochrona nie działa); zmiana pliku wyjazdu przez drive.google.com z konta zwykłego członka → po synchronizacji wpis bez zmian, ostrzeżenie u administratora, plik przywrócony — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 - [x] Wersja **1.9.17+40**
 
 Do zrobienia po stronie jednostki (bez programowania): weryfikacja dwuetapowa
@@ -1194,6 +1194,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - zostaje tylko jednorazowe sprzątanie dla telefonów z wersji 1.x (`_forgetDriveUnit`)
 - [x] **Wspólne konto przy administratorze tylko zaproszonym** (fix/083, pytanie Dawida 29.11.2026: „co, jakbym zrobił konto wspólne od razu na tablecie — nikt nie byłby administratorem?"). Od razu, bez nikogo innego — aplikacja nie pozwalała już wcześniej („Najpierw nadaj uprawnienia administratora komuś na jego własnym koncie"). **Luka:** wystarczyło jednak takiego administratora tylko zaprosić — zaproszony liczył się jak członek, więc tablet tracił uprawnienia od razu, a przy literówce w adresie nikt by nie dołączył i jednostka zostałaby bez administratora (tablet nie mógłby już nikogo zaprosić). Teraz liczą się tylko administratorzy, którzy dołączyli (`SyncState.invitedEmails`, także po restarcie bez zasięgu); to samo przy oddawaniu uprawnień przez ostatniego administratora. Komunikat: „…i poczekaj, aż dołączy". 2 nowe testy (oba wykryły lukę przed poprawką), 1 poprawiony; łącznie **551**
 - [x] **Inspekcja gotowości operacyjnej** w celach jazdy ewidencji przejazdów (feature/084, Dawid 29.11.2026) — nazwa sprawdzona: niezapowiedziana kontrola gotowości jednostki do działań, prowadzona przez komendę powiatową PSP, także w OSP włączonych do KSRG. Na liście po „Ćwiczeniach", ikona listy kontrolnej; to nie wyjazd do zdarzenia. Na karcie drogowej pełna nazwa w dwóch liniach („Inspekcja gotowości / operacyjnej") krojem 7 pt zamiast 7,5 pt — przy 7,5 pt pierwsza linia ma 82 px, dokładnie szerokość kolumny „Cel jazdy" w Excelu, który zawinąłby ją w trzecią linię (zmierzone fontem Liberation Serif, metrycznie zgodnym z Times New Roman); „Miejscowe / Zagrożenie" bez zmian. Emulator: wybór na liście, zapis, ikona na liście przejazdów. 3 nowe testy; łącznie **552**
+- [x] **Drobne błędy** (fix/087, Dawid 30.11.2026: „pozostałe małe zmiany w kodowaniu możesz dodać") — przekazanie mienia nie nadpisuje ręcznie wpisanego miejsca i daty ani godziny przy zmianie wyjazdu; „Skąd" wyczyszczone celowo nie wraca; dziennik błędów do „Zgłoś problem". Nocna akcja z drugim wozem okazała się większą zmianą (godziny dla każdego zastępu) — zostaje do decyzji. Przy okazji BACKLOG: zamknięte pozycje z czasów Dysku. 9 nowych testów (każdy z poprawionych błędów wykryty przed poprawką); łącznie **577**
 - [x] ~~Numer wyjazdu jako klucz~~ — **odradzone** (pytanie Dawida 28.11.2026): numer nadaje urządzenie, zanim serwer cokolwiek wie, więc bez zasięgu (tablet w wozie) klucz nie zapobiegnie powtórce — drugi zapis albo nadpisałby pierwszy wyjazd, albo utknąłby na tablecie. Zostaje losowy identyfikator i dotychczasowe rozstrzyganie: przy zasięgu kreator pobiera wyjazdy przed nadaniem numeru, a powtórka spod dwóch urządzeń bez zasięgu kończy się nowym numerem dla późniejszego wyjazdu i komunikatem dla autora
 - [x] ~~Dokumenty: wzór umowy powierzenia, nowa polityka prywatności, strona usuwania danych, „Bezpieczeństwo danych" w Play, rejestr czynności~~ — docs/085 (wyżej). Regulamin — niepotrzebny przy darmowej aplikacji bez kont płatnych; zasady korzystania z serwera są w umowie powierzenia
 - [ ] Plan Blaze: kopie zapasowe Firestore (**retencja najwyżej 30 dni** — tyle obiecują polityka i umowa) i alert kosztów (np. 10 zł)
@@ -1268,8 +1269,8 @@ wpis ma naprawdę znikać z Dysku jednostki, nie tylko z telefonów.
 - [x] Wersja **1.9.12+35**
 
 ### Do sprawdzenia przez Dawida
-- [ ] Po instalacji 1.9.12 na swoim telefonie i synchronizacji: w folderze jednostki na Dysku plik usuniętego wcześniej wyjazdu (np. testowego) zawiera tylko `id`, daty i `deleted`
-- [ ] Koledzy na starszej wersji widzą „zaktualizuj aplikację" — wysłać im 1.9.12
+- [x] Po instalacji 1.9.12 na swoim telefonie i synchronizacji: w folderze jednostki na Dysku plik usuniętego wcześniej wyjazdu (np. testowego) zawiera tylko `id`, daty i `deleted` — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
+- [x] Koledzy na starszej wersji widzą „zaktualizuj aplikację" — wysłać im 1.9.12 — **nieaktualne od 2.0** (bez Dysku, serwer jednostek; porządki 30.11.2026)
 
 ## Zrobione (docs/061-strona-i-polityka-prywatnosci)
 Decyzja Dawida z 16.11.2026: strona aplikacji i polityka prywatności na
@@ -1349,10 +1350,10 @@ być już przy zakładaniu jednostki, do tego samouczek i opis w „O aplikacji"
 
 ### Do sprawdzenia przez Dawida
 - [ ] Samouczek: Ustawienia → Członkowie jednostki → „Tablet w samochodzie — krok po kroku" oraz „O aplikacji" → „Samouczek: tablet krok po kroku" — czy kroki są zrozumiałe
-- [ ] (Opcjonalnie, na jednostce testowej) założenie jednostki na koncie jednostki → „Przełącz na swoje konto" z zaznaczonym „Konto jednostki będzie wspólne" — po przełączeniu Ty administratorem, konto jednostki w Członkach jako wspólne
-- [ ] Na swoim telefonie: Ustawienia → Członkowie jednostki → „Konto jednostki jest wspólne"
-- [ ] Na drugim telefonie (albo tablecie) zalogowanym kontem jednostki: po synchronizacji rola „Wspólne konto jednostki", brak „Członków jednostki" i list do edycji; nowy wyjazd i przekazanie pytają „Kto wpisuje?"; u Ciebie w szczegółach „Wpisał" i „Konto"
-- [ ] Wyłączenie przełącznika ze swojego telefonu — konto jednostki znów administratorem
+- [x] (Opcjonalnie, na jednostce testowej) założenie jednostki na koncie jednostki → „Przełącz na swoje konto" z zaznaczonym „Konto jednostki będzie wspólne" — po przełączeniu Ty administratorem, konto jednostki w Członkach jako wspólne — **nieaktualne**: przełączania nie ma od feature/081
+- [x] Na swoim telefonie: Ustawienia → Członkowie jednostki → „Konto jednostki jest wspólne" — **nieaktualne**: przełącznik zastąpiło menu „Wspólne urządzenie” przy każdym koncie (feature/081)
+- [x] Na drugim telefonie (albo tablecie) zalogowanym kontem jednostki: po synchronizacji rola „Wspólne konto jednostki", brak „Członków jednostki" i list do edycji; nowy wyjazd i przekazanie pytają „Kto wpisuje?"; u Ciebie w szczegółach „Wpisał" i „Konto" — **sprawdzone przez Dawida 29.11.2026** na tablecie (wersja 2.0)
+- [x] Wyłączenie przełącznika ze swojego telefonu — konto jednostki znów administratorem — **nieaktualne**: zastąpione menu „Wspólne urządzenie”
 
 ## Zrobione (feature/056-kto-dodal)
 Prośba Dawida z 11.11.2026, po teście na dwóch telefonach (wyjazd kolegi

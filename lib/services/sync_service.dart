@@ -12,6 +12,7 @@ import '../models/models.dart';
 import '../models/sync_state.dart';
 import 'auth_service.dart';
 import 'database_service.dart';
+import 'error_log.dart';
 import 'report_numbers.dart';
 import 'sync_json.dart';
 
@@ -991,8 +992,8 @@ class SyncService {
         errorTime: DateTime.now(),
       ));
       return 0;
-    } catch (e) {
-      debugPrint('Sync error: $e');
+    } catch (e, stack) {
+      ErrorLog.record('Synchronizacja', e, stack);
       _updateState(_state.copyWith(
         status: SyncStatus.error,
         errorMessage: describeSyncError(e),
@@ -1867,7 +1868,8 @@ class SyncService {
     // Raport mógł przyjechać nowszy niż powiązany z nim przejazd — np.
     // kolega dopisał godzinę powrotu u siebie.
     await _db.reconcileTripsWithReports();
-    await _db.fillMissingRouteFrom(_db.getConfig().stationAddress);
+    // Bez uzupełniania pustego „Skąd" — puste bywa celowo, a w cudzym
+    // przejeździe i tak nie wolno go zmienić (fix/087).
   }
 
   // ── Pomocnicze ─────────────────────────────────────────────────────
