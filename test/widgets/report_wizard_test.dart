@@ -503,7 +503,7 @@ void main() {
       await tapNext(tester, 'Dalej — Zastępy');
 
       // GBA — jak cały wyjazd.
-      expect(find.text('Godziny działań: 13:00 – 15:00'), findsOneWidget);
+      expect(find.text('Godziny: 13:00 – 15:00'), findsOneWidget);
       await tapNext(tester, 'Następny pojazd');
       await continueAnyway(tester);
 
@@ -517,7 +517,7 @@ void main() {
 
       expect(find.text('13:00 – 19:00'), findsWidgets,
           reason: 'cała akcja: od pierwszego do ostatniego zastępu');
-      expect(find.text('Godziny działań: 16:00 – 19:00'), findsOneWidget,
+      expect(find.text('Godziny: 16:00 – 19:00'), findsOneWidget,
           reason: 'godziny GLM przy jego zastępie');
 
       await tester.ensureVisible(find.text('Zapisz raport'));
@@ -593,8 +593,8 @@ void main() {
       await continueAnyway(tester);
 
       expect(find.text('13:00 – 19:00'), findsWidgets);
-      expect(find.text('Godziny działań: 13:00 – 15:00'), findsOneWidget);
-      expect(find.text('Godziny działań: 16:00 – 19:00'), findsOneWidget);
+      expect(find.text('Godziny: 13:00 – 15:00'), findsOneWidget);
+      expect(find.text('Godziny: 16:00 – 19:00'), findsOneWidget);
     });
   });
 }

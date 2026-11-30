@@ -262,7 +262,7 @@ class _StepCrewState extends ConsumerState<StepCrew>
             // Napisy Dawida (30.11.2026); pod spodem godziny tego pojazdu —
             // całego wyjazdu albo własne.
             title: const Text('Pojazd zadysponowany w innych godzinach'),
-            subtitle: Text('Godziny działań: $hours'),
+            subtitle: Text('Godziny: $hours'),
             value: own != null,
             onChanged: (on) {
               setState(() {

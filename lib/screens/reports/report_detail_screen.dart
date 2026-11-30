@@ -165,7 +165,7 @@ class ReportDetailScreen extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                                'Godziny działań: ${TimeFormat.span(report.departureOf(crew), report.returnOf(crew))}',
+                                'Godziny: ${TimeFormat.span(report.departureOf(crew), report.returnOf(crew))}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                           ),

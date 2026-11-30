@@ -151,7 +151,7 @@ class StepSummary extends ConsumerWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                              'Godziny działań: '
+                              'Godziny: '
                               '${crewTimeLabels[crew.vehicleId]}',
                               style: const TextStyle(
                                   fontWeight: FontWeight.w600)),
