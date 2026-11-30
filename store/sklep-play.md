@@ -235,8 +235,11 @@ a dochodzą:
 i „Inne dane o działaniu aplikacji” (wersja) są teraz w rekordzie członka
 na serwerze — deklaracja bez zmian.
 
-**Polityka prywatności** — strona `docs/polityka-prywatnosci.html` opisuje
-już obie wersje (2.0 i 1.x), więc można ją opublikować przed paczką 2.0.
+**Polityka prywatności i strona usuwania danych** dla 2.0 czekają na gałęzi
+`docs/086-polityka-2.0` — scalić do `master` (czyli opublikować na stronie)
+w tym samym dniu, w którym paczka 2.0 idzie do recenzji. Wcześniej nie: Google
+czyta politykę przy recenzji wersji 1.9.19 i porównuje ją z aplikacją
+(Dawid, 30.11.2026).
 
 ## 4. Test zamknięty
 

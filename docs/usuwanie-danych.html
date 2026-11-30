@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Usuwanie konta i danych — Raporty OSP</title>
-  <meta name="description" content="Jak usunąć konto i dane w aplikacji Raporty OSP: w aplikacji, e-mailem bez aplikacji, co zostaje usunięte, a co zostaje w jednostce.">
+  <meta name="description" content="Jak usunąć swoje dane z aplikacji Raporty OSP: z telefonu, z Dysku Google jednostki i dostęp aplikacji do konta Google.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -27,111 +27,75 @@
     <h1>Usuwanie konta i danych w aplikacji Raporty OSP</h1>
 
     <div class="note">
-      <p><strong>W skrócie:</strong> konto usuniesz w aplikacji
-        (<strong>Ustawienia → Usuń konto</strong>) albo e-mailem, bez aplikacji.
-        Członek odchodzi wtedy z jednostki; założyciel usuwa razem z kontem całą
-        jednostkę. Wpisy, które dodałeś, należą do jednostki — o nich decyduje
-        jednostka OSP.</p>
+      <p><strong>W skrócie:</strong> aplikacja nie zakłada kont na żadnym serwerze —
+        logujesz się swoim kontem Google, a dane są na telefonie i w folderze jednostki
+        na Dysku Google. Autor aplikacji nie przechowuje żadnych Twoich danych, więc
+        usunięcie konta to kroki poniżej, które wykonujesz w aplikacji i na koncie Google.</p>
     </div>
 
-    <h2>1. Usunięcie konta w aplikacji</h2>
-    <p>W aplikacji: <strong>Ustawienia → Usuń konto</strong>. Aplikacja najpierw wysyła
-      zmiany, których jeszcze nie wysłała, a potem:</p>
+    <h2>1. Dane na telefonie</h2>
     <ul>
-      <li><strong>Członek jednostki</strong> — usuwa z serwera jego konto i rekord członka
-        (adres e-mail, imię, rola, daty, wersja aplikacji), odłącza telefon od jednostki
-        i usuwa z niego dane jednostki.</li>
-      <li><strong>Założyciel jednostki</strong> — po przepisaniu kodu jednostki usuwa
-        z serwera całą jednostkę: wyjazdy, przekazania mienia, ewidencję, listy ratowników,
-        pojazdów i sprzętu, zaproszenia i rekordy wszystkich członków, a potem konto.
-        Pozostali członkowie przy najbliższej synchronizacji dostają informację, że
-        jednostki już nie ma; dane zostają na ich telefonach, dopóki ich nie usuną.</li>
-    </ul>
-    <p><strong>Wspólne urządzenie jednostki</strong> (np. tablet w wozie, z którego
-      korzysta każdy) nie usuwa konta — na koncie założyciela usunęłoby to całą jednostkę.
-      Administrator na własnym koncie odbiera mu dostęp albo wyłącza „Wspólne urządzenie”
-      (Ustawienia → Członkowie jednostki, menu przy tym koncie); dopiero wtedy konto da
-      się usunąć.</p>
-    <p>Kopie zapasowe serwera (jeśli są) wygasają najpóźniej po 30 dniach.</p>
-
-    <h2>2. Usunięcie konta bez aplikacji</h2>
-    <p>Napisz z adresu konta, którym logujesz się w aplikacji, na
-      <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a> z prośbą
-      o usunięcie konta w aplikacji Raporty OSP. Usuniemy konto i rekord członka tak
-      jak w punkcie 1 w ciągu 30 dni i potwierdzimy to e-mailem. Jeśli jesteś
-      założycielem jednostki, napisz też, czy usunąć jednostkę, czy jej administrator
-      ma ją przejąć.</p>
-
-    <h2>3. Dane na telefonie</h2>
-    <ul>
-      <li><strong>Ustawienia → Wyloguj → „Wyloguj i usuń dane”</strong> usuwa dane jednostki
-        z telefonu i odłącza go od jednostki — bez usuwania konta i danych na serwerze.</li>
+      <li>W aplikacji: <strong>Ustawienia → Wyloguj → „Wyloguj i usuń dane”</strong>.
+        Aplikacja najpierw wysyła na Dysk jednostki zmiany, których jeszcze nie wysłała,
+        a potem usuwa dane jednostki z telefonu, swoją notatkę członka z folderu
+        jednostki (adres, daty, wersja aplikacji) i odłącza telefon od jednostki.</li>
       <li>Odinstalowanie aplikacji usuwa wszystkie jej dane z telefonu.</li>
     </ul>
 
-    <h2>4. Członkostwo w jednostce</h2>
-    <p>Administrator jednostki może odebrać członkowi dostęp:
-      <strong>Ustawienia → Członkowie jednostki → Odbierz dostęp</strong>. Telefon tej
-      osoby przestaje wtedy synchronizować dane jednostki.</p>
+    <h2>2. Dostęp aplikacji do konta Google</h2>
+    <p>Na stronie <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
+      wybierz „Raporty OSP” i usuń dostęp. Aplikacja przestaje wtedy widzieć Twój Dysk
+      Google; dane na telefonie i na Dysku zostają, dopóki ich nie usuniesz (punkty 1 i 4).</p>
+
+    <h2>3. Członkostwo w jednostce</h2>
+    <p>Administrator jednostki może odebrać członkowi dostęp do folderu jednostki:
+      <strong>Ustawienia → Członkowie jednostki → Odbierz dostęp</strong>. Po wylogowaniu
+      z usunięciem danych (punkt 1) dostęp warto odebrać także w ten sposób.</p>
+
+    <h2>4. Dane jednostki na Dysku Google</h2>
+    <ul>
+      <li>Wspólne dane jednostki są w folderze <code>OSP_App_…</code> na Dysku Google konta,
+        na którym założono jednostkę. Usunięcie tego folderu przez jego właściciela
+        usuwa wszystkie dane jednostki — ostatecznie po opróżnieniu kosza Dysku Google
+        (Google opróżnia go sam po 30 dniach).</li>
+      <li>Pojedynczy wpis (wyjazd, przekazanie mienia, przejazd) usuwa się w aplikacji.
+        Znika ze wszystkich telefonów jednostki, a w folderze zostaje po nim tylko znacznik
+        z identyfikatorem i datą usunięcia — bez treści, nazwisk, adresów i telefonów.</li>
+    </ul>
 
     <h2>5. Co zostaje</h2>
-    <ul>
-      <li><strong>Wpisy członka</strong> (wyjazdy, przekazania, przejazdy z jego adresem
-        e-mail jako autora) zostają w jednostce, która jest administratorem tych danych
-        i przechowuje dokumentację zgodnie z przepisami. O ich usunięcie lub poprawienie
-        poproś jednostkę.</li>
-      <li><strong>Usunięty wpis</strong> zostawia na serwerze tylko znacznik z identyfikatorem
-        i datą usunięcia — bez treści, nazwisk, adresów i telefonów.</li>
-      <li><strong>Akceptacja umowy powierzenia</strong> (nazwa i KRS jednostki, osoba, która
-        ją zaakceptowała, data) zostaje jako dowód zawarcia umowy do czasu przedawnienia
-        roszczeń.</li>
-    </ul>
+    <p>Dokumenty jednostki, w których jesteś wymieniony (np. potwierdzenia udziału,
+      wpisy z Twoim adresem e-mail jako autora), należą do jednostki OSP, która jest
+      administratorem tych danych. Jednostka przechowuje je zgodnie z przepisami o swojej
+      dokumentacji — o ich usunięcie lub poprawienie poproś jednostkę.</p>
 
-    <h2>6. Wersje 1.x aplikacji (Dysk Google)</h2>
-    <ul>
-      <li>Dane jednostki z wersji 1.x są w folderze <code>OSP_App_…</code> na Dysku Google
-        konta, na którym założono jednostkę. Usunięcie tego folderu przez jego właściciela
-        usuwa je — ostatecznie po opróżnieniu kosza Dysku (Google opróżnia go sam po 30 dniach).</li>
-      <li>Dostęp aplikacji do Dysku cofniesz na
-        <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
-        („Raporty OSP” → usuń dostęp).</li>
-    </ul>
-
-    <h2>7. Pomoc</h2>
+    <h2>6. Pomoc</h2>
     <p>Pytania: <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.
-      Więcej o danych: <a href="polityka-prywatnosci.html">polityka prywatności</a>.</p>
+      Autor pomoże przejść przez te kroki, ale nie ma dostępu do danych jednostki
+      i nie może ich usunąć za Ciebie.</p>
 
     <h2 id="english" lang="en">Deleting your account and data (English)</h2>
     <div lang="en">
-      <p><strong>In the app:</strong> Settings → “Usuń konto” (Delete account). The app
-        first uploads pending changes, then:</p>
-      <ul>
-        <li><strong>Unit member</strong> — deletes your account and member record (email,
-          name, role, dates, app version) from the server, disconnects the phone from the
-          unit and removes the unit's data from it.</li>
-        <li><strong>Unit founder</strong> — after typing the unit code, deletes the whole
-          unit from the server (reports, property handovers, logs, lists, invitations and
-          all member records), then the account.</li>
-        <li><strong>Shared unit device</strong> (e.g. a tablet in the fire engine used by
-          everyone) — cannot delete its account; a unit admin on their own account revokes its
-          access or turns off “Wspólne urządzenie” (shared device) first.</li>
-      </ul>
-      <p><strong>Without the app:</strong> email
-        <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a> from the address
-        you sign in with and ask to delete your Raporty OSP account. We delete it within
-        30 days and confirm by email.</p>
-      <p><strong>What is kept:</strong> entries you added (reports, handovers, trips with
-        your email as author) belong to the fire brigade unit, which controls that data —
-        ask the unit to delete or correct them. A deleted entry leaves only a marker with
-        its id and deletion date. The record of the unit's acceptance of the data
-        processing agreement is kept as proof of the agreement until claims expire.
-        Server backups (if any) expire within 30 days.</p>
-      <p><strong>Phone only:</strong> Settings → “Wyloguj” (Sign out) → “Wyloguj i usuń
-        dane” (Sign out and delete data); uninstalling the app removes all of its data
-        from the phone. <strong>Versions 1.x</strong> kept unit data in an
-        <code>OSP_App_…</code> folder on the Google Drive of the unit's founder — its owner
-        can delete it; Drive access can be removed at
-        <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+      <p>Raporty OSP has no server and creates no accounts of its own: you sign in with
+        your Google account, and data is kept on the phone and in the unit's folder on
+        Google Drive. The developer stores none of your data. To delete your account and data:</p>
+      <ol>
+        <li><strong>Phone:</strong> in the app, Settings → “Wyloguj” (Sign out) →
+          “Wyloguj i usuń dane” (Sign out and delete data) — this also removes your member
+          note (address, dates, app version) from the unit folder. Uninstalling the app removes
+          all of its data from the phone.</li>
+        <li><strong>Google access:</strong> remove “Raporty OSP” at
+          <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+        <li><strong>Unit membership:</strong> a unit admin can revoke a member's access in
+          Settings → “Członkowie jednostki” (Unit members) → “Odbierz dostęp” (Revoke access).</li>
+        <li><strong>Unit data on Google Drive:</strong> the owner of the unit's
+          <code>OSP_App_…</code> folder can delete it; Google Drive empties its trash
+          after 30 days. A single entry deleted in the app leaves only a marker with its
+          id and deletion date.</li>
+      </ol>
+      <p>Records of the fire brigade unit that mention you are controlled by that unit;
+        ask the unit to delete or correct them. Help:
+        <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.</p>
     </div>
   </main>
 
