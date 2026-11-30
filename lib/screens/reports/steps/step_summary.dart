@@ -145,14 +145,17 @@ class StepSummary extends ConsumerWidget {
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 16),
                           ),
-                          if (crewTimeLabels[crew.vehicleId] != null) ...[
-                            const Spacer(),
-                            Text(crewTimeLabels[crew.vehicleId]!,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600)),
-                          ],
                         ],
                       ),
+                      if (crewTimeLabels[crew.vehicleId] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                              'Godziny zastępu: '
+                              '${crewTimeLabels[crew.vehicleId]}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600)),
+                        ),
                       const Divider(),
                       if (crew.driverId != null)
                         _CrewMemberRow(

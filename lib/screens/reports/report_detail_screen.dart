@@ -158,17 +158,17 @@ class ReportDetailScreen extends ConsumerWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16)),
-                            // Własne godziny zastępu (feature/090).
-                            if (crew.hasOwnTimes) ...[
-                              const Spacer(),
-                              Text(
-                                  TimeFormat.range(report.departureOf(crew),
-                                      report.returnOf(crew)),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600)),
-                            ],
                           ],
                         ),
+                        // Własne godziny zastępu (feature/090).
+                        if (crew.hasOwnTimes)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                                'Godziny zastępu: ${TimeFormat.range(report.departureOf(crew), report.returnOf(crew))}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                          ),
                         const Divider(),
                         if (crew.driverId != null)
                           _Row('🚗 Kierowca',

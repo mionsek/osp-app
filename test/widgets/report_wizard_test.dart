@@ -468,7 +468,7 @@ void main() {
 
       expect(find.text('13:00 – 19:00'), findsWidgets,
           reason: 'cała akcja: od pierwszego do ostatniego zastępu');
-      expect(find.text('16:00 – 19:00'), findsOneWidget,
+      expect(find.text('Godziny zastępu: 16:00 – 19:00'), findsOneWidget,
           reason: 'godziny GLM przy jego zastępie');
 
       await tester.ensureVisible(find.text('Zapisz raport'));
@@ -544,8 +544,8 @@ void main() {
       await continueAnyway(tester);
 
       expect(find.text('13:00 – 19:00'), findsWidgets);
-      expect(find.text('13:00 – 15:00'), findsOneWidget);
-      expect(find.text('16:00 – 19:00'), findsOneWidget);
+      expect(find.text('Godziny zastępu: 13:00 – 15:00'), findsOneWidget);
+      expect(find.text('Godziny zastępu: 16:00 – 19:00'), findsOneWidget);
     });
   });
 }
