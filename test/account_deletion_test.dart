@@ -69,6 +69,25 @@ void main() {
       expect(c['appVersion'], '2.0.1');
     });
 
+    test('jednostka bez KRS: na serwer idzie adres siedziby, bez pola KRS '
+        '(fix/088)', () async {
+      final a = await phones.phone('a');
+      await phones.db.saveConfig(
+          phones.db.getConfig().copyWith(unitFullName: 'OSP Kielno'));
+      final code = await a.createUnit('OSP Kielno',
+          consent: const DpaConsent(
+            unitName: 'OSP Kielno',
+            address: 'ul. Szkolna 1, 84-208 Kielno',
+            personName: 'Jan Prezes',
+            personFunction: 'prezes',
+          ));
+
+      final c = (await consents(code)).single;
+      expect(c['address'], 'ul. Szkolna 1, 84-208 Kielno');
+      expect(c.containsKey('krs'), isFalse,
+          reason: 'pusty KRS nie udaje numeru');
+    });
+
     test('numer KRS: same cyfry, uzupełnione zerami do 10', () {
       expect(DpaConsent.normalizeKrs('123456'), '0000123456');
       expect(DpaConsent.normalizeKrs(' 0000 123-456 '), '0000123456');

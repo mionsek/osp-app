@@ -11,7 +11,8 @@ bezpieczeństwa. Wersja z 29.11.2026 (docs/085).
 
 Jednostki OSP, które zaakceptowały
 [umowę powierzenia](../docs/umowa-powierzenia.html) w aplikacji. Lista z datą,
-wersją umowy, numerem KRS i osobą akceptującą jest w bazie:
+wersją umowy, numerem KRS (albo adresem siedziby, gdy jednostka nie ma KRS)
+i osobą akceptującą jest w bazie:
 `units/{jednostka}/consents` (konsola Firebase → Firestore, projekt
 `osp-app-2026`). Wpis zostaje także po usunięciu jednostki — jako dowód
 zawarcia umowy.

@@ -708,7 +708,8 @@ class DatabaseService {
   ///
   /// Teraz:
   /// * godziny, które użytkownik zmienił ([touched]), wracają do raportu —
-  ///   gdy [canEditReport] i przejazd jest z dnia raportu — jako odjazd
+  ///   gdy [canEditReport] i przejazd należy do akcji (z dnia raportu albo
+  ///   wóz wyjechał po północy nocnej akcji, fix/088) — jako odjazd
   ///   pierwszego i powrót ostatniego zastępu,
   /// * zmiana godzin jednego wozu **nigdy** nie zmienia przejazdu drugiego:
   ///   jego dotychczasowe godziny zostają zamrożone jako poprawka ręczna.
@@ -759,7 +760,9 @@ class DatabaseService {
         {ReportLinkedField.departure, ReportLinkedField.returnTime});
     if (canEditReport &&
         writeBack.isNotEmpty &&
-        _sameDay(trip.date, report.date)) {
+        TripFromReport.tripsOfAction([trip, ...siblings],
+                reportDate: report.date)
+            .any((t) => t.id == trip.id)) {
       final times = TripFromReport.reportTimesFromTrips(
         [trip, ...siblings],
         reportDate: report.date,
@@ -851,9 +854,6 @@ class DatabaseService {
 
   String _driverNameOf(String firefighterId) =>
       getFirefighter(firefighterId)?.lastNameFirst ?? '';
-
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// Uzupełnia „skąd" w przejazdach, które powstały, zanim jednostka miała
   /// zapisany adres remizy.

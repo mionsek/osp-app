@@ -70,7 +70,7 @@ void main() {
       await tester.enterText(fields.at(0), '123456');
       await tester.enterText(fields.at(1), 'Jan Prezes');
       await tester.enterText(fields.at(2), 'prezes');
-      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox).last);
       await tester.pump();
       await tester.tap(find.text('Akceptuję'));
       await tester.pumpAndSettle();
@@ -95,15 +95,55 @@ void main() {
       await tester.enterText(fields.at(0), '0000 123 456');
       await tester.enterText(fields.at(1), ' Jan Prezes ');
       await tester.enterText(fields.at(2), 'naczelnik');
-      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox).last);
       await tester.pump();
       await tester.tap(find.text('Akceptuję'));
       await tester.pumpAndSettle();
 
       expect(consent?.unitName, 'OSP Kielno');
       expect(consent?.krs, '0000123456');
+      expect(consent?.address, isNull);
       expect(consent?.personName, 'Jan Prezes');
       expect(consent?.personFunction, 'naczelnik');
+    });
+
+    testWidgets('jednostka bez KRS: zamiast numeru adres siedziby '
+        '(fix/088)', (tester) async {
+      tallScreen(tester);
+      DpaConsent? consent;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async =>
+                consent = await showDpaDialog(context, 'OSP Kielno'),
+            child: const Text('załóż'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('załóż'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Jednostka nie ma numeru KRS'));
+      await tester.pumpAndSettle();
+      expect(find.text('Numer KRS jednostki'), findsNothing);
+      expect(find.text('Adres siedziby jednostki'), findsOneWidget);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(1), 'Jan Prezes');
+      await tester.enterText(fields.at(2), 'prezes');
+      await tester.tap(find.byType(Checkbox).last);
+      await tester.pump();
+      await tester.tap(find.text('Akceptuję'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wpisz, żeby zaakceptować umowę'), findsOneWidget,
+          reason: 'bez KRS adres jest obowiązkowy');
+
+      await tester.enterText(fields.at(0), ' ul. Szkolna 1, 84-208 Kielno ');
+      await tester.tap(find.text('Akceptuję'));
+      await tester.pumpAndSettle();
+
+      expect(consent?.krs, isNull);
+      expect(consent?.address, 'ul. Szkolna 1, 84-208 Kielno');
     });
   });
 

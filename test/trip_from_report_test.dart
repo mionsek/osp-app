@@ -447,5 +447,63 @@ void main() {
         isNull,
       );
     });
+
+    test('nocna akcja: woz, ktory wyjechal po polnocy, liczy sie do powrotu '
+        '(fix/088)', () {
+      final times = TripFromReport.reportTimesFromTrips([
+        t('a', DateTime(2026, 8, 10, 23, 0), DateTime(2026, 8, 11, 2, 0)),
+        t('b', DateTime(2026, 8, 11, 0, 30), DateTime(2026, 8, 11, 3, 0)),
+      ], reportDate: day)!;
+      expect(times.departure, DateTime(2026, 8, 10, 23, 0));
+      expect(times.returnTime, DateTime(2026, 8, 11, 3, 0),
+          reason: 'powrot ostatniego zastepu, choc wyjechal nastepnego dnia');
+    });
+
+    test('nastepnego dnia, ale ponad 12 godzin po pierwszym wozie — inny '
+        'wyjazd, nie liczy sie', () {
+      final times = TripFromReport.reportTimesFromTrips([
+        t('a', DateTime(2026, 8, 10, 14, 30), DateTime(2026, 8, 10, 16, 0)),
+        t('b', DateTime(2026, 8, 11, 9, 0), DateTime(2026, 8, 11, 10, 0)),
+      ], reportDate: day)!;
+      expect(times.returnTime, DateTime(2026, 8, 10, 16, 0));
+    });
+  });
+
+  group('TripFromReport.departureDay — odjazd po polnocy (fix/088)', () {
+    Report night() => buildReport()
+      ..departureTime = DateTime(2026, 8, 10, 23, 0)
+      ..returnTime = DateTime(2026, 8, 11, 2, 0);
+    final day = DateTime(2026, 8, 10);
+    final nextDay = DateTime(2026, 8, 11);
+
+    test('0:30 przy akcji od 23:00 to nastepny dzien', () {
+      expect(
+          TripFromReport.departureDay(night(),
+              current: day, hour: 0, minute: 30),
+          nextDay);
+    });
+
+    test('godzina po odjezdzie pierwszego wozu wraca na dzien raportu', () {
+      expect(
+          TripFromReport.departureDay(night(),
+              current: nextDay, hour: 23, minute: 20),
+          day);
+    });
+
+    test('wyjazd chwile przed pierwszym wozem to ten sam dzien', () {
+      expect(
+          TripFromReport.departureDay(buildReport(),
+              current: day, hour: 14, minute: 20),
+          day,
+          reason: 'akcja od 14:30 — 14:20 nastepnego dnia to prawie doba');
+    });
+
+    test('data poprawiona recznie na inny dzien zostaje', () {
+      final other = DateTime(2026, 8, 15);
+      expect(
+          TripFromReport.departureDay(night(),
+              current: other, hour: 0, minute: 30),
+          other);
+    });
   });
 }

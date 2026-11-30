@@ -1,3 +1,4 @@
+import '../core/utils/time_format.dart';
 import '../models/models.dart';
 
 /// Tworzenie wpisów ewidencji przejazdów z zapisanego wyjazdu alarmowego.
@@ -184,18 +185,21 @@ class TripFromReport {
   /// Przy jednym pojeździe to po prostu jego godziny. Brak powrotu we
   /// wszystkich przejazdach daje `null`, a nie zmyśloną godzinę.
   ///
+  /// Liczą się przejazdy akcji ([tripsOfAction]) — przy nocnej akcji także
+  /// wóz, który wyjechał po północy.
+  ///
   /// Zwraca `null`, gdy nie ma przejazdów z dnia raportu — nie ma wtedy
   /// z czego liczyć.
   static ({DateTime departure, DateTime? returnTime})? reportTimesFromTrips(
     Iterable<VehicleTrip> linked, {
     required DateTime reportDate,
   }) {
-    final sameDay = linked.where((t) => _sameDay(t.date, reportDate)).toList();
-    if (sameDay.isEmpty) return null;
+    final action = tripsOfAction(linked, reportDate: reportDate);
+    if (action.isEmpty) return null;
 
-    var departure = sameDay.first.departureTime;
+    var departure = action.first.departureTime;
     DateTime? returnTime;
-    for (final t in sameDay) {
+    for (final t in action) {
       if (t.departureTime.isBefore(departure)) departure = t.departureTime;
       final r = t.returnTime;
       if (r != null && (returnTime == null || r.isAfter(returnTime))) {
@@ -203,6 +207,57 @@ class TripFromReport {
       }
     }
     return (departure: departure, returnTime: returnTime);
+  }
+
+  /// Przejazdy, z których liczą się godziny raportu (fix/088): z dnia
+  /// raportu, a przy nocnej akcji także z następnego dnia — wóz, który
+  /// wyjechał po północy, najpóźniej [OvernightReturn.maxNightAction] po
+  /// pierwszym zastępie. Dawniej taki przejazd w ogóle się nie liczył
+  /// i raport kończył się powrotem pierwszego wozu.
+  ///
+  /// Przejazd przeniesiony na zupełnie inny dzień dalej się nie liczy.
+  static List<VehicleTrip> tripsOfAction(
+    Iterable<VehicleTrip> linked, {
+    required DateTime reportDate,
+  }) {
+    final sameDay = linked.where((t) => _sameDay(t.date, reportDate)).toList();
+    if (sameDay.isEmpty) return const [];
+    final start = sameDay
+        .map((t) => t.departureTime)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    final nextDay =
+        DateTime(reportDate.year, reportDate.month, reportDate.day + 1);
+    return [
+      ...sameDay,
+      for (final t in linked)
+        if (_sameDay(t.date, nextDay) &&
+            !t.departureTime.isBefore(start) &&
+            t.departureTime.difference(start) <= OvernightReturn.maxNightAction)
+          t,
+    ];
+  }
+
+  /// Dzień odjazdu przejazdu z raportu po wpisaniu godziny [hour]:[minute]
+  /// w ewidencji (fix/088). Drugi wóz nocnej akcji wyjeżdża często po
+  /// północy: 0:30 przy akcji od 23:00 to następny dzień — ta sama reguła
+  /// co powrót po północy ([OvernightReturn]). Dawniej przejazd zostawał
+  /// w dniu raportu, wóz „wyjeżdżał” prawie dobę przed akcją, a raport
+  /// cofał godzinę wyjazdu na 0:30.
+  ///
+  /// Zmienia tylko datę z dwóch dni akcji; data poprawiona ręcznie na inny
+  /// dzień ([current]) zostaje.
+  static DateTime departureDay(
+    Report report, {
+    required DateTime current,
+    required int hour,
+    required int minute,
+  }) {
+    final day = report.date;
+    final nextDay = DateTime(day.year, day.month, day.day + 1);
+    if (!_sameDay(current, day) && !_sameDay(current, nextDay)) return current;
+    final actual = OvernightReturn.adjust(report.departureTime,
+        DateTime(day.year, day.month, day.day, hour, minute));
+    return DateTime(actual.year, actual.month, actual.day);
   }
 
   static ({

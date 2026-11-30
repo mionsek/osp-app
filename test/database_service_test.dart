@@ -424,6 +424,34 @@ void main() {
       expect(of('v2').returnTime, DateTime(2026, 8, 10, 11, 0));
     });
 
+    test('nocna akcja: drugi woz po polnocy przedluza raport, a pierwszego '
+        'nie rusza (fix/088)', () async {
+      await seed(twoVehicles()
+        ..departureTime = DateTime(2026, 8, 10, 23, 0)
+        ..returnTime = DateTime(2026, 8, 11, 2, 0));
+
+      final b = of('v2')
+        ..date = DateTime(2026, 8, 11)
+        ..departureTime = DateTime(2026, 8, 11, 0, 30)
+        ..returnTime = DateTime(2026, 8, 11, 3, 0);
+      final updated = await db.saveTripEditedByUser(b,
+          touched: {ReportLinkedField.departure, ret}, canEditReport: true);
+
+      expect(updated, isNotNull);
+      final r = db.getReport('r1')!;
+      expect(r.departureTime, DateTime(2026, 8, 10, 23, 0),
+          reason: 'odjazd pierwszego zastepu');
+      expect(r.returnTime, DateTime(2026, 8, 11, 3, 0),
+          reason: 'powrot ostatniego — dawniej zostawal 2:00');
+
+      await db.reconcileTripsWithReports();
+      expect(of('v1').departureTime, DateTime(2026, 8, 10, 23, 0));
+      expect(of('v1').returnTime, DateTime(2026, 8, 11, 2, 0),
+          reason: 'GBA wrocil o 2:00 — powrot GLM nie jest jego powrotem');
+      expect(of('v2').date, DateTime(2026, 8, 11));
+      expect(of('v2').departureTime, DateTime(2026, 8, 11, 0, 30));
+    });
+
     test('godzina w raporcie nigdy nie zmienia sie na pusta', () async {
       await seed(report(returnTime: DateTime(2026, 8, 10, 11, 0)));
       final t = of('v1')..returnTime = null;

@@ -12,8 +12,13 @@ class DpaConsent {
 
   final String unitName;
 
-  /// Numer KRS jednostki — 10 cyfr.
-  final String krs;
+  /// Numer KRS jednostki — 10 cyfr; `null`, gdy jednostka go nie ma.
+  final String? krs;
+
+  /// Adres siedziby — zamiast KRS, gdy jednostka nie ma numeru (fix/088,
+  /// pytanie Dawida 30.11.2026). Umowa wymaga tylko, żeby stronę dało się
+  /// wskazać; nazwa z adresem to robią.
+  final String? address;
   final String personName;
 
   /// Funkcja osoby akceptującej w jednostce, np. prezes, naczelnik.
@@ -21,7 +26,8 @@ class DpaConsent {
 
   const DpaConsent({
     required this.unitName,
-    required this.krs,
+    this.krs,
+    this.address,
     required this.personName,
     required this.personFunction,
   });

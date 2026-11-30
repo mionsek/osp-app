@@ -681,6 +681,66 @@ void main() {
     });
   });
 
+  group('nocna akcja (fix/088)', () {
+    setUp(() async {
+      await db.addReport(Report(
+        id: 'r9',
+        reportNumber: '0009/2026',
+        year: 2026,
+        date: DateTime(2026, 8, 11),
+        departureTime: DateTime(2026, 8, 11, 23, 0),
+        returnTime: DateTime(2026, 8, 12, 2, 0),
+        addressLocality: 'Kielno',
+        addressStreet: 'Oliwska 85',
+        threatCategory: 'Pożar',
+        createdAt: DateTime(2026, 8, 11),
+        updatedAt: DateTime(2026, 8, 11),
+      ));
+      await db.addTrip(VehicleTrip(
+        id: 'trip_r9_v2',
+        vehicleId: brandNew,
+        date: DateTime(2026, 8, 11),
+        departureTime: DateTime(2026, 8, 11, 23, 0),
+        returnTime: DateTime(2026, 8, 12, 2, 0),
+        purpose: TripPurposes.alarm,
+        reportId: 'r9',
+        createdAt: DateTime(2026, 8, 11),
+        updatedAt: DateTime(2026, 8, 11),
+      ));
+    });
+
+    testWidgets('odjazd drugiego wozu o 0:30 przenosi przejazd na następny '
+        'dzień', (tester) async {
+      // Zegar 24-godzinny jak na polskim telefonie (w testach domyślnie 12).
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      addTearDown(
+          tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+          testApp(const TripFormScreen(tripId: 'trip_r9_v2')));
+      await tester.pumpAndSettle();
+      expect(find.text('11.08.2026'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(InputDecorator, 'Odjazd'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+          of: find.byType(Dialog), matching: find.byType(TextField));
+      await tester.enterText(fields.at(0), '00');
+      await tester.enterText(fields.at(1), '30');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('12.08.2026'), findsOneWidget);
+      expect(find.text('Odjazd po północy — data przejazdu: 12.08.2026'),
+          findsOneWidget);
+    });
+  });
+
   group('trasa', () {
     testWidgets('„Skąd" podpowiada adres remizy', (tester) async {
       // Z fix/029: pusty adres jednostki nie podpowiada nic zamiast zmyślać,

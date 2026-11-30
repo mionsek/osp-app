@@ -208,8 +208,11 @@ service cloud.firestore {
         allow create: if signedIn()
           && (isAdmin(u) || getAfter(unitPath(u)).data.ownerUid == request.auth.uid)
           && request.resource.data.keys().hasOnly([
-              'type', 'version', 'unitName', 'krs', 'personName',
+              'type', 'version', 'unitName', 'krs', 'address', 'personName',
               'personFunction', 'uid', 'email', 'acceptedAt', 'appVersion'])
+          // Strona umowy: numer KRS albo — gdy jednostka go nie ma — adres
+          // siedziby (fix/088).
+          && request.resource.data.keys().hasAny(['krs', 'address'])
           && request.resource.data.type is string
           && request.resource.data.version is string
           && request.resource.data.uid == request.auth.uid

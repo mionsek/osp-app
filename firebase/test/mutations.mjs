@@ -9,7 +9,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+// Końcówki wierszy ujednolicone: git na Windowsie (autocrlf) wyciąga plik
+// z CRLF i wzorce z „\n” nie trafiały w połowę mutacji.
+const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
+  .replace(/\r\n/g, '\n');
 
 const mutations = [
   ['wpis: zmiana bez sprawdzenia autora',
@@ -76,6 +79,8 @@ const mutations = [
   ['moje jednostki: cudze rekordy',
     'allow read: if signedIn() && resource.data.uid == request.auth.uid;',
     'allow read: if signedIn();'],
+  ['umowa: bez KRS i bez adresu',
+    "&& request.resource.data.keys().hasAny(['krs', 'address'])", ''],
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'osp-rules-'));

@@ -7,6 +7,7 @@ import '../../core/utils/time_format.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../services/equipment_usage.dart';
+import '../../services/trip_from_report.dart';
 import '../../core/theme/osp_theme.dart';
 import '../../widgets/action_strip.dart';
 import '../../widgets/navigation.dart';
@@ -421,7 +422,10 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
               child: _timeBox(
                 label: 'Odjazd',
                 value: _departure,
-                onPick: (t) => _departure = t,
+                onPick: (t) {
+                  _departure = t;
+                  _departureDayOfAction();
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -510,6 +514,26 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
         child: Text(value?.format(context) ?? '—'),
       ),
     );
+  }
+
+  /// Odjazd wozu po północy nocnej akcji to następny dzień (fix/088) —
+  /// np. drugi zastęp o 0:30 przy akcji od 23:00. Data zmienia się sama
+  /// i mówimy o tym wprost.
+  void _departureDayOfAction() {
+    final report = _linkedReport;
+    final t = _departure;
+    if (report == null || t == null) return;
+    final day = TripFromReport.departureDay(report,
+        current: _date, hour: t.hour, minute: t.minute);
+    if (day.year == _date.year &&
+        day.month == _date.month &&
+        day.day == _date.day) {
+      return;
+    }
+    _date = day;
+    _snack('Odjazd po północy — data przejazdu: '
+        '${day.day.toString().padLeft(2, '0')}.'
+        '${day.month.toString().padLeft(2, '0')}.${day.year}');
   }
 
   /// Wyjazd alarmowy, z którego powstał ten przejazd.
