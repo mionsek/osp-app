@@ -403,7 +403,8 @@ void main() {
     });
   });
 
-  group('TripFromReport.reportTimesFromTrips', () {
+  group('TripFromReport.tripsOfAction — ktore poprawki wracaja do raportu',
+      () {
     VehicleTrip t(String id, DateTime dep, DateTime? ret) => VehicleTrip(
           id: id,
           vehicleId: id,
@@ -415,57 +416,86 @@ void main() {
           updatedAt: dep,
         );
     final day = DateTime(2026, 8, 10);
-
-    test('odjazd pierwszego i powrot ostatniego zastepu', () {
-      final times = TripFromReport.reportTimesFromTrips([
-        t('a', DateTime(2026, 8, 10, 14, 30), DateTime(2026, 8, 10, 16, 0)),
-        t('b', DateTime(2026, 8, 10, 14, 35), DateTime(2026, 8, 10, 17, 10)),
-      ], reportDate: day)!;
-      expect(times.departure, DateTime(2026, 8, 10, 14, 30));
-      expect(times.returnTime, DateTime(2026, 8, 10, 17, 10));
-    });
-
-    test('powrot po polnocy liczy sie jako najpozniejszy', () {
-      final times = TripFromReport.reportTimesFromTrips([
-        t('a', DateTime(2026, 8, 10, 23, 10), DateTime(2026, 8, 11, 1, 30)),
-      ], reportDate: day)!;
-      expect(times.returnTime, DateTime(2026, 8, 11, 1, 30));
-    });
-
-    test('brak powrotu wszedzie daje null zamiast zmyslonej godziny', () {
-      final times = TripFromReport.reportTimesFromTrips([
-        t('a', DateTime(2026, 8, 10, 14, 30), null),
-      ], reportDate: day)!;
-      expect(times.returnTime, isNull);
-    });
+    List<String> ids(List<VehicleTrip> trips) => [for (final x in trips) x.id];
 
     test('przejazd z innego dnia nie wplywa na raport', () {
       expect(
-        TripFromReport.reportTimesFromTrips([
+        TripFromReport.tripsOfAction([
           t('a', DateTime(2026, 8, 12, 9, 0), DateTime(2026, 8, 12, 10, 0)),
         ], reportDate: day),
-        isNull,
+        isEmpty,
       );
     });
 
-    test('nocna akcja: woz, ktory wyjechal po polnocy, liczy sie do powrotu '
+    test('nocna akcja: woz, ktory wyjechal po polnocy, nalezy do akcji '
         '(fix/088)', () {
-      final times = TripFromReport.reportTimesFromTrips([
-        t('a', DateTime(2026, 8, 10, 23, 0), DateTime(2026, 8, 11, 2, 0)),
-        t('b', DateTime(2026, 8, 11, 0, 30), DateTime(2026, 8, 11, 3, 0)),
-      ], reportDate: day)!;
-      expect(times.departure, DateTime(2026, 8, 10, 23, 0));
-      expect(times.returnTime, DateTime(2026, 8, 11, 3, 0),
-          reason: 'powrot ostatniego zastepu, choc wyjechal nastepnego dnia');
+      expect(
+          ids(TripFromReport.tripsOfAction([
+            t('a', DateTime(2026, 8, 10, 23, 0), DateTime(2026, 8, 11, 2, 0)),
+            t('b', DateTime(2026, 8, 11, 0, 30), DateTime(2026, 8, 11, 3, 0)),
+          ], reportDate: day)),
+          ['a', 'b']);
     });
 
     test('nastepnego dnia, ale ponad 12 godzin po pierwszym wozie — inny '
-        'wyjazd, nie liczy sie', () {
-      final times = TripFromReport.reportTimesFromTrips([
-        t('a', DateTime(2026, 8, 10, 14, 30), DateTime(2026, 8, 10, 16, 0)),
-        t('b', DateTime(2026, 8, 11, 9, 0), DateTime(2026, 8, 11, 10, 0)),
-      ], reportDate: day)!;
-      expect(times.returnTime, DateTime(2026, 8, 10, 16, 0));
+        'wyjazd, nie nalezy', () {
+      expect(
+          ids(TripFromReport.tripsOfAction([
+            t('a', DateTime(2026, 8, 10, 14, 30), DateTime(2026, 8, 10, 16, 0)),
+            t('b', DateTime(2026, 8, 11, 9, 0), DateTime(2026, 8, 11, 10, 0)),
+          ], reportDate: day)),
+          ['a']);
+    });
+  });
+
+  group('godziny zastepow w ewidencji (feature/090)', () {
+    test('kazdy woz dostaje godziny swojego zastepu; po polnocy — date '
+        'nastepnego dnia', () {
+      final report = buildReport(crews: [
+        CrewAssignment(vehicleId: 'v1', vehicleName: 'GBA'),
+        CrewAssignment(
+          vehicleId: 'v2',
+          vehicleName: 'GLM',
+          departureTime: DateTime(2026, 8, 11, 0, 30),
+          returnTime: DateTime(2026, 8, 11, 3, 0),
+        ),
+      ])
+        ..departureTime = DateTime(2026, 8, 10, 23, 0)
+        ..returnTime = DateTime(2026, 8, 11, 2, 0);
+
+      final trips = TripFromReport.build(
+        report: report,
+        stationAddress: 'Kielno',
+        resolveDriverName: null,
+        existingVehicleIdsForReport: const {},
+      );
+      final gba = trips.firstWhere((t) => t.vehicleId == 'v1');
+      final glm = trips.firstWhere((t) => t.vehicleId == 'v2');
+      expect(gba.date, DateTime(2026, 8, 10));
+      expect(gba.departureTime, DateTime(2026, 8, 10, 23, 0));
+      expect(gba.returnTime, DateTime(2026, 8, 11, 2, 0));
+      expect(glm.date, DateTime(2026, 8, 11));
+      expect(glm.departureTime, DateTime(2026, 8, 11, 0, 30));
+      expect(glm.returnTime, DateTime(2026, 8, 11, 3, 0));
+    });
+
+    test('zmiana godzin jednego zastepu nie zdejmuje poprawki z drugiego '
+        'wozu', () {
+      CrewAssignment glm({DateTime? dep}) => CrewAssignment(
+          vehicleId: 'v2', vehicleName: 'GLM', departureTime: dep);
+      final before = buildReport(crews: [
+        CrewAssignment(vehicleId: 'v1', vehicleName: 'GBA'),
+        glm(),
+      ]);
+      final after = buildReport(crews: [
+        CrewAssignment(vehicleId: 'v1', vehicleName: 'GBA'),
+        glm(dep: DateTime(2026, 8, 10, 16, 0)),
+      ]);
+
+      expect(TripFromReport.changedBetween(before, after, vehicleId: 'v1'),
+          isEmpty);
+      expect(TripFromReport.changedBetween(before, after, vehicleId: 'v2'),
+          {ReportLinkedField.departure});
     });
   });
 

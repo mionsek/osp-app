@@ -18,6 +18,9 @@ class StepSummary extends ConsumerWidget {
   final String threatCategory;
   final String? threatSubtype;
   final Map<String, CrewAssignment> crewAssignments;
+
+  /// Godziny zastępów z własnymi godzinami (feature/090), np. „16:00 – 19:00".
+  final Map<String, String> crewTimeLabels;
   final String notes;
   final VoidCallback onSave;
   final VoidCallback onBack;
@@ -44,6 +47,7 @@ class StepSummary extends ConsumerWidget {
     required this.threatCategory,
     this.threatSubtype,
     required this.crewAssignments,
+    this.crewTimeLabels = const {},
     required this.notes,
     required this.onSave,
     required this.onBack,
@@ -141,6 +145,12 @@ class StepSummary extends ConsumerWidget {
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 16),
                           ),
+                          if (crewTimeLabels[crew.vehicleId] != null) ...[
+                            const Spacer(),
+                            Text(crewTimeLabels[crew.vehicleId]!,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                          ],
                         ],
                       ),
                       const Divider(),

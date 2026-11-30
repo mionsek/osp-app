@@ -60,6 +60,39 @@ class ReportPdf {
     return all.where((f) => f.id == id).firstOrNull;
   }
 
+  /// Wiersze tabeli osób: Lp., podmiot (pojazd), osoba z funkcją, czas
+  /// udziału, uwagi.
+  ///
+  /// Czas udziału każdej osoby to godziny jej zastępu (feature/090) — z niego
+  /// liczy się ekwiwalent. Nagłówek „w godzinach" to cała akcja.
+  static List<List<String>> participantRows(
+      Report report, List<Firefighter> allFirefighters) {
+    final rows = <List<String>>[];
+    var lp = 1;
+    for (final crew in report.crewAssignments) {
+      final crewTime = TimeFormat.range(
+          report.departureOf(crew), report.returnOf(crew));
+      for (final id in crew.allAssignedIds) {
+        final ff = _findFF(id, allFirefighters);
+        if (ff == null) continue;
+
+        String role = '';
+        if (id == crew.driverId) role = 'Kierowca';
+        if (id == crew.commanderId) role = 'Dowódca';
+
+        rows.add([
+          '$lp',
+          crew.vehicleName,
+          '${ff.lastNameFirst}${role.isNotEmpty ? " ($role)" : ""}',
+          crewTime,
+          '',
+        ]);
+        lp++;
+      }
+    }
+    return rows;
+  }
+
   static Future<pw.Document> _build(
     Report report,
     UnitConfig config,
@@ -97,28 +130,7 @@ class ReportPdf {
       if (threatParts.isNotEmpty) threatParts.join(': '),
     ].join(';  ');
 
-    // Build participant rows for the table
-    final tableRows = <List<String>>[];
-    int lp = 1;
-    for (final crew in report.crewAssignments) {
-      for (final id in crew.allAssignedIds) {
-        final ff = _findFF(id, allFirefighters);
-        if (ff == null) continue;
-
-        String role = '';
-        if (id == crew.driverId) role = 'Kierowca';
-        if (id == crew.commanderId) role = 'Dowódca';
-
-        tableRows.add([
-          '$lp',
-          crew.vehicleName,
-          '${ff.lastNameFirst}${role.isNotEmpty ? " ($role)" : ""}',
-          '$depTime – $retTime',
-          '',
-        ]);
-        lp++;
-      }
-    }
+    final tableRows = participantRows(report, allFirefighters);
 
     // Puste wiersze dopełniające tabelę — jak na papierowym formularzu
     while (tableRows.length < 10) {

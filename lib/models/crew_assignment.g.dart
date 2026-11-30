@@ -22,13 +22,15 @@ class CrewAssignmentAdapter extends TypeAdapter<CrewAssignment> {
       driverId: fields[2] as String?,
       commanderId: fields[3] as String?,
       crewMemberIds: (fields[4] as List?)?.cast<String>(),
+      departureTime: fields[5] as DateTime?,
+      returnTime: fields[6] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CrewAssignment obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.vehicleId)
       ..writeByte(1)
@@ -38,7 +40,11 @@ class CrewAssignmentAdapter extends TypeAdapter<CrewAssignment> {
       ..writeByte(3)
       ..write(obj.commanderId)
       ..writeByte(4)
-      ..write(obj.crewMemberIds);
+      ..write(obj.crewMemberIds)
+      ..writeByte(5)
+      ..write(obj.departureTime)
+      ..writeByte(6)
+      ..write(obj.returnTime);
   }
 
   @override

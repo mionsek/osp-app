@@ -22,13 +22,29 @@ class CrewAssignment extends HiveObject {
   @HiveField(4)
   List<String> crewMemberIds;
 
+  /// Wyjazd tego zastępu, gdy inny niż wyjazd całej akcji — np. drugi wóz
+  /// zadysponowany później (feature/090). `null` — jak w raporcie
+  /// ([Report.departureOf]).
+  @HiveField(5)
+  DateTime? departureTime;
+
+  /// Powrót tego zastępu, gdy inny niż powrót całej akcji. `null` — jak
+  /// w raporcie ([Report.returnOf]).
+  @HiveField(6)
+  DateTime? returnTime;
+
   CrewAssignment({
     required this.vehicleId,
     required this.vehicleName,
     this.driverId,
     this.commanderId,
     List<String>? crewMemberIds,
+    this.departureTime,
+    this.returnTime,
   }) : crewMemberIds = crewMemberIds ?? [];
+
+  /// Zastęp ma godziny inne niż cała akcja.
+  bool get hasOwnTimes => departureTime != null || returnTime != null;
 
   /// All firefighter IDs assigned to this vehicle (non-null, non-empty).
   List<String> get allAssignedIds {
@@ -52,6 +68,8 @@ class CrewAssignment extends HiveObject {
       driverId: driverId ?? this.driverId,
       commanderId: commanderId ?? this.commanderId,
       crewMemberIds: crewMemberIds ?? List.from(this.crewMemberIds),
+      departureTime: departureTime,
+      returnTime: returnTime,
     );
   }
 }

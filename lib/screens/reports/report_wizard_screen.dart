@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
+import '../../services/crew_times.dart';
 import '../../services/report_numbers.dart';
 import '../../services/sync_json.dart';
 import '../../services/trip_from_report.dart';
@@ -65,6 +66,9 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
 
   // Step 2 data
   final Map<String, CrewAssignment> _crewAssignments = {};
+
+  /// Własne godziny zastępów (feature/090); bez wpisu — jak cały wyjazd.
+  final Map<String, CrewTimeInput> _crewTimes = {};
 
   String _notes = '';
 
@@ -229,7 +233,17 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
     _selectedVehicleIds =
         report.crewAssignments.map((c) => c.vehicleId).toList();
     for (final crew in report.crewAssignments) {
-      _crewAssignments[crew.vehicleId] = crew;
+      // Kopia, nie obiekt z bazy: zmiany w kreatorze nie mogą zmieniać
+      // zapisanego raportu przed „Zapisz" (ani po wyjściu bez zapisu),
+      // a porównanie „przed i po" przy zapisie musi widzieć różnicę.
+      _crewAssignments[crew.vehicleId] = crew.copyWith();
+      if (crew.hasOwnTimes) {
+        final ret = report.returnOf(crew);
+        _crewTimes[crew.vehicleId] = CrewTimeInput(
+          departure: TimeOfDay.fromDateTime(report.departureOf(crew)),
+          returnTime: ret == null ? null : TimeOfDay.fromDateTime(ret),
+        );
+      }
     }
     _notes = report.notes ?? '';
     _enteredById = report.enteredById;
@@ -307,6 +321,7 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
     // Remove crew for deselected vehicles
     _crewAssignments.removeWhere(
         (key, _) => !_selectedVehicleIds.contains(key));
+    _crewTimes.removeWhere((key, _) => !_selectedVehicleIds.contains(key));
     // Add empty crew for newly selected vehicles
     for (final id in _selectedVehicleIds) {
       if (!_crewAssignments.containsKey(id)) {
@@ -366,29 +381,68 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
     }
   }
 
+  static DateTime _onDay(DateTime day, TimeOfDay t) =>
+      DateTime(day.year, day.month, day.day, t.hour, t.minute);
+
+  /// Godziny całego wyjazdu z kroku 1.
+  CrewTime _mainTimes() {
+    final departure = _onDay(_date, _departureTime);
+    final ret = _returnTime;
+    return (
+      departure: departure,
+      // Powrót nad ranem po nocnej akcji należy do następnego dnia — tak
+      // samo liczy formularz przejazdu. Bez tego akcja 23:10–1:30 trwała
+      // minus 21 godzin w statystykach.
+      returnTime: ret == null
+          ? null
+          : OvernightReturn.adjust(departure, _onDay(_date, ret)),
+    );
+  }
+
+  /// Godziny każdego zastępu (feature/090): własne z kroku 2, a bez nich —
+  /// całego wyjazdu. Wyjazd zastępu po północy nocnej akcji to następny
+  /// dzień, powrót liczy się od wyjazdu zastępu.
+  Map<String, CrewTime> _crewTimesFor(CrewTime main) {
+    return {
+      for (final id in _crewAssignments.keys)
+        id: () {
+          final own = _crewTimes[id];
+          if (own == null) return main;
+          final dep = OvernightReturn.adjust(
+              main.departure, _onDay(_date, own.departure));
+          final ret = own.returnTime;
+          return (
+            departure: dep,
+            returnTime:
+                ret == null ? null : OvernightReturn.adjust(dep, _onDay(dep, ret)),
+          );
+        }(),
+    };
+  }
+
+  /// Godziny całej akcji, które pokaże podsumowanie i trafią do zapisu:
+  /// wyjazd pierwszego i powrót ostatniego zastępu.
+  CrewTime _actionTimes() {
+    final main = _mainTimes();
+    final crews = _crewTimesFor(main);
+    return crews.isEmpty ? main : CrewTimes.span(crews.values);
+  }
+
+  /// Godziny zastępów z własnymi godzinami — do podsumowania.
+  Map<String, String> _ownTimeLabels() {
+    final crews = _crewTimesFor(_mainTimes());
+    return {
+      for (final id in _crewTimes.keys)
+        if (crews[id] != null)
+          id: TimeFormat.range(crews[id]!.departure, crews[id]!.returnTime),
+    };
+  }
+
   Future<void> _writeReport({String? numberNote}) async {
     final now = DateTime.now();
-    final departure = DateTime(
-      _date.year,
-      _date.month,
-      _date.day,
-      _departureTime.hour,
-      _departureTime.minute,
-    );
-    DateTime? returnDt;
-    if (_returnTime != null) {
-      returnDt = DateTime(
-        _date.year,
-        _date.month,
-        _date.day,
-        _returnTime!.hour,
-        _returnTime!.minute,
-      );
-      // Powrót nad ranem po nocnej akcji należy do następnego dnia — tak samo
-      // liczy formularz przejazdu. Bez tego akcja 23:10–1:30 trwała minus
-      // 21 godzin w statystykach.
-      returnDt = OvernightReturn.adjust(departure, returnDt);
-    }
+    final main = _mainTimes();
+    final departure = main.departure;
+    final returnDt = main.returnTime;
 
     final db = ref.read(databaseServiceProvider);
     final previous = _isEditing ? db.getReport(widget.reportId!) : null;
@@ -422,6 +476,9 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
           ? _enteredBy
           : previous?.enteredById,
     );
+    // Raport: wyjazd pierwszego i powrót ostatniego zastępu; zastęp —
+    // własne godziny tylko tam, gdzie różnią się od raportu (feature/090).
+    CrewTimes.apply(report, _crewTimesFor(main));
 
     if (_isEditing) {
       await ref.read(reportsProvider.notifier).update(report);
@@ -602,6 +659,9 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
             crewAssignments: _crewAssignments,
             selectedVehicleIds: _selectedVehicleIds,
             getAllAssignedIds: _getAllAssignedFirefighterIds,
+            departureTime: _departureTime,
+            returnTime: _returnTime,
+            crewTimes: _crewTimes,
             onChanged: () => setState(() => _touched = true),
             onNext: _nextPage,
             onBack: _prevPage,
@@ -609,8 +669,13 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
           StepSummary(
             reportNumber: _reportNumber,
             date: _date,
-            departureTime: _departureTime,
-            returnTime: _returnTime,
+            // Cała akcja — od pierwszego do ostatniego zastępu, jak w zapisie.
+            departureTime: TimeOfDay.fromDateTime(_actionTimes().departure),
+            returnTime: switch (_actionTimes().returnTime) {
+              final r? => TimeOfDay.fromDateTime(r),
+              null => null,
+            },
+            crewTimeLabels: _ownTimeLabels(),
             addressLocality: _addressLocality,
             addressStreet: _addressStreet,
             addressDescription: _addressDescription,

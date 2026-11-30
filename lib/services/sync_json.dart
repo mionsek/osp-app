@@ -298,6 +298,11 @@ class SyncJson {
         'driverId': c.driverId,
         'commanderId': c.commanderId,
         'crewMemberIds': c.crewMemberIds,
+        // Tylko gdy są (feature/090) — bez tego każdy dawny raport
+        // różniłby się od serwera i poszedłby jeszcze raz.
+        if (c.departureTime != null)
+          'departureTime': c.departureTime!.toIso8601String(),
+        if (c.returnTime != null) 'returnTime': c.returnTime!.toIso8601String(),
       };
 
   static CrewAssignment crewFromJson(Map<String, dynamic> j) => CrewAssignment(
@@ -306,7 +311,14 @@ class SyncJson {
         driverId: j['driverId'] as String?,
         commanderId: j['commanderId'] as String?,
         crewMemberIds: (j['crewMemberIds'] as List?)?.cast<String>() ?? [],
+        departureTime: _optionalTime(j['departureTime']),
+        returnTime: _optionalTime(j['returnTime']),
       );
+
+  /// Godzina zastępu z serwera — zły zapis traktujemy jak brak, żeby nie
+  /// zatrzymał synchronizacji.
+  static DateTime? _optionalTime(Object? value) =>
+      value is String ? DateTime.tryParse(value) : null;
 
   // ── Przejazd ────────────────────────────────────────────────────────
 

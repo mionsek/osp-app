@@ -85,6 +85,47 @@ void main() {
     expect(pageCount(bytes), 1);
   });
 
+  test('potwierdzenie udzialu: kazda osoba z godzinami swojego zastepu — '
+      'z nich liczy sie ekwiwalent (feature/090)', () async {
+    final second = Firefighter(
+        id: 'f2', firstName: 'Jan', lastName: 'Nowak', rank: 'dh');
+    final twoCrews = Report(
+      id: 'r2',
+      reportNumber: '0002/2026',
+      year: 2026,
+      date: DateTime(2026, 8, 10),
+      departureTime: DateTime(2026, 8, 10, 13, 0),
+      returnTime: DateTime(2026, 8, 10, 19, 0),
+      addressLocality: 'Kielno',
+      addressStreet: '',
+      addressDescription: '',
+      threatCategory: 'Pożar',
+      crewAssignments: [
+        CrewAssignment(
+          vehicleId: 'v1',
+          vehicleName: 'GBA 2.5/16',
+          driverId: 'f1',
+          returnTime: DateTime(2026, 8, 10, 15, 0),
+        ),
+        CrewAssignment(
+          vehicleId: 'v2',
+          vehicleName: 'GLM 8',
+          driverId: 'f2',
+          departureTime: DateTime(2026, 8, 10, 16, 0),
+        ),
+      ],
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+    );
+
+    final rows = ReportPdf.participantRows(twoCrews, [ff, second]);
+    expect(rows[0].sublist(1, 4),
+        ['GBA 2.5/16', 'Żółkiewski Łukasz (Kierowca)', '13:00 – 15:00']);
+    expect(rows[1].sublist(1, 4),
+        ['GLM 8', 'Nowak Jan (Kierowca)', '16:00 – 19:00']);
+    expect(pageCount(await ReportPdf.bytes(twoCrews, config, [ff, second])), 1);
+  });
+
   test('przekazanie mienia', () async {
     final handover = PropertyHandover(
       id: 'h1',

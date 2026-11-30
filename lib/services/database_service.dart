@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../core/constants/threat_types.dart';
 import '../core/utils/time_format.dart';
 import '../models/models.dart';
+import 'crew_times.dart';
 import 'report_numbers.dart';
 import 'sync_json.dart';
 import 'trip_from_report.dart';
@@ -719,8 +720,9 @@ class DatabaseService {
   /// Teraz:
   /// * godziny, które użytkownik zmienił ([touched]), wracają do raportu —
   ///   gdy [canEditReport] i przejazd należy do akcji (z dnia raportu albo
-  ///   wóz wyjechał po północy nocnej akcji, fix/088) — jako odjazd
-  ///   pierwszego i powrót ostatniego zastępu,
+  ///   wóz wyjechał po północy nocnej akcji, fix/088) — jako godziny
+  ///   zastępu tego wozu (feature/090); raport ma odjazd pierwszego
+  ///   i powrót ostatniego zastępu,
   /// * zmiana godzin jednego wozu **nigdy** nie zmienia przejazdu drugiego:
   ///   jego dotychczasowe godziny zostają zamrożone jako poprawka ręczna.
   ///   Inaczej powrót jednego wozu wpisywał się jako zmyślony powrót
@@ -768,37 +770,42 @@ class DatabaseService {
     Report? changedReport;
     final writeBack = touched.intersection(
         {ReportLinkedField.departure, ReportLinkedField.returnTime});
+    final crew = report.crewAssignments
+        .where((c) => c.vehicleId == trip.vehicleId)
+        .firstOrNull;
     if (canEditReport &&
         writeBack.isNotEmpty &&
+        crew != null &&
         TripFromReport.tripsOfAction([trip, ...siblings],
                 reportDate: report.date)
             .any((t) => t.id == trip.id)) {
-      final times = TripFromReport.reportTimesFromTrips(
-        [trip, ...siblings],
-        reportDate: report.date,
-      )!;
-      final newDeparture = writeBack.contains(ReportLinkedField.departure)
-          ? times.departure
-          : report.departureTime;
-      final newReturn = writeBack.contains(ReportLinkedField.returnTime)
-          ? (times.returnTime ?? report.returnTime)
-          : report.returnTime;
+      // Godziny wracają do zastępu tego wozu (feature/090), a raport ma
+      // wyjazd pierwszego i powrót ostatniego zastępu. Godziny pozostałych
+      // zastępów w raporcie zostają, jakie były.
+      final times = CrewTimes.of(report);
+      final was = times[crew.vehicleId]!;
+      times[crew.vehicleId] = (
+        departure: writeBack.contains(ReportLinkedField.departure)
+            ? trip.departureTime
+            : was.departure,
+        returnTime: writeBack.contains(ReportLinkedField.returnTime)
+            ? (trip.returnTime ?? was.returnTime)
+            : was.returnTime,
+      );
 
-      if (newDeparture != report.departureTime ||
-          newReturn != report.returnTime) {
+      if (CrewTimes.apply(report, times)) {
         final now = DateTime.now();
         // Zamrożenie musi być ściśle nowsze od raportu. Przy remisie inny
         // telefon, który już uzgodnił przejazd z nowym raportem (ten sam
         // stempel), nie przyjąłby zamrożenia i wpisałby cudzą godzinę.
         final frozenStamp = now.add(const Duration(milliseconds: 1));
         for (final s in siblings) {
-          final frozen = <String>{
-            if (newDeparture != report.departureTime &&
-                s.departureTime != newDeparture)
-              ReportLinkedField.departure,
-            if (newReturn != report.returnTime && s.returnTime != newReturn)
-              ReportLinkedField.returnTime,
-          }.difference(s.overriddenFields.toSet());
+          final frozen = TripFromReport.overridesAgainst(s, report,
+                  resolveDriverName: _driverNameOf)
+              .toSet()
+              .intersection(
+                  {ReportLinkedField.departure, ReportLinkedField.returnTime})
+              .difference(s.overriddenFields.toSet());
           if (frozen.isEmpty) continue;
           s
             ..overriddenFields = [...s.overriddenFields, ...frozen]
@@ -807,8 +814,6 @@ class DatabaseService {
         }
 
         report
-          ..departureTime = newDeparture
-          ..returnTime = newReturn
           ..updatedAt = now
           ..syncStatus = 'local';
         await reportsBox.put(report.id, report);

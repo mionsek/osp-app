@@ -249,7 +249,7 @@ class _StepBasicInfoState extends ConsumerState<StepBasicInfo>
             Row(
               children: [
                 Expanded(
-                  child: _TimeField(
+                  child: ReportTimeField(
                     label: 'Godz. wyjazdu',
                     value: widget.departureTime,
                     onChanged: (t) => widget.onChanged(departureTime: t),
@@ -257,7 +257,7 @@ class _StepBasicInfoState extends ConsumerState<StepBasicInfo>
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _TimeField(
+                  child: ReportTimeField(
                     label: 'Godz. powrotu',
                     value: widget.returnTime,
                     onChanged: (t) => widget.onChanged(returnTime: t),
@@ -525,12 +525,15 @@ class _DateField extends StatelessWidget {
   }
 }
 
-class _TimeField extends StatelessWidget {
+/// Pole godziny z zegarem 24-godzinnym — godziny wyjazdu w kroku 1
+/// i godziny zastępu w kroku 2 (feature/090).
+class ReportTimeField extends StatelessWidget {
   final String label;
   final TimeOfDay? value;
   final ValueChanged<TimeOfDay> onChanged;
 
-  const _TimeField({required this.label, this.value, required this.onChanged});
+  const ReportTimeField(
+      {super.key, required this.label, this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

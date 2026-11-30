@@ -90,6 +90,15 @@ class Report extends HiveObject {
 
   int get vehicleCount => crewAssignments.length;
 
+  /// Wyjazd zastępu [crew]: własny albo — gdy go nie ma — całej akcji
+  /// (feature/090). [departureTime] raportu to wyjazd pierwszego zastępu.
+  DateTime departureOf(CrewAssignment crew) =>
+      crew.departureTime ?? departureTime;
+
+  /// Powrót zastępu [crew]: własny albo całej akcji. [returnTime] raportu
+  /// to powrót ostatniego zastępu.
+  DateTime? returnOf(CrewAssignment crew) => crew.returnTime ?? returnTime;
+
   int get totalFirefighters {
     final ids = <String>{};
     for (final crew in crewAssignments) {

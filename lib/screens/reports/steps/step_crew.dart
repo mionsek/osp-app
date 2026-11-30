@@ -3,14 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/utils/firefighter_search.dart';
+import '../../../core/utils/time_format.dart';
 import '../../../models/models.dart';
 import '../../../providers/providers.dart';
 import '../../../core/theme/osp_theme.dart';
+import 'step_basic_info.dart' show ReportTimeField;
+
+/// Własne godziny zastępu w kreatorze (feature/090) — gdy wóz wyjechał
+/// później albo wrócił wcześniej niż reszta. Zastęp bez nich ma godziny
+/// całego wyjazdu z kroku 1.
+class CrewTimeInput {
+  TimeOfDay departure;
+  TimeOfDay? returnTime;
+
+  CrewTimeInput({required this.departure, this.returnTime});
+}
 
 class StepCrew extends ConsumerStatefulWidget {
   final Map<String, CrewAssignment> crewAssignments;
   final List<String> selectedVehicleIds;
   final Set<String> Function({String? excludeVehicleId}) getAllAssignedIds;
+
+  /// Godziny całego wyjazdu z kroku 1 — domyślne dla każdego zastępu.
+  final TimeOfDay departureTime;
+  final TimeOfDay? returnTime;
+
+  /// Własne godziny zastępów (klucz — pojazd); brak wpisu — jak wyjazd.
+  final Map<String, CrewTimeInput> crewTimes;
   final VoidCallback onChanged;
   final VoidCallback onNext;
   final VoidCallback onBack;
@@ -20,6 +39,9 @@ class StepCrew extends ConsumerStatefulWidget {
     required this.crewAssignments,
     required this.selectedVehicleIds,
     required this.getAllAssignedIds,
+    required this.departureTime,
+    this.returnTime,
+    required this.crewTimes,
     required this.onChanged,
     required this.onNext,
     required this.onBack,
@@ -98,6 +120,8 @@ class _StepCrewState extends ConsumerState<StepCrew>
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          _crewTimesCard(vehicleId),
           const SizedBox(height: 16),
 
           // Seat 1 — Driver
@@ -217,6 +241,72 @@ class _StepCrewState extends ConsumerState<StepCrew>
             icon: const Icon(Icons.arrow_back),
             label: const Text('Wróć do danych podstawowych'),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Godziny tego zastępu (feature/090): domyślnie jak cały wyjazd, po
+  /// przełączeniu — własne. Na potwierdzeniu udziału każda osoba dostaje
+  /// godziny swojego zastępu, a z nich liczy się ekwiwalent.
+  Widget _crewTimesCard(String vehicleId) {
+    final own = widget.crewTimes[vehicleId];
+    return Card(
+      child: Column(
+        children: [
+          SwitchListTile(
+            key: ValueKey('$vehicleId-own-times'),
+            title: const Text('Inne godziny niż wyjazd'),
+            subtitle: Text(own == null
+                ? 'Jak cały wyjazd: '
+                    '${TimeFormat.rangeOf(widget.departureTime, widget.returnTime)}'
+                : 'Np. wóz zadysponowany później albo wrócił wcześniej'),
+            value: own != null,
+            onChanged: (on) {
+              setState(() {
+                if (on) {
+                  widget.crewTimes[vehicleId] = CrewTimeInput(
+                    departure: widget.departureTime,
+                    returnTime: widget.returnTime,
+                  );
+                } else {
+                  widget.crewTimes.remove(vehicleId);
+                }
+              });
+              widget.onChanged();
+            },
+          ),
+          if (own != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ReportTimeField(
+                      key: ValueKey('$vehicleId-own-departure'),
+                      label: 'Wyjazd zastępu',
+                      value: own.departure,
+                      onChanged: (t) {
+                        setState(() => own.departure = t);
+                        widget.onChanged();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ReportTimeField(
+                      key: ValueKey('$vehicleId-own-return'),
+                      label: 'Powrót zastępu',
+                      value: own.returnTime,
+                      onChanged: (t) {
+                        setState(() => own.returnTime = t);
+                        widget.onChanged();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

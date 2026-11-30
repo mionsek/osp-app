@@ -40,20 +40,21 @@ class TripFromReport {
       final driverName = (driverId != null && resolveDriverName != null)
           ? resolveDriverName(driverId)
           : '';
+      final times = _timesOf(report, crew);
 
       trips.add(VehicleTrip(
         // Identyfikator wyprowadzony z raportu i pojazdu, żeby ponowny zapis
         // tego samego raportu trafiał w ten sam wpis, a nie tworzył kolejny.
         id: 'trip_${report.id}_${crew.vehicleId}',
         vehicleId: crew.vehicleId,
-        date: report.date,
+        date: times.date,
         routeFrom: stationAddress,
         routeTo: _destination(report),
         purpose: TripPurposes.alarm,
         driverName: driverName,
         driverId: driverId,
-        departureTime: report.departureTime,
-        returnTime: report.returnTime,
+        departureTime: times.departure,
+        returnTime: times.returnTime,
         reportId: report.id,
         createdAt: now,
         updatedAt: now,
@@ -163,53 +164,38 @@ class TripFromReport {
     Report after, {
     required String vehicleId,
   }) {
-    String? driverOf(Report r) => r.crewAssignments
-        .where((c) => c.vehicleId == vehicleId)
-        .firstOrNull
-        ?.driverId;
+    CrewAssignment? crewIn(Report r) =>
+        r.crewAssignments.where((c) => c.vehicleId == vehicleId).firstOrNull;
+    final was = _timesOf(before, crewIn(before));
+    final now = _timesOf(after, crewIn(after));
 
     return {
-      if (!_sameDay(before.date, after.date) ||
-          before.departureTime != after.departureTime)
+      // Godziny zastępu tego wozu (feature/090): zmiana godzin innego
+      // zastępu nie zdejmuje poprawki z karty tego wozu.
+      if (!_sameDay(was.date, now.date) || was.departure != now.departure)
         ReportLinkedField.departure,
-      if (before.returnTime != after.returnTime) ReportLinkedField.returnTime,
+      if (was.returnTime != now.returnTime) ReportLinkedField.returnTime,
       if (_destination(before) != _destination(after))
         ReportLinkedField.routeTo,
-      if (driverOf(before) != driverOf(after)) ReportLinkedField.driver,
+      if (crewIn(before)?.driverId != crewIn(after)?.driverId)
+        ReportLinkedField.driver,
     };
   }
 
-  /// Godziny raportu wyliczone z przejazdów jego pojazdów: odjazd pierwszego
-  /// zastępu i powrót ostatniego — tyle trwały działania jednostki.
-  ///
-  /// Przy jednym pojeździe to po prostu jego godziny. Brak powrotu we
-  /// wszystkich przejazdach daje `null`, a nie zmyśloną godzinę.
-  ///
-  /// Liczą się przejazdy akcji ([tripsOfAction]) — przy nocnej akcji także
-  /// wóz, który wyjechał po północy.
-  ///
-  /// Zwraca `null`, gdy nie ma przejazdów z dnia raportu — nie ma wtedy
-  /// z czego liczyć.
-  static ({DateTime departure, DateTime? returnTime})? reportTimesFromTrips(
-    Iterable<VehicleTrip> linked, {
-    required DateTime reportDate,
-  }) {
-    final action = tripsOfAction(linked, reportDate: reportDate);
-    if (action.isEmpty) return null;
-
-    var departure = action.first.departureTime;
-    DateTime? returnTime;
-    for (final t in action) {
-      if (t.departureTime.isBefore(departure)) departure = t.departureTime;
-      final r = t.returnTime;
-      if (r != null && (returnTime == null || r.isAfter(returnTime))) {
-        returnTime = r;
-      }
-    }
-    return (departure: departure, returnTime: returnTime);
+  /// Data, wyjazd i powrót przejazdu wozu [crew] — godziny jego zastępu
+  /// (feature/090), a bez nich całej akcji. Zastęp, który wyjechał po
+  /// północy, ma przejazd z datą następnego dnia.
+  static ({DateTime date, DateTime departure, DateTime? returnTime}) _timesOf(
+      Report report, CrewAssignment? crew) {
+    final own = crew?.departureTime;
+    return (
+      date: own == null ? report.date : DateTime(own.year, own.month, own.day),
+      departure: own ?? report.departureTime,
+      returnTime: crew == null ? report.returnTime : report.returnOf(crew),
+    );
   }
 
-  /// Przejazdy, z których liczą się godziny raportu (fix/088): z dnia
+  /// Przejazdy, których poprawka godzin wraca do raportu (fix/088): z dnia
   /// raportu, a przy nocnej akcji także z następnego dnia — wóz, który
   /// wyjechał po północy, najpóźniej [OvernightReturn.maxNightAction] po
   /// pierwszym zastępie. Dawniej taki przejazd w ogóle się nie liczył
@@ -284,11 +270,12 @@ class TripFromReport {
         ? resolveDriverName(driverId)
         : '';
     final driverName = resolved.isNotEmpty ? resolved : trip.driverName;
+    final times = _timesOf(report, crew);
 
     return (
-      date: report.date,
-      departureTime: report.departureTime,
-      returnTime: report.returnTime,
+      date: times.date,
+      departureTime: times.departure,
+      returnTime: times.returnTime,
       routeTo: _destination(report),
       driverId: driverId,
       driverName: driverName,
