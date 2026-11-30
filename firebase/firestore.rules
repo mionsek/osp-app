@@ -71,6 +71,25 @@ service cloud.firestore {
       return r in ['member', 'admin', 'shared'];
     }
 
+    // Usunięcie jednostki (feature/092, Dawid 30.11.2026): zleca je
+    // założyciel, a dane znikają dopiero po 7 dniach — do tego czasu każdy
+    // administrator może to anulować. Po terminie usuwa je pierwsze
+    // urządzenie jednostki, które się połączy.
+    function deletionDue(u) {
+      let unit = get(unitPath(u)).data;
+      return isMember(u)
+        && unit.get('deleteRequestedAt', null) is timestamp
+        && unit.deleteRequestedAt + duration.value(7, 'd') <= request.time;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function memberDoc(u, uid) {
+      return /databases/$(database)/documents/units/$(u)/members/$(uid);
+    }
+
     // ── Wersja aplikacji ──────────────────────────────────────────────
 
     match /config/app {
@@ -93,7 +112,8 @@ service cloud.firestore {
                 == request.auth.uid)
         && getAfter(unitPath(request.resource.data.unitId)).data.inviteCode == code;
       allow update: if false;
-      allow delete: if signedIn() && isAdmin(resource.data.unitId);
+      allow delete: if signedIn() && (isAdmin(resource.data.unitId)
+        || deletionDue(resource.data.unitId));
     }
 
     // ── Jednostka ─────────────────────────────────────────────────────
@@ -102,7 +122,8 @@ service cloud.firestore {
       return d.keys().hasOnly([
           'name', 'locality', 'unitStreet', 'inviteCode', 'ownerUid',
           'ownerEmail', 'sharedOwner', 'syncFormat', 'createdAt',
-          'updatedAt', 'migratedFrom'])
+          'updatedAt', 'migratedFrom', 'deleteRequestedAt',
+          'deleteRequestedBy'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 200
         && d.inviteCode is string
         && d.ownerUid is string
@@ -121,12 +142,42 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && getAfter(memberPath(u)).data.role == 'owner';
 
-      allow update: if isAdmin(u)
-        && unitFieldsOk(request.resource.data)
-        && !request.resource.data.diff(resource.data).affectedKeys()
-            .hasAny(['ownerUid', 'ownerEmail', 'createdAt']);
+      allow update: if unitFieldsOk(request.resource.data) && (
+        // Dane jednostki: administrator — bez założyciela i bez usuwania.
+        (isAdmin(u)
+          && !changedKeys().hasAny(['ownerUid', 'ownerEmail', 'createdAt',
+              'deleteRequestedAt', 'deleteRequestedBy']))
+        ||
+        // Zlecenie usunięcia: tylko założyciel, z czasem serwera.
+        (isOwner(u)
+          && changedKeys().hasOnly(['deleteRequestedAt', 'deleteRequestedBy'])
+          && request.resource.data.deleteRequestedAt == request.time
+          && request.resource.data.deleteRequestedBy == myEmail())
+        ||
+        // Anulowanie usunięcia: każdy administrator.
+        (isAdmin(u)
+          && changedKeys().hasOnly(['deleteRequestedAt', 'deleteRequestedBy'])
+          && !request.resource.data.keys()
+              .hasAny(['deleteRequestedAt', 'deleteRequestedBy']))
+        ||
+        // Przekazanie jednostki (feature/092): założyciel oddaje ją
+        // członkowi, a sam zostaje administratorem — w jednej paczce
+        // z rolami obu, więc nigdy nie ma dwóch założycieli ani żadnego.
+        (isOwner(u)
+          && changedKeys().hasOnly(['ownerUid', 'ownerEmail', 'sharedOwner'])
+          && request.resource.data.ownerUid != request.auth.uid
+          && exists(memberDoc(u, request.resource.data.ownerUid))
+          && request.resource.data.ownerEmail
+              == get(memberDoc(u, request.resource.data.ownerUid)).data.email
+          && request.resource.data.sharedOwner
+              == (get(memberDoc(u, request.resource.data.ownerUid)).data.role == 'shared')
+          && getAfter(memberDoc(u, request.resource.data.ownerUid)).data.role == 'owner'
+          && getAfter(memberPath(u)).data.role == 'admin')
+      );
 
-      allow delete: if isOwner(u);
+      // Od razu — założyciel (jedyny w jednostce); po terminie — każdy
+      // członek.
+      allow delete: if isOwner(u) || deletionDue(u);
 
       // ── Członkowie ──────────────────────────────────────────────────
 
@@ -166,14 +217,32 @@ service cloud.firestore {
             && resource.data.role != 'owner'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
             && grantableRole(request.resource.data.role))
+          ||
+          // Przekazanie jednostki: razem ze zmianą `ownerUid` w danych
+          // jednostki — nowy założyciel dostaje „owner”, dotychczasowy
+          // zostaje administratorem.
+          (isOwner(u)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+            && (
+              (uid != request.auth.uid
+                && request.resource.data.role == 'owner'
+                && getAfter(unitPath(u)).data.ownerUid == uid)
+              ||
+              (uid == request.auth.uid
+                && request.resource.data.role == 'admin'
+                && getAfter(unitPath(u)).data.ownerUid != uid)
+            ))
         );
 
         // Odejście z jednostki, „Odbierz dostęp” albo usunięcie konta.
-        // Właściciel odchodzi tylko razem z jednostką.
+        // Właściciel odchodzi tylko razem z jednostką (albo najpierw ją
+        // przekazuje). Po terminie usunięcia jednostki — każdy rekord.
         allow delete: if signedIn() && (
           (resource.data.role != 'owner' && (uid == request.auth.uid || isAdmin(u)))
           ||
           (uid == request.auth.uid && isOwner(u) && !existsAfter(unitPath(u)))
+          ||
+          deletionDue(u)
         );
       }
 
@@ -195,7 +264,8 @@ service cloud.firestore {
           && request.resource.data.invitedAt == request.time;
 
         // Administrator cofa zaproszenie; zaproszony usuwa je przy dołączeniu.
-        allow delete: if isAdmin(u) || (signedIn() && email == myEmail());
+        allow delete: if isAdmin(u) || (signedIn() && email == myEmail())
+          || deletionDue(u);
       }
 
       // ── Umowa powierzenia ───────────────────────────────────────────
@@ -206,18 +276,30 @@ service cloud.firestore {
       match /consents/{cid} {
         allow read: if isAdmin(u);
         allow create: if signedIn()
-          && (isAdmin(u) || getAfter(unitPath(u)).data.ownerUid == request.auth.uid)
-          && request.resource.data.keys().hasOnly([
-              'type', 'version', 'unitName', 'krs', 'address', 'personName',
-              'personFunction', 'uid', 'email', 'acceptedAt', 'appVersion'])
-          // Strona umowy: numer KRS albo — gdy jednostka go nie ma — adres
-          // siedziby (fix/088).
-          && request.resource.data.keys().hasAny(['krs', 'address'])
-          && request.resource.data.type is string
-          && request.resource.data.version is string
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.email == myEmail()
-          && request.resource.data.acceptedAt == request.time;
+          && request.resource.data.acceptedAt == request.time
+          && (
+            // Akceptacja umowy powierzenia.
+            ((isAdmin(u) || getAfter(unitPath(u)).data.ownerUid == request.auth.uid)
+              && request.resource.data.keys().hasOnly([
+                  'type', 'version', 'unitName', 'krs', 'address', 'personName',
+                  'personFunction', 'uid', 'email', 'acceptedAt', 'appVersion'])
+              // Strona umowy: numer KRS albo — gdy jednostka go nie ma — adres
+              // siedziby (fix/088).
+              && request.resource.data.keys().hasAny(['krs', 'address'])
+              && request.resource.data.type is string
+              && request.resource.data.version is string)
+            ||
+            // Przekazanie jednostki i zlecenie jej usunięcia (feature/092) —
+            // kto reprezentuje jednostkę i kto zdecydował o usunięciu.
+            (isOwner(u)
+              && request.resource.data.keys().hasOnly([
+                  'type', 'toEmail', 'uid', 'email', 'acceptedAt', 'appVersion'])
+              && request.resource.data.type in ['transfer', 'deletionRequested']
+              && (request.resource.data.type != 'transfer'
+                  || request.resource.data.toEmail is string))
+          );
         allow update, delete: if false;
       }
 
@@ -300,9 +382,10 @@ service cloud.firestore {
           && request.resource.data.by == myEmail();
 
         // Usuwa się znacznikiem (zmianą), żeby dowiedziały się inne telefony.
-        // Naprawdę usuwa tylko właściciel, razem z całą jednostką.
+        // Naprawdę usuwa tylko właściciel, razem z całą jednostką — albo
+        // każdy członek po terminie usunięcia jednostki.
         allow delete: if (isDocKind(coll) || isListKind(coll) || coll == 'threatTypes')
-          && isOwner(u);
+          && (isOwner(u) || deletionDue(u));
       }
     }
 

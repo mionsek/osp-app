@@ -122,6 +122,23 @@ class DatabaseService {
   Future<void> cacheSharedFounder(bool shared) =>
       settingsBox.put(_sharedFounderKey, shared);
 
+  static const String _unitDeletionKey = 'unitDeletion';
+
+  /// Zlecone usunięcie jednostki ([SyncState.unitDeleteAt], feature/092) —
+  /// pasek widać także bez zasięgu, a po usunięciu telefon wie, że
+  /// jednostki już nie ma (zamiast „odebrano dostęp").
+  ({DateTime at, String by})? get cachedUnitDeletion {
+    final raw = settingsBox.get(_unitDeletionKey);
+    if (raw is! Map) return null;
+    final at = DateTime.tryParse('${raw['at']}');
+    return at == null ? null : (at: at, by: '${raw['by'] ?? ''}');
+  }
+
+  Future<void> cacheUnitDeletion(DateTime? at, String? by) => at == null
+      ? settingsBox.delete(_unitDeletionKey)
+      : settingsBox.put(
+          _unitDeletionKey, {'at': at.toIso8601String(), 'by': by ?? ''});
+
   /// Pozostałe wspólne urządzenia ([SyncState.sharedEmails]) — tablet bez
   /// zasięgu po restarcie dalej pyta, kto wpisuje.
   static const String _sharedEmailsKey = 'sharedEmails';

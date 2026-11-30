@@ -126,20 +126,46 @@ void main() {
       expect(b.state.unitId, isNull);
     });
 
-    test('założyciel: z kontem znika cała jednostka, u wszystkich; zostaje '
-        'tylko rejestr akceptacji umowy', () async {
+    test('założyciel przy innych członkach: jednostka przechodzi na następcę '
+        'i zostaje, z wpisami (feature/092)', () async {
       final code = await phones.unitWith('a', 'b');
       final unitId = await phones.unitIdOf(code);
-      final b = await phones.phone('b');
+      var b = await phones.phone('b');
       await db.addReport(report('r-b', 'b@gmail.com'));
       await b.syncAll();
+      final a = await phones.phone('a');
+      await a.syncAll();
+
+      expect((await a.accountDeletionHeir())?.email, 'b@gmail.com');
+      await a.deleteAccount();
+
+      expect(phones.auth.deletedAccounts, 1);
+      expect((await phones.doc('units/$unitId'))?['ownerEmail'], 'b@gmail.com');
+      expect(await phones.doc('units/$unitId/members/a'), isNull);
+      expect((await phones.doc('units/$unitId/members/b'))?['role'], 'owner');
+      expect(await phones.doc('units/$unitId/reports/r-b'), isNotNull);
+      expect(a.state.unitId, isNull);
+
+      b = await phones.phone('b');
+      await b.syncAll();
+      expect(b.state.status, SyncStatus.idle);
+      expect(b.isUnitOwner, isTrue);
+    });
+
+    test('założyciel sam w jednostce: z kontem znika cała jednostka; zostaje '
+        'tylko rejestr akceptacji umowy', () async {
       var a = await phones.phone('a');
+      final code = await phones.create(a);
+      final unitId = await phones.unitIdOf(code);
       await db.addFirefighter(Firefighter(
           id: 'f1', firstName: 'Jan', lastName: 'Kowalski', rank: ''));
+      await db.addReport(report('r-a', 'a@gmail.com'));
       await a.syncAll();
+      // Zaproszony, który nie dołączył, nie jest następcą.
       await a.inviteMember('c@gmail.com');
 
       expect(a.isUnitOwner, isTrue);
+      expect(await a.accountDeletionHeir(), isNull);
       await a.deleteAccount();
 
       expect(phones.auth.deletedAccounts, 1);
@@ -161,13 +187,6 @@ void main() {
       // z dokumentem, więc tu tego nie sprawdzimy.
       expect(phones.mentions('Kowalski'), isFalse);
       expect(a.state.unitId, isNull);
-
-      // Telefon członka dowiaduje się przy synchronizacji, dane ma u siebie.
-      final b2 = await phones.phone('b');
-      await b2.syncAll();
-      expect(b2.state.status, SyncStatus.error);
-      expect(b2.state.errorMessage, contains('nie ma już dostępu'));
-      expect(db.getReport('r-b'), isNotNull);
 
       a = await phones.phone('a');
       expect(a.state.unitId, isNull);
@@ -210,8 +229,8 @@ void main() {
       expect(await phones.doc('units/$unitId/members/tablet'), isNotNull);
     });
 
-    test('po wyłączeniu wspólnego urządzenia założyciel usuwa konto '
-        'z jednostką jak zwykle', () async {
+    test('po wyłączeniu wspólnego urządzenia założyciel usuwa konto — '
+        'jednostka przechodzi na administratora (feature/092)', () async {
       final code = await phones.unitWith('ospkielno', 'dawid');
       final unitId = await phones.unitIdOf(code);
       var tablet = await phones.phone('ospkielno');
@@ -226,7 +245,9 @@ void main() {
       await tablet.syncAll();
       expect(tablet.state.isSharedAccount, isFalse);
       await tablet.deleteAccount();
-      expect(await phones.doc('units/$unitId'), isNull);
+      expect((await phones.doc('units/$unitId'))?['ownerEmail'],
+          'dawid@gmail.com');
+      expect(await phones.doc('units/$unitId/members/ospkielno'), isNull);
     });
 
     test('bez jednostki — samo konto', () async {

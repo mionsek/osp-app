@@ -10,6 +10,7 @@ import '../../models/sync_state.dart';
 import '../../providers/providers.dart';
 import '../../core/theme/osp_icons.dart';
 import '../../core/theme/osp_theme.dart';
+import '../../widgets/unit_deletion_banner.dart';
 import '../../widgets/sync_feedback.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -129,6 +130,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Zlecone usunięcie jednostki — widzi każdy (feature/092).
+              const UnitDeletionBanner(),
               if (greeting.needsUnit) ...[
                 const _JoinUnitHint(),
                 const SizedBox(height: 16),

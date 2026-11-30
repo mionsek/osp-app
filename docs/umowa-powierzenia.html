@@ -56,6 +56,13 @@
         osoby akceptującej, jej konto w aplikacji, wersję umowy i czas akceptacji.</li>
       <li>Treść umowy w wersji zaakceptowanej przez Administratora jest dostępna pod
         tym adresem; zmiana treści oznacza nową wersję.</li>
+      <li>Konto, które założyło jednostkę w aplikacji (założyciel), może przekazać tę
+        rolę innemu członkowi jednostki. Gdy założyciel usuwa swoje konto, a w jednostce
+        są inni członkowie, jednostka przechodzi na administratora jednostki, który jest
+        w niej najdłużej, a gdy takiego nie ma — na wspólne konto jednostki albo na
+        członka, który jest w niej najdłużej. Przekazanie nie zmienia stron umowy.</li>
+      <li>Podmiot przetwarzający zapisuje także przekazanie jednostki i zlecenie jej
+        usunięcia: konto, które to zrobiło, konto, na które przekazano jednostkę, i czas.</li>
     </ol>
 
     <h2>§ 3. Przedmiot, charakter i cel przetwarzania</h2>
@@ -79,14 +86,18 @@
         nazwisko, adres, telefon, opis przekazanego mienia.</li>
       <li><strong>Inne osoby wymienione w dokumentach</strong> — adresy zdarzeń,
         dysponenci pojazdów.</li>
-      <li><strong>Osoba akceptująca umowę</strong> — imię, nazwisko, funkcja, konto w aplikacji.</li>
+      <li><strong>Osoba akceptująca umowę</strong> — imię, nazwisko, funkcja, konto w aplikacji;
+        osoby, które przekazały jednostkę albo zleciły jej usunięcie — konto w aplikacji.</li>
     </ol>
 
     <h2>§ 5. Czas trwania</h2>
-    <p>Umowa obowiązuje od akceptacji do usunięcia jednostki z serwera aplikacji
-      (przez założyciela jednostki w aplikacji albo na wniosek Administratora wysłany
-      na adres <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>).
-      Każda ze stron może ją wypowiedzieć z zachowaniem 30 dni.</p>
+    <p>Umowa obowiązuje od akceptacji do usunięcia jednostki z serwera aplikacji.
+      Usunięcie jednostki zleca w aplikacji jej założyciel; następuje ono po 7 dniach
+      od zlecenia, a do tego czasu każdy administrator jednostki może je anulować.
+      Jednostkę usuwa się też na wniosek Administratora wysłany na adres
+      <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>. Usunięcie konta
+      założyciela nie kończy umowy, jeśli w jednostce są inni członkowie (§ 2 ust. 4).
+      Każda ze stron może umowę wypowiedzieć z zachowaniem 30 dni.</p>
 
     <h2>§ 6. Obowiązki Podmiotu przetwarzającego</h2>
     <p>Podmiot przetwarzający:</p>
@@ -108,9 +119,10 @@
         zawiadamia Administratora o naruszeniu ochrony danych dotyczącym jego jednostki
         — na adres e-mail konta, które zaakceptowało umowę, i konta administratorów
         jednostki — opisując naruszenie, jego skutki i podjęte środki;</li>
-      <li>po zakończeniu umowy usuwa dane jednostki z serwera w ciągu 30 dni, a z kopii
-        zapasowych — z ich wygaśnięciem; przed usunięciem Administrator może wyeksportować
-        dokumenty z aplikacji (PDF, Excel);</li>
+      <li>po zakończeniu umowy usuwa dane jednostki z serwera w ciągu 30 dni — zwykle
+        robi to aplikacja na pierwszym urządzeniu jednostki, które połączy się po
+        terminie z § 5 — a z kopii zapasowych z ich wygaśnięciem; przed usunięciem
+        Administrator może wyeksportować dokumenty z aplikacji (PDF, Excel);</li>
       <li>udostępnia Administratorowi informacje potrzebne do wykazania spełnienia
         obowiązków z art. 28 RODO i umożliwia audyt — w formie odpowiedzi na pytania
         przesłane e-mailem, a w uzasadnionych przypadkach także w inny uzgodniony sposób;</li>

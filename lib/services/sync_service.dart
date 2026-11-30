@@ -602,21 +602,25 @@ class SyncService {
   Future<List<UnitMember>> listMembers() async {
     if (_state.unitId == null) return const [];
     await _readMembers();
-    DateTime? at(Object? v) => v is Timestamp ? v.toDate() : null;
     return [
       for (final MapEntry(key: email, value: m) in _members.entries)
-        UnitMember(
-          email: email,
-          uid: _text(m['uid']),
-          isOwner: m['role'] == 'owner',
-          name: _text(m['displayName']) ?? '',
-          joinedAt: at(m['joinedAt']),
-          lastSyncAt: at(m['lastSyncAt']),
-          appVersion: _text(m['appVersion']) ?? '',
-        ),
+        _memberOf(email, m),
       for (final email in _invites.keys)
         if (!_members.containsKey(email)) UnitMember(email: email),
     ];
+  }
+
+  UnitMember _memberOf(String email, Map<String, dynamic> m) {
+    DateTime? at(Object? v) => v is Timestamp ? v.toDate() : null;
+    return UnitMember(
+      email: email,
+      uid: _text(m['uid']),
+      isOwner: m['role'] == 'owner',
+      name: _text(m['displayName']) ?? '',
+      joinedAt: at(m['joinedAt']),
+      lastSyncAt: at(m['lastSyncAt']),
+      appVersion: _text(m['appVersion']) ?? '',
+    );
   }
 
   /// Odczyt członków (i zaproszonych, gdy wolno) — role do [SyncState].
@@ -812,10 +816,11 @@ class SyncService {
   ///
   /// Członek odchodzi z jednostki: znika jego rekord członka, a wpisy, które
   /// dodał, zostają — należą do jednostki (to ona jest administratorem
-  /// danych). Założyciel usuwa razem z kontem całą jednostkę: inaczej
-  /// zostałaby na zawsze bez stałego administratora (przekazania jednostki
-  /// innemu kontu jeszcze nie ma). Rejestr akceptacji umowy powierzenia
-  /// zostaje na serwerze — jako dowód zawarcia umowy.
+  /// danych). Założyciel najpierw przekazuje jednostkę następcy
+  /// ([accountDeletionHeir], feature/092) — jednostka zostaje dla
+  /// pozostałych; usuwa ją razem z kontem tylko wtedy, gdy nikogo poza nim
+  /// w niej nie ma. Rejestr akceptacji umowy powierzenia zostaje na
+  /// serwerze — jako dowód zawarcia umowy.
   ///
   /// Dane jednostki znikają przed kontem: gdy usunięcie konta się nie uda
   /// (np. nie potwierdzono ponownego logowania), wystarczy ponowić — konto
@@ -830,7 +835,20 @@ class SyncService {
     if (unitId != null) {
       await _withAuthRetry(() async {
         if (isUnitOwner) {
-          await _deleteUnit(unitId);
+          await _readMembers();
+          final heir = _heir();
+          if (heir == null) {
+            await _deleteUnit(unitId);
+          } else {
+            // Najpierw przekazanie — bez zasięgu nic się nie dzieje i nie
+            // zostaje jednostka bez założyciela.
+            await _transferTo(heir);
+            await _unitRef(unitId)
+                .collection('members')
+                .doc(_uid)
+                .delete()
+                .timeout(serverTimeout);
+          }
         } else {
           await _unitRef(unitId)
               .collection('members')
@@ -848,9 +866,164 @@ class SyncService {
     _updateState(const SyncState());
   }
 
+  // ── Usunięcie jednostki po 7 dniach (feature/092) ─────────────────
+
+  /// Czy minął termin usunięcia zleconego o [requestedAt].
+  static bool _deletionDue(DateTime requestedAt) =>
+      !DateTime.now().isBefore(requestedAt.add(SyncState.deletionDelay));
+
+  /// Zlecenie usunięcia z danych jednostki: do pamięci telefonu i stanu
+  /// (pasek z datą), a po terminie — samo usunięcie. Usuwa pierwsze
+  /// urządzenie jednostki, które się połączy; potem wszystkie widzą
+  /// [UnitDeletedException].
+  Future<void> _applyDeletionRequest(Map<String, dynamic> unitData) async {
+    final at = unitData['deleteRequestedAt'];
+    final requestedAt = at is Timestamp ? at.toDate() : null;
+    final by = _text(unitData['deleteRequestedBy']);
+    await _db.cacheUnitDeletion(requestedAt, by);
+    _updateState(requestedAt == null
+        ? _state.copyWith(clearUnitDeletion: true)
+        : _state.copyWith(
+            unitDeleteRequestedAt: requestedAt,
+            unitDeleteRequestedBy: by,
+          ));
+    if (requestedAt == null || !_deletionDue(requestedAt)) return;
+    try {
+      await _deleteUnit(_state.unitId!);
+    } on FirebaseException catch (e) {
+      // Zegar telefonu spieszy się względem serwera — usunie się przy
+      // następnej synchronizacji.
+      if (e.code == 'permission-denied') return;
+      rethrow;
+    }
+    throw UnitDeletedException(requestedAt.add(SyncState.deletionDelay));
+  }
+
+  /// Zleca usunięcie jednostki — tylko założyciel (Dawid, 30.11.2026).
+  /// Dane znikają po [SyncState.deletionDelay]; do tego czasu każdy
+  /// administrator może to anulować ([cancelUnitDeletion]). Zlecenie trafia
+  /// też do rejestru (kto zdecydował o usunięciu danych jednostki).
+  Future<void> scheduleUnitDeletion() async {
+    if (!isUnitOwner || _state.isSharedAccount) {
+      throw StateError('Usunięcie jednostki zleca tylko założyciel.');
+    }
+    final unit = _unitRef();
+    await (_fs.batch()
+          ..update(unit, {
+            'deleteRequestedAt': FieldValue.serverTimestamp(),
+            'deleteRequestedBy': _me,
+          })
+          ..set(unit.collection('consents').doc(), {
+            'type': 'deletionRequested',
+            'uid': _uid,
+            'email': _me,
+            'acceptedAt': FieldValue.serverTimestamp(),
+            'appVersion': appVersion,
+          }))
+        .commit()
+        .timeout(serverTimeout);
+    // Czas serwera przyjdzie z następnym pobraniem; do tego czasu — telefonu.
+    final now = DateTime.now();
+    await _db.cacheUnitDeletion(now, _me);
+    _updateState(_state.copyWith(
+        unitDeleteRequestedAt: now, unitDeleteRequestedBy: _me));
+  }
+
+  /// Anuluje zlecone usunięcie jednostki — każdy administrator.
+  Future<void> cancelUnitDeletion() async {
+    await _unitRef().update({
+      'deleteRequestedAt': FieldValue.delete(),
+      'deleteRequestedBy': FieldValue.delete(),
+    }).timeout(serverTimeout);
+    await _db.cacheUnitDeletion(null, null);
+    _updateState(_state.copyWith(clearUnitDeletion: true));
+  }
+
+  // ── Przekazanie jednostki (feature/092) ──────────────────────────
+
+  /// Przekazuje jednostkę członkowi [to] — tylko założyciel. [to] zostaje
+  /// założycielem (stałym administratorem, który jako jedyny może zlecić
+  /// usunięcie jednostki), a dotychczasowy założyciel — administratorem.
+  /// Na wspólne urządzenie (tablet) też: założyciel staje się wtedy
+  /// wspólnym kontem ([SyncState.sharedFounder]).
+  Future<void> transferUnit(UnitMember to) async {
+    if (!isUnitOwner || _state.isSharedAccount) {
+      throw StateError('Jednostkę przekazuje tylko założyciel.');
+    }
+    await _readMembers();
+    final target = _members[_normalizeEmail(to.email)];
+    if (target == null || _text(target['uid']) == null || target['uid'] == _uid) {
+      throw StateError('${to.email} nie jest członkiem jednostki.');
+    }
+    await _transferTo(target);
+  }
+
+  /// Jedna paczka: dane jednostki, role obu osób i wpis do rejestru —
+  /// zasady serwera przyjmują przekazanie tylko w całości.
+  Future<void> _transferTo(Map<String, dynamic> target) async {
+    final uid = target['uid'] as String;
+    final email = target['email'] as String;
+    final shared = target['role'] == 'shared';
+    final unit = _unitRef();
+    await (_fs.batch()
+          ..update(unit, {
+            'ownerUid': uid,
+            'ownerEmail': email,
+            'sharedOwner': shared,
+          })
+          ..update(unit.collection('members').doc(uid), {'role': 'owner'})
+          ..update(unit.collection('members').doc(_uid), {'role': 'admin'})
+          ..set(unit.collection('consents').doc(), {
+            'type': 'transfer',
+            'toEmail': email,
+            'uid': _uid,
+            'email': _me,
+            'acceptedAt': FieldValue.serverTimestamp(),
+            'appVersion': appVersion,
+          }))
+        .commit()
+        .timeout(serverTimeout);
+    await _db.saveConfig(_db.getConfig().copyWith(ownerEmail: email));
+    await _db.cacheSharedFounder(shared);
+    _updateState(_state.copyWith(founderEmail: email, sharedFounder: shared));
+    await _readMembers();
+  }
+
+  /// Kto przejmie jednostkę po założycielu, który usuwa konto (Dawid,
+  /// 30.11.2026): administrator na własnym koncie najdłużej w jednostce,
+  /// potem wspólne urządzenie (tablet), potem najdłużej obecny członek.
+  /// `null` — w jednostce nie ma nikogo poza założycielem.
+  Future<UnitMember?> accountDeletionHeir() async {
+    if (!isUnitOwner) return null;
+    await _readMembers();
+    final heir = _heir();
+    return heir == null
+        ? null
+        : _memberOf(_normalizeEmail(heir['email'] as String), heir);
+  }
+
+  Map<String, dynamic>? _heir() {
+    DateTime joined(Map<String, dynamic> m) {
+      final at = m['joinedAt'];
+      return at is Timestamp ? at.toDate() : DateTime(2100);
+    }
+
+    final others = [
+      for (final m in _members.values)
+        if (_text(m['uid']) != null && m['uid'] != _uid) m,
+    ];
+    for (final role in const ['admin', 'shared', 'member']) {
+      final candidates = others.where((m) => m['role'] == role).toList()
+        ..sort((a, b) => joined(a).compareTo(joined(b)));
+      if (candidates.isNotEmpty) return candidates.first;
+    }
+    return null;
+  }
+
   /// Cała jednostka: wpisy, listy, słownik, zaproszenia, pozostali członkowie
   /// i kod — na końcu sama jednostka razem z rekordem założyciela (zasady
   /// serwera pozwalają założycielowi odejść tylko razem z jednostką).
+  /// Po terminie zleconego usunięcia robi to każdy członek (feature/092).
   Future<void> _deleteUnit(String unitId) async {
     final unit = _unitRef(unitId);
     final refs = <DocumentReference<Map<String, dynamic>>>[];
@@ -898,6 +1071,7 @@ class SyncService {
     // jednostką — także po zalogowaniu innym kontem.
     await _db.settingsBox.delete(_unitKey);
     await _db.cacheSharedFounder(false);
+    await _db.cacheUnitDeletion(null, null);
     await _resetUnitState();
     _updateState(const SyncState());
   }
@@ -1285,6 +1459,8 @@ class SyncService {
       sharedFounder: _db.cachedSharedFounder,
       sharedEmails: _db.cachedSharedEmails,
       invitedEmails: _db.cachedInvitedEmails,
+      unitDeleteRequestedAt: _db.cachedUnitDeletion?.at,
+      unitDeleteRequestedBy: _db.cachedUnitDeletion?.by,
     ));
   }
 
@@ -1342,9 +1518,21 @@ class SyncService {
     final unit = _unitRef();
     final me =
         await unit.collection('members').doc(_uid).get().timeout(serverTimeout);
-    if (!me.exists) throw UnitAccessRevokedException(_state.userEmail);
+    if (!me.exists) {
+      // Przy zleconym usunięciu to nie odebrany dostęp — jednostki już nie
+      // ma (feature/092). Bez sprawdzania terminu: liczy go zegar serwera,
+      // a telefon zna tylko swój.
+      final deletion = _db.cachedUnitDeletion;
+      if (deletion != null) {
+        final due = deletion.at.add(SyncState.deletionDelay);
+        final now = DateTime.now();
+        throw UnitDeletedException(due.isBefore(now) ? due : now);
+      }
+      throw UnitAccessRevokedException(_state.userEmail);
+    }
 
     final data = (await unit.get().timeout(serverTimeout)).data() ?? {};
+    await _applyDeletionRequest(data);
     final format = data['syncFormat'];
     if (format is num && format.toInt() > syncFormat) {
       throw SyncFormatTooNewException();
@@ -1909,6 +2097,23 @@ class _ServerWrite {
 /// Jednostka zapisała dane w formacie nowszym, niż ta wersja aplikacji
 /// rozumie.
 class SyncFormatTooNewException implements Exception {}
+
+/// Jednostka została usunięta po terminie zleconym przez założyciela
+/// (feature/092). Dane na telefonie zostają — usuwa je ich właściciel.
+class UnitDeletedException implements Exception {
+  /// Kiedy minął termin usunięcia.
+  final DateTime deletedAt;
+  const UnitDeletedException(this.deletedAt);
+
+  @override
+  String toString() {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return 'Jednostka została usunięta ${two(deletedAt.day)}.'
+        '${two(deletedAt.month)}.${deletedAt.year} — zlecił to założyciel. '
+        'Dane zostały tylko na tym telefonie: możesz je usunąć w Ustawieniach '
+        '(„Wyloguj i usuń dane").';
+  }
+}
 
 /// Zalogowane konto nie jest już członkiem jednostki — administrator
 /// odebrał dostęp albo konto zmieniono na inne.

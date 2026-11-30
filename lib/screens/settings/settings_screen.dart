@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../providers/providers.dart';
 import '../../models/sync_state.dart';
+import '../../models/unit_member.dart';
+import '../../core/utils/time_format.dart';
 import '../../services/bluetooth_print_service.dart';
 import '../../services/sync_service.dart' show describeSyncError;
 import '../../widgets/admin_only_notice.dart';
@@ -14,6 +16,8 @@ import '../../widgets/dpa_dialog.dart';
 import '../../widgets/shared_account_guide.dart';
 import '../../widgets/sync_feedback.dart';
 import '../../widgets/unit_account_dialogs.dart';
+import '../../widgets/unit_code_confirm_dialog.dart';
+import '../../widgets/unit_deletion_banner.dart';
 import 'unit_members_section.dart';
 import '../../core/utils/polish_text.dart';
 import '../../core/theme/osp_theme.dart';
@@ -420,6 +424,42 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     }
   }
 
+  static String _heirLabel(SyncState s, UnitMember m) {
+    final role = s.isSharedDevice(m.email)
+        ? 'wspólne urządzenie jednostki'
+        : s.isAdmin(m.email)
+            ? 'administrator'
+            : 'członek';
+    return '${m.label} ($role)';
+  }
+
+  /// Zlecenie usunięcia jednostki (feature/092) — tylko założyciel; dane
+  /// znikają po 7 dniach, do tego czasu każdy administrator może anulować.
+  Future<void> _requestUnitDeletion(SyncState s) async {
+    final code = s.unitInviteCode;
+    if (code == null) return;
+    final at = DateTime.now().add(SyncState.deletionDelay);
+    final confirmed = await confirmWithUnitCode(
+      context,
+      title: 'Usunąć jednostkę?',
+      text: 'Jednostka „${ref.read(unitConfigProvider).fullName}” zostanie '
+          'usunięta z serwera ${TimeFormat.date(at)} — razem z wyjazdami, '
+          'przekazaniami mienia, ewidencją, listami i członkami, '
+          'u wszystkich.\n\n'
+          'Do tego czasu każdy administrator może to anulować, a wszyscy '
+          'członkowie widzą datę usunięcia.',
+      code: code,
+      actionLabel: 'Zleć usunięcie',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(syncServiceProvider).scheduleUnitDeletion();
+      _snack('Jednostka zostanie usunięta ${TimeFormat.date(at)}.');
+    } catch (e) {
+      _snack('Nie udało się: ${describeSyncError(e)}');
+    }
+  }
+
   /// Usunięcie konta z aplikacji (Google Play, art. 17 RODO). Członek
   /// najpierw wysyła swoje zmiany — wpisy zostają w jednostce.
   Future<void> _deleteAccount(SyncState s) async {
@@ -431,6 +471,19 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     }
     final sync = ref.read(syncServiceProvider);
     final owner = sync.isUnitOwner;
+    // Założyciel: jednostka przejdzie na następcę i zostanie (feature/092) —
+    // okno mówi, na kogo.
+    UnitMember? heir;
+    if (owner) {
+      try {
+        heir = await sync.accountDeletionHeir();
+      } catch (e) {
+        _snack('Nie udało się sprawdzić członków jednostki: '
+            '${describeSyncError(e)}');
+        return;
+      }
+      if (!mounted) return;
+    }
     final confirmed = await confirmDeleteAccount(
       context,
       email: s.userEmail ?? '',
@@ -438,13 +491,17 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
       unitCode: s.unitId == null ? null : s.unitInviteCode,
       isOwner: owner,
       lastPersonalAdmin: s.isLastPersonalAdmin,
+      heir: heir == null ? null : _heirLabel(s, heir),
     );
     if (!confirmed || !mounted) return;
     final notifier = ref.read(syncStateProvider.notifier);
     final router = GoRouter.of(context);
     setState(() => _busy = true);
     try {
-      if (s.unitId != null && !owner) await notifier.syncNow();
+      // Zmiany z tego telefonu zostają w jednostce — najpierw na serwer.
+      if (s.unitId != null && (!owner || heir != null)) {
+        await notifier.syncNow();
+      }
       await notifier.deleteAccount();
       refreshLocalDataProviders(ref);
       _snack('Konto usunięte.');
@@ -676,6 +733,21 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
                   : 'Synchronizuj teraz'),
             ),
             const SizedBox(height: 4),
+            // Zlecone usunięcie jednostki — data i „Anuluj” (feature/092).
+            const UnitDeletionBanner(),
+            // Usunięcie jednostki zleca tylko założyciel na własnym koncie.
+            if (syncState.unitDeleteAt == null &&
+                syncState.isFounder(email) &&
+                !syncState.isSharedAccount)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _busy ? null : () => _requestUnitDeletion(syncState),
+                  style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
+                  icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                  label: const Text('Usuń jednostkę'),
+                ),
+              ),
             // Wspólne urządzenie jednostki (np. tablet w wozie).
             if (syncState.isSharedAccount) ...[
               const SizedBox(height: 16),

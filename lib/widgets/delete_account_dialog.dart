@@ -38,9 +38,10 @@ Future<void> showSharedDeviceDeletionInfo(
 
 /// Potwierdzenie usunięcia konta (Google Play, art. 17 RODO, docs/085).
 ///
-/// Założyciel usuwa razem z kontem całą jednostkę — u wszystkich jej
-/// członków — więc musi przepisać kod jednostki, żeby nie zrobić tego
-/// jednym stuknięciem.
+/// Założyciel, który jest w jednostce sam, usuwa razem z kontem całą
+/// jednostkę — musi przepisać kod jednostki, żeby nie zrobić tego jednym
+/// stuknięciem. Gdy są inni, jednostka przechodzi na [heir] (feature/092)
+/// i zostaje.
 Future<bool> confirmDeleteAccount(
   BuildContext context, {
   required String email,
@@ -48,6 +49,7 @@ Future<bool> confirmDeleteAccount(
   String? unitCode,
   required bool isOwner,
   bool lastPersonalAdmin = false,
+  String? heir,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -57,6 +59,7 @@ Future<bool> confirmDeleteAccount(
         unitCode: unitCode,
         isOwner: isOwner,
         lastPersonalAdmin: lastPersonalAdmin,
+        heir: heir,
       ),
     ) ??
     false;
@@ -71,12 +74,17 @@ class _DeleteAccountDialog extends StatefulWidget {
   /// założyciela ([SyncState.isLastPersonalAdmin], fix/091).
   final bool lastPersonalAdmin;
 
+  /// Na kogo przejdzie jednostka po założycielu, np. „Jan Kowalski
+  /// (administrator)" ([SyncService.accountDeletionHeir]).
+  final String? heir;
+
   const _DeleteAccountDialog({
     required this.email,
     required this.unitName,
     required this.unitCode,
     required this.isOwner,
     this.lastPersonalAdmin = false,
+    this.heir,
   });
 
   @override
@@ -101,17 +109,27 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     final unit = widget.unitName == null || widget.unitName!.trim().isEmpty
         ? 'jednostki'
         : 'jednostki „${widget.unitName}"';
-    final ownerDeletesUnit = widget.isOwner && widget.unitCode != null;
+    final ownerDeletesUnit =
+        widget.isOwner && widget.unitCode != null && widget.heir == null;
 
     final String text;
     if (ownerDeletesUnit) {
       text =
-          'Założyłeś $unit. Usunięcie konta usunie z serwera całą '
-          'jednostkę — wyjazdy, przekazania mienia, ewidencję, listy '
-          'i członków — u wszystkich jej członków. Tego nie da się cofnąć.\n\n'
-          'Jeśli jednostka ma działać dalej, nie usuwaj konta — napisz na '
-          'raporty.osp@gmail.com.\n\n'
+          'Jesteś jedynym członkiem $unit. Usunięcie konta usunie z serwera '
+          'całą jednostkę — wyjazdy, przekazania mienia, ewidencję i listy. '
+          'Tego nie da się cofnąć.\n\n'
           'Żeby potwierdzić, wpisz kod jednostki: ${widget.unitCode}';
+    } else if (widget.isOwner && widget.heir != null) {
+      text =
+          'Założyłeś $unit. Jednostka zostanie — przejdzie na: '
+          '${widget.heir}. Ta osoba zostanie założycielem: stałym '
+          'administratorem, który jako jedyny może zlecić usunięcie '
+          'jednostki.\n\n'
+          'Chcesz wybrać kogoś innego? Anuluj i przekaż jednostkę sam: '
+          'Ustawienia → Członkowie jednostki → ⋮ przy tej osobie → „Przekaż '
+          'jednostkę".\n\n'
+          'Konto ${widget.email} zostanie usunięte z serwera aplikacji, '
+          'a telefon wyczyszczony z danych jednostki. Tego nie da się cofnąć.';
     } else if (widget.unitCode != null) {
       text =
           'Konto ${widget.email} zostanie usunięte z serwera aplikacji, '

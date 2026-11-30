@@ -64,6 +64,18 @@ class SyncState {
   /// synchronizacja bez zmian numerów ich nie kasuje.
   final List<String> renumberNotes;
 
+  /// Założyciel zlecił usunięcie jednostki (feature/092) — kiedy i kto.
+  /// Dane znikają [deletionDelay] później; do tego czasu każdy
+  /// administrator może to anulować.
+  final DateTime? unitDeleteRequestedAt;
+  final String? unitDeleteRequestedBy;
+
+  /// Ile trwa usuwanie jednostki od zlecenia (Dawid, 30.11.2026: „7 dni
+  /// wystarczy"). Tak samo liczą zasady serwera (`deletionDue`).
+  static const Duration deletionDelay = Duration(days: 7);
+
+  /// Kiedy jednostka zostanie usunięta; `null` — nikt tego nie zlecił.
+  DateTime? get unitDeleteAt => unitDeleteRequestedAt?.add(deletionDelay);
 
   const SyncState({
     this.status = SyncStatus.disconnected,
@@ -83,6 +95,8 @@ class SyncState {
     this.invitedEmails = const [],
     this.skippedFiles = 0,
     this.renumberNotes = const [],
+    this.unitDeleteRequestedAt,
+    this.unitDeleteRequestedBy,
   });
 
   SyncState copyWith({
@@ -104,6 +118,9 @@ class SyncState {
     int? skippedFiles,
     List<String>? renumberNotes,
     bool clearError = false,
+    DateTime? unitDeleteRequestedAt,
+    String? unitDeleteRequestedBy,
+    bool clearUnitDeletion = false,
   }) {
     return SyncState(
       status: status ?? this.status,
@@ -124,6 +141,12 @@ class SyncState {
       invitedEmails: invitedEmails ?? this.invitedEmails,
       skippedFiles: skippedFiles ?? this.skippedFiles,
       renumberNotes: renumberNotes ?? this.renumberNotes,
+      unitDeleteRequestedAt: clearUnitDeletion
+          ? null
+          : (unitDeleteRequestedAt ?? this.unitDeleteRequestedAt),
+      unitDeleteRequestedBy: clearUnitDeletion
+          ? null
+          : (unitDeleteRequestedBy ?? this.unitDeleteRequestedBy),
     );
   }
 

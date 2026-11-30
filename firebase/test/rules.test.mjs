@@ -16,9 +16,11 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  Timestamp,
   collection,
   collectionGroup,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -598,6 +600,153 @@ describe('dane jednostki', () => {
     await assertSucceeds(deleteDoc(doc(as('b'), 'units', U, 'members', 'b')));
     await assertFails(deleteDoc(doc(as('b'), 'units', U, 'reports', 'r-nieistniejacy')));
     await assertFails(deleteDoc(doc(as('b'), 'inviteCodes', CODE)));
+  });
+});
+
+// ── Przekazanie i usunięcie jednostki (feature/092) ─────────────────
+
+/** Paczka przekazania jednostki, jak w aplikacji; opcje psują ją w testach. */
+function transferBatch(from, to, {
+  sharedOwner = false, demote = true, promote = true, toEmail, event = true,
+} = {}) {
+  const db = as(from);
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'units', U), {
+    ownerUid: to,
+    ownerEmail: toEmail ?? `${to}@gmail.com`,
+    sharedOwner,
+  });
+  if (promote) batch.update(doc(db, 'units', U, 'members', to), { role: 'owner' });
+  if (demote) batch.update(doc(db, 'units', U, 'members', from), { role: 'admin' });
+  if (event) {
+    batch.set(doc(db, 'units', U, 'consents', `t-${from}-${to}`), {
+      type: 'transfer',
+      toEmail: `${to}@gmail.com`,
+      uid: from,
+      email: `${from}@gmail.com`,
+      acceptedAt: serverTimestamp(),
+      appVersion: '2.0.0',
+    });
+  }
+  return batch;
+}
+
+const requestDeletion = (name) => updateDoc(doc(as(name), 'units', U), {
+  deleteRequestedAt: serverTimestamp(),
+  deleteRequestedBy: `${name}@gmail.com`,
+});
+
+/** Zlecenie usunięcia sprzed [days] dni — bez czekania tygodnia w teście. */
+async function deletionRequestedDaysAgo(days) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'units', U), {
+      deleteRequestedAt: Timestamp.fromMillis(Date.now() - days * 86400000),
+      deleteRequestedBy: 'a@gmail.com',
+    });
+  });
+}
+
+describe('przekazanie jednostki (feature/092)', () => {
+  test('założyciel oddaje jednostkę członkowi, sam zostaje administratorem',
+      async () => {
+    await seedUnit();
+    await assertSucceeds(transferBatch('a', 'b').commit());
+    // Nowy założyciel zleca usunięcie, dotychczasowy już nie może.
+    await assertFails(requestDeletion('a'));
+    await assertSucceeds(requestDeletion('b'));
+    // Dawny założyciel jako administrator dalej zarządza i może odejść.
+    await assertSucceeds(updateDoc(doc(as('a'), 'units', U), { name: 'OSP Nowa' }));
+    await assertSucceeds(deleteDoc(doc(as('a'), 'units', U, 'members', 'a')));
+  });
+
+  test('przekazuje tylko założyciel, tylko członkowi i tylko ze zmianą obu ról',
+      async () => {
+    await seedUnit();
+    await assertFails(transferBatch('c', 'b').commit());
+    await assertFails(transferBatch('a', 'x').commit());
+    await assertFails(transferBatch('a', 'b', { demote: false }).commit());
+    await assertFails(transferBatch('a', 'b', { promote: false }).commit());
+    await assertFails(transferBatch('a', 'b', { toEmail: 'x@gmail.com' }).commit());
+    // Rola „owner” albo zejście do „admin” bez zmiany w danych jednostki.
+    await assertFails(updateDoc(doc(as('a'), 'units', U, 'members', 'b'), { role: 'owner' }));
+    await assertFails(updateDoc(doc(as('a'), 'units', U, 'members', 'a'), { role: 'admin' }));
+  });
+
+  test('na wspólne urządzenie — ze znacznikiem wspólnego konta założyciela',
+      async () => {
+    await seedUnit();
+    await assertSucceeds(updateDoc(doc(as('c'), 'units', U, 'members', 'b'), { role: 'shared' }));
+    await assertFails(transferBatch('a', 'b', { sharedOwner: false }).commit());
+    await assertSucceeds(transferBatch('a', 'b', { sharedOwner: true }).commit());
+  });
+
+  test('rejestr: przekazanie i zlecenie usunięcia zapisuje tylko założyciel',
+      async () => {
+    await seedUnit();
+    const event = (name, extra = {}) => setDoc(
+        doc(as(name), 'units', U, 'consents', `e-${name}`), {
+          type: 'deletionRequested',
+          uid: name,
+          email: `${name}@gmail.com`,
+          acceptedAt: serverTimestamp(),
+          appVersion: '2.0.0',
+          ...extra,
+        });
+    await assertFails(event('c'));
+    await assertFails(event('a', { type: 'cokolwiek' }));
+    await assertFails(event('a', { personName: 'Jan' }));
+    await assertSucceeds(event('a'));
+  });
+});
+
+describe('usunięcie jednostki po 7 dniach (feature/092)', () => {
+  test('zleca tylko założyciel, z czasem serwera; anuluje każdy administrator',
+      async () => {
+    await seedUnit();
+    await assertFails(requestDeletion('c'));
+    await assertFails(updateDoc(doc(as('a'), 'units', U), {
+      deleteRequestedAt: Timestamp.fromMillis(Date.now() - 8 * 86400000),
+      deleteRequestedBy: 'a@gmail.com',
+    }));
+    await assertSucceeds(requestDeletion('a'));
+    const cancel = (name) => updateDoc(doc(as(name), 'units', U), {
+      deleteRequestedAt: deleteField(),
+      deleteRequestedBy: deleteField(),
+    });
+    await assertFails(cancel('b'));
+    await assertSucceeds(cancel('c'));
+  });
+
+  test('przed terminem członek niczego nie usunie; po terminie — każdy '
+      + 'członek, obcy nigdy', async () => {
+    await seedUnit();
+    await assertSucceeds(put('c', 'reports', 'r1', 'c@gmail.com'));
+    await assertSucceeds(inviteFrom('a', 'd@gmail.com'));
+    await assertSucceeds(requestDeletion('a'));
+    await assertFails(deleteDoc(doc(as('b'), 'units', U, 'reports', 'r1')));
+    await assertFails(deleteDoc(doc(as('b'), 'units', U, 'members', 'a')));
+    await assertFails(deleteDoc(doc(as('b'), 'units', U)));
+
+    await deletionRequestedDaysAgo(8);
+    await assertFails(deleteDoc(doc(as('x'), 'units', U, 'reports', 'r1')));
+    const db = as('b');
+    for (const path of [
+      ['reports', 'r1'], ['invites', 'd@gmail.com'], ['members', 'a'],
+      ['members', 'c'],
+    ]) {
+      await assertSucceeds(deleteDoc(doc(db, 'units', U, ...path)));
+    }
+    await assertSucceeds(deleteDoc(doc(db, 'inviteCodes', CODE)));
+    const last = writeBatch(db);
+    last.delete(doc(db, 'units', U));
+    last.delete(doc(db, 'units', U, 'members', 'b'));
+    await assertSucceeds(last.commit());
+  });
+
+  test('6 dni po zleceniu — jeszcze nie', async () => {
+    await seedUnit();
+    await deletionRequestedDaysAgo(6);
+    await assertFails(deleteDoc(doc(as('b'), 'units', U, 'members', 'a')));
   });
 });
 

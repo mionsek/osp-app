@@ -4,10 +4,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/theme/osp_theme.dart';
 import '../../core/utils/time_format.dart';
+import '../../models/sync_state.dart';
 import '../../models/unit_member.dart';
 import '../../providers/providers.dart';
-import '../../services/sync_service.dart' show LastPersonalAdminException;
+import '../../services/sync_service.dart'
+    show LastPersonalAdminException, describeSyncError;
 import '../../widgets/shared_account_guide.dart';
+import '../../widgets/unit_code_confirm_dialog.dart';
 
 /// Zarządzanie dostępem do jednostki: kto może z niej korzystać i kto ma
 /// uprawnienia administratora.
@@ -186,6 +189,42 @@ class _UnitMembersSectionState extends ConsumerState<UnitMembersSection> {
     }
   }
 
+  /// Przekazanie jednostki (feature/092) — tylko założyciel, potwierdzone
+  /// kodem jednostki.
+  Future<void> _transfer(UnitMember member) async {
+    final syncState = ref.read(syncStateProvider);
+    final code = syncState.unitInviteCode;
+    if (code == null) return;
+    final shared = syncState.isSharedDevice(member.email);
+    final confirmed = await confirmWithUnitCode(
+      context,
+      title: 'Przekazać jednostkę?',
+      text: '${member.label} zostanie założycielem: stałym administratorem, '
+          'który jako jedyny może zlecić usunięcie jednostki. Ty zostaniesz '
+          'administratorem — możesz potem odejść albo usunąć konto, a '
+          'jednostka zostanie.'
+          '${shared ? '\n\nTo wspólne urządzenie jednostki (tablet) — '
+              'zostanie wspólnym kontem założyciela. Jednostką dalej '
+              'zarządzają administratorzy na własnych kontach.' : ''}',
+      code: code,
+      actionLabel: 'Przekaż',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(syncServiceProvider).transferUnit(member);
+      await _loadMembers();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('Jednostka przekazana: ${member.label}')));
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Nie udało się przekazać: '
+            '${describeSyncError(e)}');
+      }
+    }
+  }
+
   Future<void> _revoke(UnitMember member) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -220,6 +259,9 @@ class _UnitMembersSectionState extends ConsumerState<UnitMembersSection> {
       if (mounted) setState(() => _error = 'Nie udało się odebrać: $e');
     }
   }
+
+  static bool _isMe(SyncState s, UnitMember m) =>
+      (s.userEmail ?? '').trim().toLowerCase() == m.email.trim().toLowerCase();
 
   @override
   Widget build(BuildContext context) {
@@ -279,11 +321,17 @@ class _UnitMembersSectionState extends ConsumerState<UnitMembersSection> {
               isFounder: syncState.isFounder(m.email),
               sharedDevice: syncState.isSharedDevice(m.email),
               isAdmin: syncState.isAdmin(m.email),
-              isMe: (syncState.userEmail ?? '').trim().toLowerCase() ==
-                  m.email.trim().toLowerCase(),
+              isMe: _isMe(syncState, m),
+              // Przekazuje założyciel na własnym koncie — komuś, kto już
+              // dołączył (feature/092).
+              canTransfer: syncState.isFounder(syncState.userEmail ?? '') &&
+                  !syncState.isSharedAccount &&
+                  !_isMe(syncState, m) &&
+                  !m.invited,
               onToggleAdmin: (v) => _toggleAdmin(m, v),
               onToggleShared: (v) => _toggleShared(m, v),
               onRevoke: () => _revoke(m),
+              onTransfer: () => _transfer(m),
             ),
           TextButton.icon(
             onPressed: _loading ? null : _loadMembers,
@@ -305,7 +353,7 @@ String membersSummary(List<UnitMember> members) {
       '${waiting > 0 ? ' · zaproszeni, którzy jeszcze nie dołączyli: $waiting' : ''}';
 }
 
-enum _MemberAction { admin, shared, revoke }
+enum _MemberAction { admin, shared, transfer, revoke }
 
 class _MemberTile extends StatelessWidget {
   final UnitMember member;
@@ -316,9 +364,13 @@ class _MemberTile extends StatelessWidget {
   final bool isAdmin;
   final bool isMe;
 
+  /// W menu „Przekaż jednostkę” — tylko u założyciela (feature/092).
+  final bool canTransfer;
+
   final ValueChanged<bool> onToggleAdmin;
   final ValueChanged<bool> onToggleShared;
   final VoidCallback onRevoke;
+  final VoidCallback onTransfer;
 
   const _MemberTile({
     required this.member,
@@ -326,9 +378,11 @@ class _MemberTile extends StatelessWidget {
     this.sharedDevice = false,
     required this.isAdmin,
     required this.isMe,
+    this.canTransfer = false,
     required this.onToggleAdmin,
     required this.onToggleShared,
     required this.onRevoke,
+    required this.onTransfer,
   });
 
   String get _role {
@@ -396,6 +450,7 @@ class _MemberTile extends StatelessWidget {
               onSelected: (action) => switch (action) {
                 _MemberAction.admin => onToggleAdmin(!isAdmin),
                 _MemberAction.shared => onToggleShared(!sharedDevice),
+                _MemberAction.transfer => onTransfer(),
                 _MemberAction.revoke => onRevoke(),
               },
               itemBuilder: (_) => [
@@ -410,6 +465,11 @@ class _MemberTile extends StatelessWidget {
                   checked: sharedDevice,
                   child: const Text('Wspólne urządzenie (tablet)'),
                 ),
+                if (canTransfer)
+                  const PopupMenuItem(
+                    value: _MemberAction.transfer,
+                    child: Text('Przekaż jednostkę'),
+                  ),
                 if (!locked) ...[
                   const PopupMenuDivider(),
                   const PopupMenuItem(
