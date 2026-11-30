@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/providers.dart';
+import '../../services/report_numbers.dart';
 import '../../widgets/sync_feedback.dart';
 import '../../widgets/upload_status.dart';
 import '../../core/theme/osp_theme.dart';
@@ -18,9 +19,11 @@ class ReportsListScreen extends ConsumerWidget {
     final awaitingUpload = ref.watch(reportsAwaitingUploadProvider);
     // Ten sam numer na dwóch wyjazdach — oznaczony przy każdym z nich, aż
     // ktoś nada jednemu nowy.
+    // Klucz bez zer z przodu: „96/2026” i „0096/2026” to ten sam numer.
     final numberCounts = <String, int>{};
     for (final r in reports) {
-      numberCounts[r.reportNumber] = (numberCounts[r.reportNumber] ?? 0) + 1;
+      final key = ReportNumbers.key(r.reportNumber);
+      numberCounts[key] = (numberCounts[key] ?? 0) + 1;
     }
 
     return SyncOnOpen(child: Scaffold(
@@ -67,7 +70,10 @@ class ReportsListScreen extends ConsumerWidget {
               itemCount: reports.length,
               itemBuilder: (context, index) {
                 final report = reports[index];
-                final duplicated = (numberCounts[report.reportNumber] ?? 0) > 1;
+                final duplicated =
+                    (numberCounts[ReportNumbers.key(report.reportNumber)] ??
+                            0) >
+                        1;
                 return Card(
                   child: ListTile(
                     leading: _threatIcon(report.threatCategory),

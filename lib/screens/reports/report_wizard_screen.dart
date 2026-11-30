@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
+import '../../services/report_numbers.dart';
 import '../../services/sync_json.dart';
 import '../../services/trip_from_report.dart';
 import 'steps/step_basic_info.dart';
@@ -145,7 +146,10 @@ class _ReportWizardScreenState extends ConsumerState<ReportWizardScreen> {
     const ({bool proceed, String? note}) go = (proceed: true, note: null);
     final db = ref.read(databaseServiceProvider);
     final previous = _isEditing ? db.getReport(widget.reportId!) : null;
-    if (previous != null && previous.reportNumber == _reportNumber) return go;
+    if (previous != null &&
+        ReportNumbers.sameNumber(previous.reportNumber, _reportNumber)) {
+      return go;
+    }
 
     if (!_isEditing) {
       await ref

@@ -14,6 +14,22 @@ class ReportNumbers {
   /// Najdłuższy odstęp między wyjazdami, przy którym mogą być tą samą akcją.
   static const sameIncidentWindow = Duration(hours: 1);
 
+  /// Numer do porównań: bez spacji i zer z przodu — „0096/2026”,
+  /// „96/2026” i „96 / 2026” to ten sam numer (fix/089). Dawniej
+  /// porównywaliśmy tekst, więc numer wpisany ręcznie bez zer omijał
+  /// ostrzeżenie o powtórce i rozstrzyganie przy synchronizacji.
+  static String key(String number) {
+    final compact = number.replaceAll(RegExp(r'\s'), '').toLowerCase();
+    final slash = compact.indexOf('/');
+    final sequence = slash < 0 ? compact : compact.substring(0, slash);
+    final rest = slash < 0 ? '' : compact.substring(slash);
+    final n = int.tryParse(sequence);
+    return '${n ?? sequence}$rest';
+  }
+
+  /// Czy [a] i [b] to ten sam numer wyjazdu ([key]).
+  static bool sameNumber(String a, String b) => key(a) == key(b);
+
   /// Wyjazdy, które powinny dostać nowy numer: w każdej grupie z tym samym
   /// numerem wszystkie poza najwcześniejszym.
   ///
@@ -27,7 +43,7 @@ class ReportNumbers {
   static List<Report> laterDuplicates(Iterable<Report> reports) {
     final groups = <String, List<Report>>{};
     for (final r in reports) {
-      groups.putIfAbsent(r.reportNumber, () => []).add(r);
+      groups.putIfAbsent(key(r.reportNumber), () => []).add(r);
     }
     final later = <Report>[];
     for (final group in groups.values) {

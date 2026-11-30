@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../core/constants/threat_types.dart';
 import '../core/utils/time_format.dart';
 import '../models/models.dart';
+import 'report_numbers.dart';
 import 'sync_json.dart';
 import 'trip_from_report.dart';
 import 'trip_odometer.dart';
@@ -470,18 +471,27 @@ class DatabaseService {
     final reportsThisYear = reportsBox.values
         .where((r) => r.year == y)
         .toList();
-    final counts = <String, int>{};
+    // Ten sam numer także w innym zapisie („96/2026” i „0096/2026”).
+    final groups = <String, List<String>>{};
     for (final r in reportsThisYear) {
-      counts[r.reportNumber] = (counts[r.reportNumber] ?? 0) + 1;
+      groups
+          .putIfAbsent(ReportNumbers.key(r.reportNumber), () => [])
+          .add(r.reportNumber);
     }
-    return counts.entries.where((e) => e.value > 1).map((e) => e.key).toList();
+    return [
+      for (final g in groups.values)
+        if (g.length > 1) g.first,
+    ];
   }
 
   /// Wyjazdy z numerem [number] (numer zawiera rok, np. 0002/2026), poza
-  /// wyjazdem [exceptId].
+  /// wyjazdem [exceptId]. Ten sam numer także w innym zapisie
+  /// ([ReportNumbers.sameNumber]).
   List<Report> reportsWithNumber(String number, {String? exceptId}) =>
       reportsBox.values
-          .where((r) => r.reportNumber == number && r.id != exceptId)
+          .where((r) =>
+              ReportNumbers.sameNumber(r.reportNumber, number) &&
+              r.id != exceptId)
           .toList();
 
   /// Rok z numeru wyjazdu („0002/2026" → 2026).

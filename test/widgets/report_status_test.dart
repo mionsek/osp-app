@@ -248,5 +248,14 @@ void main() {
       expect(find.text('Ten sam numer ma inny wyjazd'), findsNWidgets(2));
       expect(find.byIcon(Icons.cloud_upload), findsOneWidget);
     });
+
+    testWidgets('numer wpisany bez zer to ten sam numer (fix/089)',
+        (tester) async {
+      seed(report('r-a', '0002/$year'));
+      seed(report('r-b', '2/$year', minute: 50));
+      await pump(tester, const ReportsListScreen(), wojtekInUnit);
+
+      expect(find.text('Ten sam numer ma inny wyjazd'), findsNWidgets(2));
+    });
   });
 }

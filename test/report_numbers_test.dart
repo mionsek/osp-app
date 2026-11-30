@@ -33,6 +33,25 @@ void main() {
   final day = DateTime(2026, 10, 27);
   DateTime at(int h, int m) => day.add(Duration(hours: h, minutes: m));
 
+  group('ten sam numer w innym zapisie (fix/089)', () {
+    test('zera z przodu i spacje nie zmieniają numeru', () {
+      expect(ReportNumbers.sameNumber('0096/2026', '96/2026'), isTrue);
+      expect(ReportNumbers.sameNumber(' 96 / 2026 ', '0096/2026'), isTrue);
+      expect(ReportNumbers.sameNumber('0096/2026', '0097/2026'), isFalse);
+      expect(ReportNumbers.sameNumber('0096/2026', '0096/2025'), isFalse);
+      expect(ReportNumbers.sameNumber('A1/2026', 'a1/2026'), isTrue,
+          reason: 'numer z literą porównany bez wielkości liter');
+    });
+
+    test('„96/2026” i „0096/2026” z różnych dni — późniejszy dostanie nowy '
+        'numer (zrzut Dawida 30.11.2026)', () {
+      final first = r('a', '96/2026', DateTime(2026, 11, 28, 13, 0),
+          threat: 'Miejscowe Zagrożenie');
+      final second = r('b', '0096/2026', DateTime(2026, 11, 30, 16, 0));
+      expect(ReportNumbers.laterDuplicates([second, first]), [second]);
+    });
+  });
+
   group('laterDuplicates', () {
     test('test z dwóch telefonów: późniejszy wypadek, nie wcześniejszy '
         'alarm', () {

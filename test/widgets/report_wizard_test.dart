@@ -311,6 +311,24 @@ void main() {
       expect(mine.reportNumber, '0002/$year');
     });
 
+    testWidgets('zajęty numer wpisany bez zer — to samo pytanie (fix/089)',
+        (tester) async {
+      await seedBefore(tester, fromOtherPhone('r-w', '0001/$year'));
+
+      await tester.pumpWidget(wizardApp(fakeSync()));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.widgetWithText(TextFormField, '0002/$year'), '1/$year');
+      await tester.pumpAndSettle();
+      await goToSummary(tester);
+      await save(tester);
+
+      expect(find.text('Numer 1/$year jest zajęty'), findsOneWidget);
+      await tapAndWrite(tester, 'Zapisz jako 0002/$year');
+      final mine = db.getAllReports().where((r) => r.id != 'r-w').single;
+      expect(mine.reportNumber, '0002/$year');
+    });
+
     testWidgets('„Wróć" przy zajętym numerze niczego nie zapisuje',
         (tester) async {
       await seedBefore(tester, fromOtherPhone('r-w', '0001/$year'));
