@@ -188,11 +188,11 @@ opcjonalne) — inaczej deklaracja nie zgadza się z aplikacją.
 Termin badań to dana z pogranicza. Lepiej ją zadeklarować, niż ryzykować
 zarzut ukrycia, bo skutkiem jest tylko dodatkowa pozycja w etykiecie.
 
-### Wersja 2.0 (serwer jednostek) — zmiany razem z wgraniem paczki
+### Wersja 1.10 (serwer jednostek; planowana wcześniej jako 2.0) — zmiany razem z wgraniem paczki
 
-Wersja 2.0 synchronizuje przez serwer aplikacji (Firebase, Warszawa), a nie
+Wersja 1.10 synchronizuje przez serwer aplikacji (Firebase, Warszawa), a nie
 przez Dysk. Wszystko poniżej zmienić **w tym samym wydaniu**, w którym idzie
-paczka 2.0 — wcześniej deklaracje nie zgadzałyby się z wersją w Sklepie.
+paczka 1.10 — wcześniej deklaracje nie zgadzałyby się z wersją w Sklepie.
 
 **Opis w sklepie** — zamiast punktów o Dysku i prywatności:
 
@@ -214,7 +214,7 @@ All features work without signing in: on the welcome screen tap "Utwórz nową j
 
 **Bezpieczeństwo danych** — zmiany względem tabeli wyżej:
 
-| Pytanie | Odpowiedź 2.0 |
+| Pytanie | Odpowiedź 1.10 |
 |---|---|
 | Czy wszystkie dane są szyfrowane podczas przesyłania? | Tak (TLS do serwera Firebase) |
 | Metody tworzenia kont | OAuth (logowanie przez Google) |
@@ -226,7 +226,7 @@ Typy danych: wszystkie z tabeli wyżej zostają (zbierane, nieudostępniane,
 opcjonalne — tryb offline nie wysyła niczego; cel **Funkcje aplikacji**),
 a dochodzą:
 
-| Kategoria → typ | Skąd w aplikacji 2.0 |
+| Kategoria → typ | Skąd w aplikacji 1.10 |
 |---|---|
 | Dane osobowe → Identyfikatory użytkownika | identyfikator konta w Firebase (klucz rekordu członka); cel **Zarządzanie kontem** |
 | Dane osobowe → Imię i nazwisko | także imię i nazwisko z konta Google na liście członków i przy zaproszeniu; osoba akceptująca umowę powierzenia |
@@ -235,9 +235,9 @@ a dochodzą:
 i „Inne dane o działaniu aplikacji” (wersja) są teraz w rekordzie członka
 na serwerze — deklaracja bez zmian.
 
-**Polityka prywatności i strona usuwania danych** dla 2.0 czekają na gałęzi
+**Polityka prywatności i strona usuwania danych** dla 1.10 czekają na gałęzi
 `docs/086-polityka-2.0` — scalić do `master` (czyli opublikować na stronie)
-w tym samym dniu, w którym paczka 2.0 idzie do recenzji. Wcześniej nie: Google
+w tym samym dniu, w którym paczka 1.10 idzie do recenzji. Wcześniej nie: Google
 czyta politykę przy recenzji wersji 1.9.19 i porównuje ją z aplikacją
 (Dawid, 30.11.2026).
 

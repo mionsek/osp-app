@@ -51,10 +51,10 @@ void main() {
     }
   });
 
-  // Polityka w docs/ opisuje jeszcze wersję 1.x na Dysku (ta jest w Sklepie
-  // Play). Kod od 2.0 nie ma już Dysku, więc sprawdzenia folderu i zakresu
+  // Polityka w docs/ opisuje jeszcze wersję do 1.9 na Dysku (ta jest w Sklepie
+  // Play). Kod od 1.10 nie ma już Dysku, więc sprawdzenia folderu i zakresu
   // Dysku zniknęły razem z nim — politykę trzeba przepisać przed wydaniem
-  // 2.0 (BACKLOG, feature/081).
+  // 1.10 (BACKLOG, feature/081).
   test('polityka zgadza się z kodem: kopia zapasowa Androida wyłączona', () {
     final manifest = read('android/app/src/main/AndroidManifest.xml');
     expect(manifest, contains('android:allowBackup="false"'),
@@ -148,9 +148,9 @@ void main() {
   });
 
   // Wzór umowy powierzenia (docs/085) — nowa strona, do której prowadzi
-  // okno przy zakładaniu jednostki w wersji 2.0. Polityka, strona usuwania
-  // danych i strona główna zostają w wersji dla 1.x (w Sklepie) do czasu
-  // wydania 2.0 — ich nowe wersje czekają na gałęzi docs/086.
+  // okno przy zakładaniu jednostki w wersji 1.10. Polityka, strona usuwania
+  // danych i strona główna zostają w wersji dla 1.9 (w Sklepie) do czasu
+  // wydania 1.10 — ich nowe wersje czekają na gałęzi docs/086.
   test('umowa powierzenia: wersja jak w aplikacji, elementy z art. 28 '
       'ust. 3 RODO', () {
     final umowa = read('docs/umowa-powierzenia.html');
