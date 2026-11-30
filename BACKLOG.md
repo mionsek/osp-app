@@ -1235,6 +1235,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - umowa powierzenia (§ 2 ust. 4–5, § 4, § 5, § 6 pkt 8), rejestr czynności; polityka prywatności 2.0 i strona usuwania danych — na docs/086
   - testy: zasady 56 (przekazanie, wspólne urządzenie, rejestr, zlecenie, anulowanie, usunięcie przed i po terminie), 40 mutacji wykrytych (jedna nowa jest równoważna i opisana w `mutations.mjs` — tę samą paczkę odrzuca reguła członka); synchronizacja (przekazanie, tablet, kolejność następców, zlecenie i anulowanie, pamięć po restarcie, usunięcie po terminie, „jednostka usunięta" zamiast „odebrano dostęp" — test wykrył, że telefon zlecający liczył termin swoim zegarem); ekrany (menu, kod, pasek, „Usuń jednostkę", okno „Usuń konto" z następcą); łącznie **624**
   - [ ] **Wgrać zasady na serwer** razem z tymi z fix/088 — bez tego przekazanie i zlecenie usunięcia serwer odrzuci
+  - APK testowe z feature/092 (zawiera wszystko od docs/085) — emulator: start bez błędów; przekazania i usuwania na emulatorze nie da się sprawdzić (brak konta Google)
 - [ ] Pomysł na później: **logowanie przez Facebooka** (Dawid, 27.11.2026: „faktycznie pomińmy") — w Firebase darmowe, ale wymaga aplikacji w Meta for Developers (z polityką prywatności i instrukcją usuwania danych dla Mety) i jej utrzymywania; dziś Google + link z e-maila obsłuży każdego
 
 ## W toku (chore/064-paczka-play)
