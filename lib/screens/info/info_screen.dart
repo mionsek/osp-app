@@ -421,6 +421,13 @@ class InfoScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _ContactButton(
+                icon: Icons.gavel_outlined,
+                label: 'Regulamin',
+                subtitle: 'Zasady korzystania z aplikacji',
+                onTap: () => _openPage(context, kTermsUrl),
+              ),
+              const SizedBox(height: 8),
+              _ContactButton(
                 icon: Icons.privacy_tip_outlined,
                 label: 'Polityka prywatności',
                 subtitle: 'Jakie dane są w aplikacji i gdzie',

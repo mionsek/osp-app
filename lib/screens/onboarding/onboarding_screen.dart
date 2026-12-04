@@ -7,6 +7,7 @@ import '../../models/dpa_consent.dart';
 import '../../widgets/dpa_dialog.dart';
 import '../../widgets/unit_account_dialogs.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/terms_notice.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -412,8 +413,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               minimumSize: const Size(double.infinity, 56),
             ),
           ),
+          const SizedBox(height: 8),
+          const TermsNotice(),
           if (_isCreateMode) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             TextButton(
               onPressed: () => _goToPage(2),
               child: const Text('Kontynuuj bez logowania (tryb offline)'),

@@ -15,6 +15,7 @@ import '../../widgets/delete_account_dialog.dart';
 import '../../widgets/dpa_dialog.dart';
 import '../../widgets/shared_account_guide.dart';
 import '../../widgets/sync_feedback.dart';
+import '../../widgets/terms_notice.dart';
 import '../../widgets/unit_account_dialogs.dart';
 import '../../widgets/unit_code_confirm_dialog.dart';
 import '../../widgets/unit_deletion_banner.dart';
@@ -601,6 +602,8 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
             icon: const Icon(Icons.login),
             label: const Text('Zaloguj się kontem Google'),
           ),
+          const SizedBox(height: 4),
+          const TermsNotice(),
         ] else ...[
           _AccountCard(
             email: email,
