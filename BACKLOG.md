@@ -1229,7 +1229,8 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - aplikacja: pod przyciskiem logowania (wprowadzenie i Ustawienia) „Korzystając z aplikacji, akceptujesz jej regulamin." z przyciskami „Regulamin" i „Polityka prywatności"; „O aplikacji" → „Regulamin"
   - testy: części wymagane przez art. 8, linki, adres w aplikacji, przycisk w „O aplikacji", informacja przy logowaniu (wprowadzenie, Ustawienia)
   - testy: 6 nowych, łącznie **630**
-  - [ ] link „Regulamin" w stopce strony głównej (na docs/086, które już zmienia stopkę); opublikować razem z 1.10 — regulamin opisuje serwer
+  - treść zaakceptowana przez Dawida 4.12.2026 („myślę, że jest ok”); link „Regulamin” w stopce strony głównej jest na docs/086
+  - [ ] opublikować (scalić docs/086 i docs/095) razem z wydaniem 1.10 — regulamin opisuje serwer, a aplikacja linkuje do strony, której przed scaleniem nie ma
 - [ ] Plan Blaze: kopie zapasowe Firestore (**retencja najwyżej 30 dni** — tyle obiecują polityka i umowa) i alert kosztów (np. 10 zł)
 - [ ] **Weryfikacja marki** po usunięciu zakresu Dysku z nowych instalacji: nazwa „Raporty OSP" (dziś „OSP Raporty"), adres pomocy `raporty.osp@gmail.com`, logo — przy samym „e-mail i profil" to lekka weryfikacja
 - [x] **Przekazanie jednostki i usunięcie po 7 dniach** (feature/092, decyzje Dawida 30.11.2026: „jednostkę usuwa tylko założyciel, z opóźnieniem", „7 dni wystarczy", przy usunięciu konta założyciela jednostka przechodzi dalej):
