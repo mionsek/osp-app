@@ -48,7 +48,7 @@ zawarcia umowy. W tym samym miejscu (od feature/092) zdarzenia
 - Dostęp administracyjny (konsola Firebase / Google Cloud) tylko dla mnie;
   konto Google właściciela projektu chronione weryfikacją dwuetapową
   (**do potwierdzenia — BACKLOG**).
-- Kopie zapasowe (po przejściu na plan Blaze) z retencją najwyżej 30 dni.
+- Kopii zapasowych serwera nie ma (decyzja z 4.12.2026); dane jednostki są także na urządzeniach jej członków. Gdyby powstały — retencja najwyżej 30 dni.
 - Naruszenie: zawiadomienie administratora (jednostki) w ciągu 36 godzin od
   stwierdzenia — na adres konta, które zaakceptowało umowę, i administratorów
   jednostki (umowa, § 6 pkt 7). Ewidencja naruszeń — w tym pliku, sekcja 5.
