@@ -28,6 +28,8 @@ void main() {
   test('strona główna prowadzi do obu wersji polityki', () {
     expect(pages['index'], contains('href="polityka-prywatnosci.html"'));
     expect(pages['index'], contains('href="privacy-policy.html"'));
+    expect(pages['index'], contains('href="regulamin.html"'),
+        reason: 'regulamin (docs/095) — publikowany razem z tą stroną');
   });
 
   test('bez zewnętrznych skryptów, czcionek i arkuszy stylów', () {
