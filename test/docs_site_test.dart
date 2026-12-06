@@ -213,6 +213,17 @@ void main() {
         reason: 'deklaracja w Play musi się zgadzać z aplikacją');
   });
 
+  test('umowa w polityce: adres siedziby, KRS nieobowiązkowy, bez funkcji '
+      '(fix/096)', () {
+    for (final key in ['pl', 'usuwanie']) {
+      expect(pages[key], contains('jeśli go podano'), reason: key);
+      expect(pages[key], isNot(contains('KRS albo adres')), reason: key);
+    }
+    expect(pages['pl'], isNot(contains('funkcja osoby')));
+    expect(pages['en'], contains('KRS register number, if given'));
+    expect(pages['en'], isNot(contains('name and role of')));
+  });
+
   test('adres polityki w aplikacji wskazuje plik z folderu docs', () {
     expect(kPrivacyPolicyUrl, startsWith('https://'));
     expect(kPrivacyPolicyUrl, endsWith('/polityka-prywatnosci.html'));
