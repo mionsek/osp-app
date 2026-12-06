@@ -5,31 +5,33 @@
 /// do aplikacji; autor aplikacji przechowuje je na serwerze w jej imieniu.
 /// Zapis trafia do `units/{u}/consents` razem z jednostką i zostaje tam
 /// także po jej usunięciu — jako dowód zawarcia umowy.
+///
+/// Pola to dowód, z kim zawarto umowę i kto ją zaakceptował — żadnego nie
+/// wymaga RODO wprost. Od fix/096 (Dawid 6.12.2026: „możesz uprościć”):
+/// adres siedziby zawsze, KRS nieobowiązkowy, bez funkcji w jednostce.
 class DpaConsent {
   /// Wersja wzoru umowy (`docs/umowa-powierzenia.html`). Zmiana treści
   /// umowy = nowa wersja.
-  static const String version = '2026-12';
+  static const String version = '2026-12-06';
 
   final String unitName;
 
-  /// Numer KRS jednostki — 10 cyfr; `null`, gdy jednostka go nie ma.
+  /// Adres siedziby — razem z nazwą wskazuje, z którą jednostką zawarto
+  /// umowę (nazwy OSP się powtarzają).
+  final String address;
+
+  /// Numer KRS jednostki — 10 cyfr; `null`, gdy go nie podano.
   final String? krs;
 
-  /// Adres siedziby — zamiast KRS, gdy jednostka nie ma numeru (fix/088,
-  /// pytanie Dawida 30.11.2026). Umowa wymaga tylko, żeby stronę dało się
-  /// wskazać; nazwa z adresem to robią.
-  final String? address;
+  /// Kto zaakceptował umowę — przy wspólnym koncie jednostki adres e-mail
+  /// konta tego nie mówi.
   final String personName;
-
-  /// Funkcja osoby akceptującej w jednostce, np. prezes, naczelnik.
-  final String personFunction;
 
   const DpaConsent({
     required this.unitName,
+    required this.address,
     this.krs,
-    this.address,
     required this.personName,
-    required this.personFunction,
   });
 
   /// Numer KRS z wpisanego tekstu: same cyfry, uzupełnione zerami z przodu

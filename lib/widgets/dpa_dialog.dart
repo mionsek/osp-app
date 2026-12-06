@@ -12,17 +12,23 @@ import '../models/dpa_consent.dart';
 /// autor aplikacji przechowuje je w jej imieniu. Umowę akceptuje osoba
 /// upoważniona do reprezentowania jednostki — w aplikacji, a zapis trafia
 /// na serwer razem z jednostką (decyzja Dawida z 27.11.2026).
-Future<DpaConsent?> showDpaDialog(BuildContext context, String unitName) =>
+///
+/// Od fix/096: adres siedziby zawsze (podpowiedziany z adresu remizy —
+/// [initialAddress]), KRS nieobowiązkowy, bez funkcji w jednostce.
+Future<DpaConsent?> showDpaDialog(BuildContext context, String unitName,
+        {String initialAddress = ''}) =>
     showDialog<DpaConsent>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _DpaDialog(unitName: unitName),
+      builder: (_) =>
+          _DpaDialog(unitName: unitName, initialAddress: initialAddress),
     );
 
 class _DpaDialog extends StatefulWidget {
   final String unitName;
+  final String initialAddress;
 
-  const _DpaDialog({required this.unitName});
+  const _DpaDialog({required this.unitName, required this.initialAddress});
 
   @override
   State<_DpaDialog> createState() => _DpaDialogState();
@@ -30,20 +36,17 @@ class _DpaDialog extends StatefulWidget {
 
 class _DpaDialogState extends State<_DpaDialog> {
   final _form = GlobalKey<FormState>();
+  late final _address = TextEditingController(text: widget.initialAddress);
   final _krs = TextEditingController();
-  final _address = TextEditingController();
   final _person = TextEditingController();
-  final _function = TextEditingController();
-  bool _noKrs = false;
   bool _accepted = false;
   bool _acceptMissing = false;
 
   @override
   void dispose() {
-    _krs.dispose();
     _address.dispose();
+    _krs.dispose();
     _person.dispose();
-    _function.dispose();
     super.dispose();
   }
 
@@ -53,10 +56,9 @@ class _DpaDialogState extends State<_DpaDialog> {
     if (!valid || !_accepted) return;
     Navigator.of(context).pop(DpaConsent(
       unitName: widget.unitName,
-      krs: _noKrs ? null : DpaConsent.normalizeKrs(_krs.text)!,
-      address: _noKrs ? _address.text.trim() : null,
+      address: _address.text.trim(),
+      krs: _krs.text.trim().isEmpty ? null : DpaConsent.normalizeKrs(_krs.text),
       personName: _person.text.trim(),
-      personFunction: _function.text.trim(),
     ));
   }
 
@@ -96,51 +98,34 @@ class _DpaDialogState extends State<_DpaDialog> {
               Text(widget.unitName,
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
-              if (_noKrs)
-                TextFormField(
-                  key: const ValueKey('address'),
-                  controller: _address,
-                  decoration: const InputDecoration(
-                    labelText: 'Adres siedziby jednostki',
-                    hintText: 'np. ul. Szkolna 1, 84-208 Kielno',
-                  ),
-                  textCapitalization: TextCapitalization.sentences,
-                  validator: _required,
-                )
-              else
-                TextFormField(
-                  key: const ValueKey('krs'),
-                  controller: _krs,
-                  decoration: const InputDecoration(
-                    labelText: 'Numer KRS jednostki',
-                    hintText: 'np. 0000123456',
-                  ),
-                  keyboardType: TextInputType.number,
-                  validator: (v) => DpaConsent.normalizeKrs(v ?? '') == null
-                      ? 'Numer KRS ma do 10 cyfr'
-                      : null,
-                ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                dense: true,
-                value: _noKrs,
-                onChanged: (v) => setState(() => _noKrs = v ?? false),
-                title: const Text('Jednostka nie ma numeru KRS',
-                    style: TextStyle(fontSize: 13)),
-              ),
               TextFormField(
-                controller: _person,
-                decoration: const InputDecoration(labelText: 'Imię i nazwisko'),
-                textCapitalization: TextCapitalization.words,
+                key: const ValueKey('address'),
+                controller: _address,
+                decoration: const InputDecoration(
+                  labelText: 'Adres siedziby jednostki',
+                  hintText: 'np. ul. Szkolna 1, 84-208 Kielno',
+                ),
+                textCapitalization: TextCapitalization.sentences,
                 validator: _required,
               ),
               TextFormField(
-                controller: _function,
+                key: const ValueKey('krs'),
+                controller: _krs,
                 decoration: const InputDecoration(
-                  labelText: 'Funkcja w jednostce',
-                  hintText: 'np. prezes, naczelnik',
+                  labelText: 'Numer KRS (jeśli jednostka ma)',
+                  hintText: 'np. 0000123456',
                 ),
+                keyboardType: TextInputType.number,
+                validator: (v) => (v ?? '').trim().isEmpty ||
+                        DpaConsent.normalizeKrs(v!) != null
+                    ? null
+                    : 'Numer KRS ma do 10 cyfr',
+              ),
+              TextFormField(
+                key: const ValueKey('person'),
+                controller: _person,
+                decoration: const InputDecoration(labelText: 'Imię i nazwisko'),
+                textCapitalization: TextCapitalization.words,
                 validator: _required,
               ),
               const SizedBox(height: 8),

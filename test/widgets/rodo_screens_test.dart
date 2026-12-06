@@ -42,108 +42,110 @@ void main() {
   }
 
   group('umowa powierzenia', () {
-    testWidgets('bez KRS, osoby i zaznaczenia nie przechodzi; po '
-        'uzupełnieniu okno się zamyka', (tester) async {
+    /// Okno umowy nad przyciskiem; [onConsent] dostaje wynik.
+    Future<void> openDialog(WidgetTester tester,
+        {String initialAddress = '',
+        void Function(DpaConsent?)? onConsent}) async {
       tallScreen(tester);
       await tester.pumpWidget(MaterialApp(
         home: Builder(
           builder: (context) => ElevatedButton(
-            onPressed: () => showDpaDialog(context, 'OSP Kielno'),
+            onPressed: () async {
+              final consent = await showDpaDialog(context, 'OSP Kielno',
+                  initialAddress: initialAddress);
+              onConsent?.call(consent);
+            },
             child: const Text('załóż'),
           ),
         ),
       ));
       await tester.tap(find.text('załóż'));
       await tester.pumpAndSettle();
+    }
+
+    Finder field(String key) => find.byKey(ValueKey(key));
+
+    Future<void> accept(WidgetTester tester) async {
+      await tester.tap(find.byType(Checkbox).last);
+      await tester.pump();
+      await tester.tap(find.text('Akceptuję'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('adres siedziby, KRS (nieobowiązkowy), imię i nazwisko — '
+        'bez funkcji w jednostce (fix/096)', (tester) async {
+      await openDialog(tester);
       expect(find.text('Umowa powierzenia danych'), findsOneWidget);
       expect(find.text('OSP Kielno'), findsOneWidget);
       expect(find.text('Przeczytaj umowę'), findsOneWidget);
+      expect(find.text('Adres siedziby jednostki'), findsOneWidget);
+      expect(find.text('Numer KRS (jeśli jednostka ma)'), findsOneWidget);
+      expect(find.text('Imię i nazwisko'), findsOneWidget);
+      expect(find.text('Funkcja w jednostce'), findsNothing);
+      expect(find.text('Jednostka nie ma numeru KRS'), findsNothing,
+          reason: 'KRS nieobowiązkowy — zaznaczenie niepotrzebne');
+      expect(find.byType(TextFormField), findsNWidgets(3));
+    });
 
+    testWidgets('bez adresu, osoby i zaznaczenia nie przechodzi; po '
+        'uzupełnieniu okno się zamyka', (tester) async {
+      await openDialog(tester);
       await tester.tap(find.text('Akceptuję'));
       await tester.pumpAndSettle();
-      expect(find.text('Numer KRS ma do 10 cyfr'), findsOneWidget);
+      expect(find.text('Wpisz, żeby zaakceptować umowę'), findsNWidgets(2),
+          reason: 'adres i imię z nazwiskiem');
+      expect(find.text('Numer KRS ma do 10 cyfr'), findsNothing,
+          reason: 'pusty KRS jest w porządku');
       expect(find.text('Zaznacz, żeby założyć jednostkę'), findsOneWidget);
       expect(find.text('Umowa powierzenia danych'), findsOneWidget,
           reason: 'okno zostaje');
 
-      final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(0), '123456');
-      await tester.enterText(fields.at(1), 'Jan Prezes');
-      await tester.enterText(fields.at(2), 'prezes');
-      await tester.tap(find.byType(Checkbox).last);
-      await tester.pump();
-      await tester.tap(find.text('Akceptuję'));
-      await tester.pumpAndSettle();
+      await tester.enterText(field('address'), 'Kielno, Szkolna 1');
+      await tester.enterText(field('person'), 'Jan Prezes');
+      await accept(tester);
       expect(find.text('Umowa powierzenia danych'), findsNothing);
     });
 
     testWidgets('akceptacja niesie dane do zapisu', (tester) async {
-      tallScreen(tester);
       DpaConsent? consent;
-      await tester.pumpWidget(MaterialApp(
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async =>
-                consent = await showDpaDialog(context, 'OSP Kielno'),
-            child: const Text('załóż'),
-          ),
-        ),
-      ));
-      await tester.tap(find.text('załóż'));
-      await tester.pumpAndSettle();
-      final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(0), '0000 123 456');
-      await tester.enterText(fields.at(1), ' Jan Prezes ');
-      await tester.enterText(fields.at(2), 'naczelnik');
-      await tester.tap(find.byType(Checkbox).last);
-      await tester.pump();
-      await tester.tap(find.text('Akceptuję'));
-      await tester.pumpAndSettle();
+      await openDialog(tester, onConsent: (c) => consent = c);
+      await tester.enterText(field('address'), ' ul. Szkolna 1, 84-208 Kielno ');
+      await tester.enterText(field('krs'), '0000 123 456');
+      await tester.enterText(field('person'), ' Jan Prezes ');
+      await accept(tester);
 
       expect(consent?.unitName, 'OSP Kielno');
+      expect(consent?.address, 'ul. Szkolna 1, 84-208 Kielno');
       expect(consent?.krs, '0000123456');
-      expect(consent?.address, isNull);
       expect(consent?.personName, 'Jan Prezes');
-      expect(consent?.personFunction, 'naczelnik');
     });
 
-    testWidgets('jednostka bez KRS: zamiast numeru adres siedziby '
-        '(fix/088)', (tester) async {
-      tallScreen(tester);
+    testWidgets('KRS nieobowiązkowy, ale wpisany musi być numerem',
+        (tester) async {
       DpaConsent? consent;
-      await tester.pumpWidget(MaterialApp(
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async =>
-                consent = await showDpaDialog(context, 'OSP Kielno'),
-            child: const Text('załóż'),
-          ),
-        ),
-      ));
-      await tester.tap(find.text('załóż'));
-      await tester.pumpAndSettle();
+      await openDialog(tester, onConsent: (c) => consent = c);
+      await tester.enterText(field('address'), 'Kielno, Szkolna 1');
+      await tester.enterText(field('krs'), 'KRS 12');
+      await tester.enterText(field('person'), 'Jan Prezes');
+      await accept(tester);
+      expect(find.text('Numer KRS ma do 10 cyfr'), findsOneWidget);
+      expect(consent, isNull);
 
-      await tester.tap(find.text('Jednostka nie ma numeru KRS'));
-      await tester.pumpAndSettle();
-      expect(find.text('Numer KRS jednostki'), findsNothing);
-      expect(find.text('Adres siedziby jednostki'), findsOneWidget);
-
-      final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(1), 'Jan Prezes');
-      await tester.enterText(fields.at(2), 'prezes');
-      await tester.tap(find.byType(Checkbox).last);
-      await tester.pump();
+      await tester.enterText(field('krs'), '');
       await tester.tap(find.text('Akceptuję'));
       await tester.pumpAndSettle();
-      expect(find.text('Wpisz, żeby zaakceptować umowę'), findsOneWidget,
-          reason: 'bez KRS adres jest obowiązkowy');
-
-      await tester.enterText(fields.at(0), ' ul. Szkolna 1, 84-208 Kielno ');
-      await tester.tap(find.text('Akceptuję'));
-      await tester.pumpAndSettle();
-
       expect(consent?.krs, isNull);
-      expect(consent?.address, 'ul. Szkolna 1, 84-208 Kielno');
+      expect(consent?.address, 'Kielno, Szkolna 1');
+    });
+
+    testWidgets('adres podpowiedziany z adresu remizy', (tester) async {
+      DpaConsent? consent;
+      await openDialog(tester,
+          initialAddress: 'Kielno, Szkolna 1', onConsent: (c) => consent = c);
+      expect(find.text('Kielno, Szkolna 1'), findsOneWidget);
+      await tester.enterText(field('person'), 'Jan Prezes');
+      await accept(tester);
+      expect(consent?.address, 'Kielno, Szkolna 1');
     });
   });
 

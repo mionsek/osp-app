@@ -92,7 +92,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           return;
         }
         // Dane pójdą na serwer — najpierw umowa powierzenia (docs/085).
-        consent = await showDpaDialog(context, fullName);
+        // Adres siedziby podpowiadamy z adresu remizy z tego ekranu —
+        // w tym samym układzie co „Skąd” w ewidencji (fix/096).
+        consent = await showDpaDialog(context, fullName,
+            initialAddress: [
+              _localityController.text.trim(),
+              _streetController.text.trim(),
+            ].where((s) => s.isNotEmpty).join(', '));
         if (!mounted || consent == null) return;
       }
 

@@ -787,6 +787,20 @@ describe('umowa powierzenia', () => {
     await assertFails(setDoc(doc(as('c'), 'units', U, 'consents', 'c6'),
         withoutKrs));
   });
+
+  test('uproszczona akceptacja (fix/096): adres zawsze, KRS nieobowiązkowy, '
+      + 'bez funkcji', async () => {
+    await seedUnit();
+    const value = {
+      type: 'dpa', version: '2026-12-06', unitName: 'OSP Test',
+      address: 'Kielno, Szkolna 1', personName: 'Jan Prezes',
+      uid: 'c', email: 'c@gmail.com', acceptedAt: serverTimestamp(),
+    };
+    await assertSucceeds(setDoc(doc(as('c'), 'units', U, 'consents', 'c7'),
+        value));
+    await assertSucceeds(setDoc(doc(as('c'), 'units', U, 'consents', 'c8'),
+        { ...value, krs: '0000123456' }));
+  });
 });
 
 describe('wersja aplikacji', () => {

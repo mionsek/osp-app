@@ -125,9 +125,10 @@ class ServerPhones {
   /// Akceptacja umowy powierzenia, jak w oknie przy zakładaniu jednostki.
   static DpaConsent consentFor(String unitName) => DpaConsent(
         unitName: unitName,
+        // Nie Kielno — testy usuwania szukają tej nazwy na całym serwerze.
+        address: 'Przykładowo, Remizowa 1',
         krs: '0000123456',
         personName: 'Jan Prezes',
-        personFunction: 'prezes',
       );
 
   Future<Map<String, dynamic>?> doc(String path) async =>

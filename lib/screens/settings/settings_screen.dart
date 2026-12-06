@@ -558,7 +558,8 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
             '${ref.read(unitConfigProvider).fullName}');
       }
       if (choice != CreateUnitChoice.create || !mounted) return;
-      final consent = await showDpaDialog(context, name);
+      final consent = await showDpaDialog(context, name,
+          initialAddress: ref.read(unitConfigProvider).stationAddress);
       if (consent == null || !mounted) return;
       final code = await ref
           .read(syncStateProvider.notifier)

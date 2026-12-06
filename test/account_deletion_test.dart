@@ -60,17 +60,19 @@ void main() {
       expect(c['type'], 'dpa');
       expect(c['version'], DpaConsent.version);
       expect(c['unitName'], 'OSP Kielno');
+      expect(c['address'], 'Przykładowo, Remizowa 1');
       expect(c['krs'], '0000123456');
       expect(c['personName'], 'Jan Prezes');
-      expect(c['personFunction'], 'prezes');
+      expect(c.containsKey('personFunction'), isFalse,
+          reason: 'bez funkcji w jednostce (fix/096)');
       expect(c['uid'], 'a');
       expect(c['email'], 'a@gmail.com');
       expect(c['acceptedAt'], isA<Timestamp>());
       expect(c['appVersion'], '2.0.1');
     });
 
-    test('jednostka bez KRS: na serwer idzie adres siedziby, bez pola KRS '
-        '(fix/088)', () async {
+    test('bez KRS: na serwer idzie sam adres siedziby, bez pola KRS '
+        '(fix/088, fix/096)', () async {
       final a = await phones.phone('a');
       await phones.db.saveConfig(
           phones.db.getConfig().copyWith(unitFullName: 'OSP Kielno'));
@@ -79,7 +81,6 @@ void main() {
             unitName: 'OSP Kielno',
             address: 'ul. Szkolna 1, 84-208 Kielno',
             personName: 'Jan Prezes',
-            personFunction: 'prezes',
           ));
 
       final c = (await consents(code)).single;

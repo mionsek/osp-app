@@ -28,8 +28,8 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const UnitCandidate(unitId: '', unitName: ''));
-    registerFallbackValue(const DpaConsent(
-        unitName: '', krs: '', personName: '', personFunction: ''));
+    registerFallbackValue(
+        const DpaConsent(unitName: '', address: '', personName: ''));
   });
 
   setUp(() async {
