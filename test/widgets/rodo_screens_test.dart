@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:osp_app/core/theme/osp_theme.dart';
 import 'package:osp_app/models/dpa_consent.dart';
 import 'package:osp_app/models/sync_state.dart';
 import 'package:osp_app/providers/providers.dart';
@@ -42,12 +43,14 @@ void main() {
   }
 
   group('umowa powierzenia', () {
-    /// Okno umowy nad przyciskiem; [onConsent] dostaje wynik.
+    /// Okno umowy nad przyciskiem; [onConsent] dostaje wynik. Z motywem
+    /// aplikacji — to motyw rozciągał „Akceptuję” na całą szerokość.
     Future<void> openDialog(WidgetTester tester,
         {String initialAddress = '',
         void Function(DpaConsent?)? onConsent}) async {
       tallScreen(tester);
       await tester.pumpWidget(MaterialApp(
+        theme: OspTheme.lightTheme,
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () async {
@@ -146,6 +149,36 @@ void main() {
       await tester.enterText(field('person'), 'Jan Prezes');
       await accept(tester);
       expect(consent?.address, 'Kielno, Szkolna 1');
+    });
+
+    testWidgets('pola oddzielone, nazwy zawsze nad polem, przyciski '
+        'w jednym rzędzie (zrzuty Dawida z 6.12)', (tester) async {
+      // Szeroki ekran: czcionka testowa ma litery-kwadraty, na telefonie
+      // przyciski nie zmieściłyby się tylko przez nią. Stary błąd (przycisk
+      // z motywu na całą szerokość) wychodzi przy każdej szerokości.
+      await openDialog(tester, initialAddress: 'Kielno');
+
+      for (final key in ['address', 'krs', 'person']) {
+        final decorator = tester.widget<InputDecorator>(find.descendant(
+            of: field(key), matching: find.byType(InputDecorator)));
+        expect(decorator.decoration.floatingLabelBehavior,
+            FloatingLabelBehavior.always,
+            reason: '$key: nazwa nad polem także, gdy pole puste — tak jak '
+                'przy podpowiedzianym adresie');
+        expect(decorator.decoration.hintStyle?.color?.computeLuminance(),
+            greaterThan(0.3),
+            reason: '$key: jasna podpowiedź, nie do pomylenia z wpisanym');
+      }
+      final address = tester.getRect(field('address'));
+      final krs = tester.getRect(field('krs'));
+      final person = tester.getRect(field('person'));
+      expect(krs.top - address.bottom, greaterThanOrEqualTo(16));
+      expect(person.top - krs.bottom, greaterThanOrEqualTo(16));
+
+      expect(tester.getCenter(find.text('Anuluj')).dy,
+          closeTo(tester.getCenter(find.text('Akceptuję')).dy, 1),
+          reason: '„Anuluj” i „Akceptuję” w jednym rzędzie — dwa rzędy '
+              'zabierały miejsce polom');
     });
   });
 

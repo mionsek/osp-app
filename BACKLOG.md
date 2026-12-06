@@ -1244,6 +1244,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - umowa: wersja **2026-12-06** (§ 1, § 2 ust. 1–2, § 4); wersję 2026-12 zaakceptowały tylko jednostki testowe Dawida. Rejestr czynności poprawiony; polityka i strona usuwania danych — na docs/086
   - zasady serwera **bez zmian i bez ponownego wgrywania**: wymagają adresu albo KRS, imię i funkcja były dla nich nieobowiązkowe. Nowy test zasad dla nowego kształtu zapisu (57/57)
   - testy: okno (pola, brak funkcji, walidacja, pusty i błędny KRS, podpowiedź adresu), zapis na serwer bez funkcji; łącznie **626**. Testowy adres siedziby nie może zawierać „Kielno” — testy usuwania szukają tej nazwy na całym serwerze
+  - **układ okna po zrzutach Dawida z 6.12**: odstęp 20 między polami; nazwa zawsze nad ramką (wcześniej podpowiedziany adres miał ją nad polem, puste pola w środku, a długa nazwa KRS się ucinała); jaśniejsze podpowiedzi „np. …”, żeby nie udawały wpisanych wartości; „Anuluj” i „Akceptuję” w jednym rzędzie (przycisk z motywu na całą szerokość spychał je w dwa rzędy i nad „Anuluj” robiła się duża przerwa); mniejsze marginesy okna — przy otwartej klawiaturze widać wszystkie trzy pola. Test na motywie aplikacji łapie każdy z tych błędów; łącznie **627**
 - [ ] Pomysł na później: **logowanie przez Facebooka** (Dawid, 27.11.2026: „faktycznie pomińmy") — w Firebase darmowe, ale wymaga aplikacji w Meta for Developers (z polityką prywatności i instrukcją usuwania danych dla Mety) i jej utrzymywania; dziś Google + link z e-maila obsłuży każdego
 
 ## W toku (chore/064-paczka-play)

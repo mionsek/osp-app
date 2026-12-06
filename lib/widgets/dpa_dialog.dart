@@ -65,9 +65,21 @@ class _DpaDialogState extends State<_DpaDialog> {
   String? _required(String? v) =>
       (v ?? '').trim().isEmpty ? 'Wpisz, żeby zaakceptować umowę' : null;
 
+  /// Odstęp między polami — nazwa pola nad ramką nie dotyka poprzedniego.
+  static const double _fieldGap = 20;
+
+  /// Jaśniejsze podpowiedzi („np. …”) — przy ciemnych łatwo je wziąć za
+  /// wpisaną wartość, obok podpowiedzianego adresu.
+  static final _hintStyle = TextStyle(color: Colors.grey.shade500);
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Mniejsze marginesy niż domyślne: przy otwartej klawiaturze zostaje
+      // więcej miejsca na pola.
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       title: const Text('Umowa powierzenia danych'),
       content: SingleChildScrollView(
         child: Form(
@@ -97,23 +109,32 @@ class _DpaDialogState extends State<_DpaDialog> {
               Text('Jednostka', style: TextStyle(color: Colors.grey[600])),
               Text(widget.unitName,
                   style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
+              // Nazwa zawsze nad polem i odstęp między polami — inaczej
+              // podpowiedziany adres (nazwa nad polem) wyglądał inaczej niż
+              // puste pola (nazwa w środku), a dłuższa nazwa KRS się ucinała
+              // (zrzuty Dawida z 6.12.2026).
+              const SizedBox(height: 20),
               TextFormField(
                 key: const ValueKey('address'),
                 controller: _address,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Adres siedziby jednostki',
                   hintText: 'np. ul. Szkolna 1, 84-208 Kielno',
+                  hintStyle: _hintStyle,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                 ),
                 textCapitalization: TextCapitalization.sentences,
                 validator: _required,
               ),
+              const SizedBox(height: _fieldGap),
               TextFormField(
                 key: const ValueKey('krs'),
                 controller: _krs,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Numer KRS (jeśli jednostka ma)',
                   hintText: 'np. 0000123456',
+                  hintStyle: _hintStyle,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                 ),
                 keyboardType: TextInputType.number,
                 validator: (v) => (v ?? '').trim().isEmpty ||
@@ -121,10 +142,16 @@ class _DpaDialogState extends State<_DpaDialog> {
                     ? null
                     : 'Numer KRS ma do 10 cyfr',
               ),
+              const SizedBox(height: _fieldGap),
               TextFormField(
                 key: const ValueKey('person'),
                 controller: _person,
-                decoration: const InputDecoration(labelText: 'Imię i nazwisko'),
+                decoration: InputDecoration(
+                  labelText: 'Imię i nazwisko',
+                  hintText: 'np. Jan Kowalski',
+                  hintStyle: _hintStyle,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 textCapitalization: TextCapitalization.words,
                 validator: _required,
               ),
@@ -157,8 +184,11 @@ class _DpaDialogState extends State<_DpaDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Anuluj'),
         ),
+        // Motyw rozciąga przyciski na całą szerokość — wtedy „Anuluj”
+        // i „Akceptuję” lądowały w dwóch rzędach i zabierały miejsce polom.
         ElevatedButton(
           onPressed: _submit,
+          style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
           child: const Text('Akceptuję'),
         ),
       ],
