@@ -1253,6 +1253,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - odczyt przy synchronizacji najwyżej co 6 godzin (synchronizacja co 5 minut dawałaby odczyt co chwilę z każdego telefonu) i przy każdym uruchomieniu aplikacji; po zablokowaniu — przy każdej synchronizacji, więc cofnięcie pomyłki w konsoli odblokowuje od razu. Przy zakładaniu i dołączaniu — zawsze
   - niezależne od `syncFormat` (format danych jednostki blokuje tylko starsze telefony tej jednej jednostki, gdy nowsza wersja zapisze dane w nowym formacie); `minVersion` działa na wszystkich naraz, np. przy błędzie w starej wersji
   - testy: porównanie wersji, synchronizacja zablokowana i odblokowana po aktualizacji (wpis czeka na telefonie, potem trafia na serwer), wersje i pomyłki, które nie blokują, odczyt co 6 godzin, zakładanie i dołączanie, baner na ekranie głównym; łącznie **636**
+  - emulator: start bez błędów; banera na emulatorze nie widać (brak konta Google) — do sprawdzenia przez Dawida: w konsoli `config/app` → `minVersion` = `1.11.0`, zamknąć i otworzyć aplikację → baner i „Zaktualizuj”; potem pole usunąć i znów otworzyć aplikację → baner znika
 - [ ] Pomysł na później: **logowanie przez Facebooka** (Dawid, 27.11.2026: „faktycznie pomińmy") — w Firebase darmowe, ale wymaga aplikacji w Meta for Developers (z polityką prywatności i instrukcją usuwania danych dla Mety) i jej utrzymywania; dziś Google + link z e-maila obsłuży każdego
 
 ## W toku (chore/064-paczka-play)
