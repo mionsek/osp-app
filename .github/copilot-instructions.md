@@ -33,5 +33,5 @@
 ## Kontekst projektu
 - Aplikacja Flutter dla Ochotniczych Straży Pożarnych (OSP) w Polsce.
 - Pakiet: `pl.osp.osp_app`, branch główny: `master`.
-- Stack: Flutter ^3.11.4, Hive ^2.2.3, Riverpod ^2.6.1, go_router ^14.8.1.
-- Monetyzacja: AdMob (`google_mobile_ads`), IAP (`in_app_purchase`), konto `ospkielno@gmail.com` bez reklam.
+- Stack: Flutter ^3.11.4, Hive ^2.2.3, Riverpod ^2.6.1, go_router ^14.8.1, Firebase (logowanie i Firestore — serwer jednostek od wersji 1.10).
+- Bez reklam i płatności w aplikacji (AdMob i zakupy usunięte w feature/030); dobrowolne wsparcie przez link „Postaw mi kawę” (buycoffee.to).

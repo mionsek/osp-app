@@ -11,6 +11,8 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+# Pliki tymczasowe po scalaniu w Gicie (jeden trafił do repo w fix/094)
+.merge_file_*
 
 # IntelliJ related
 *.iml
