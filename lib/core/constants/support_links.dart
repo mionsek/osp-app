@@ -32,6 +32,13 @@ const String kPrivacyPolicyUrl = '${kWebsiteUrl}polityka-prywatnosci.html';
 /// przedstawiciel jednostki akceptuje przy zakładaniu jednostki.
 const String kDpaUrl = '${kWebsiteUrl}umowa-powierzenia.html';
 
+/// Aplikacja w Sklepie Play — przycisk „Zaktualizuj”, gdy wersja jest
+/// starsza niż najniższa obsługiwana przez serwer (`config/app.minVersion`).
+/// Zawsze wersja ze Sklepu, także w wersji testowej (`pl.osp.osp_app.test`
+/// w Sklepie nie ma).
+const String kPlayStoreUrl =
+    'https://play.google.com/store/apps/details?id=pl.osp.osp_app';
+
 /// Komunikat pokazywany, gdy zbiórka nie ma jeszcze adresu.
 const String kCoffeeNotReadyMessage =
     'Zbiórka nie jest jeszcze uruchomiona — dzięki za chęci!';

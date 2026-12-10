@@ -134,4 +134,19 @@ void main() {
 
     expect(onBar('OSP · administrator'), findsOneWidget);
   });
+
+  // feature/099: config/app.minVersion wyższa niż wersja telefonu.
+  testWidgets('za stara wersja: baner „Zaktualizuj” na ekranie głównym, '
+      'bez niego — nic', (tester) async {
+    await pump(tester, founder);
+    expect(find.text('Zaktualizuj'), findsNothing);
+
+    await pump(
+        tester,
+        founder.copyWith(
+            status: SyncStatus.error, requiredVersion: '1.11.0'));
+    expect(find.text('Zaktualizuj'), findsOneWidget);
+    expect(find.textContaining('co najmniej 1.11.0'), findsOneWidget);
+    expect(find.textContaining('Wpisy zostają na telefonie'), findsOneWidget);
+  });
 }

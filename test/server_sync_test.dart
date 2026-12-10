@@ -445,6 +445,90 @@ void main() {
     });
   });
 
+  // feature/099: najniższa wersja aplikacji ustawiana w konsoli Firebase.
+  group('najniższa wersja aplikacji (config/app.minVersion)', () {
+    Future<void> setMinVersion(Object value) =>
+        phones.fs.doc('config/app').set({'minVersion': value});
+
+    test('starsza wersja nie synchronizuje, wpisy czekają na telefonie; '
+        'po aktualizacji wysyłają się', () async {
+      final code = await create(await phone('a'));
+      await setMinVersion('2.1.0');
+
+      final a = await phone('a');
+      await db.addReport(report('r2', createdBy: 'a@gmail.com'));
+      await a.syncAll();
+      expect(a.state.status, SyncStatus.error);
+      expect(a.state.requiredVersion, '2.1.0');
+      expect(a.state.errorMessage, contains('co najmniej 2.1.0'));
+      expect((await phones.docs(code, 'reports')).keys, isNot(contains('r2')),
+          reason: 'stara wersja niczego nie wysyła');
+      expect(db.getReport('r2'), isNotNull, reason: 'wpis zostaje na telefonie');
+
+      SyncService.appVersion = '2.1.0 (test)';
+      await a.syncAll();
+      expect(a.state.status, SyncStatus.idle,
+          reason: 'po zablokowaniu sprawdza przy każdej synchronizacji');
+      expect(a.state.requiredVersion, isNull);
+      expect((await phones.docs(code, 'reports')).keys, contains('r2'));
+    });
+
+    test('ta sama albo nowsza wersja, brak ustawienia albo pomyłka '
+        'w konsoli — synchronizuje', () async {
+      await create(await phone('a'));
+      for (final value in <Object>['2.0.0', '1.10.0', '', 'nowa', 3]) {
+        await setMinVersion(value);
+        final a = await phone('a');
+        await a.syncAll();
+        expect(a.state.status, SyncStatus.idle, reason: 'minVersion: $value');
+        expect(a.state.requiredVersion, isNull, reason: 'minVersion: $value');
+      }
+      await phones.fs.doc('config/app').delete();
+      final a = await phone('a');
+      await a.syncAll();
+      expect(a.state.status, SyncStatus.idle);
+    });
+
+    test('odczyt najwyżej co ${SyncService.minVersionInterval.inHours} '
+        'godzin, gdy wersja jest w porządku', () async {
+      await create(await phone('a'));
+      final a = await phone('a');
+      await a.syncAll();
+      await setMinVersion('9.0.0');
+      await a.syncAll();
+      expect(a.state.status, SyncStatus.idle,
+          reason: 'nie przy każdej synchronizacji (co 5 minut)');
+      final fresh = await phone('a');
+      await fresh.syncAll();
+      expect(fresh.state.requiredVersion, '9.0.0',
+          reason: 'po ponownym uruchomieniu aplikacji — od razu');
+    });
+
+    test('za stara wersja nie zakłada jednostki ani do niej nie dołącza',
+        () async {
+      final code = await create(await phone('a'));
+      final a = await phone('a');
+      await a.inviteMember('b@gmail.com');
+      await setMinVersion('2.1.0');
+
+      final b = await phone('b');
+      final joining = b.lookupUnit(code);
+      await expectLater(joining, throwsA(isA<AppUpdateRequiredException>()));
+      expect(b.state.unitId, isNull);
+
+      final c = await phone('c');
+      Object? error;
+      try {
+        await phones.create(c, 'OSP Druga');
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isA<AppUpdateRequiredException>());
+      expect(describeSyncError(error!), contains('Sklepie Play'));
+      expect(c.state.unitId, isNull);
+    });
+  });
+
   test('telefon z jednostką na Dysku: po aktualizacji bez folderu, dane '
       'zostają i idą do nowej jednostki na serwerze (Dawid, 27.11.2026)',
       () async {

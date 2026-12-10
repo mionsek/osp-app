@@ -77,6 +77,11 @@ class SyncState {
   /// Kiedy jednostka zostanie usunięta; `null` — nikt tego nie zlecił.
   DateTime? get unitDeleteAt => unitDeleteRequestedAt?.add(deletionDelay);
 
+  /// Najniższa wersja aplikacji, z którą serwer jeszcze synchronizuje
+  /// (`config/app.minVersion`), gdy ta jest starsza — synchronizacja stoi
+  /// do aktualizacji. `null` — wersja w porządku.
+  final String? requiredVersion;
+
   const SyncState({
     this.status = SyncStatus.disconnected,
     this.lastSyncTime,
@@ -97,6 +102,7 @@ class SyncState {
     this.renumberNotes = const [],
     this.unitDeleteRequestedAt,
     this.unitDeleteRequestedBy,
+    this.requiredVersion,
   });
 
   SyncState copyWith({
@@ -121,6 +127,8 @@ class SyncState {
     DateTime? unitDeleteRequestedAt,
     String? unitDeleteRequestedBy,
     bool clearUnitDeletion = false,
+    String? requiredVersion,
+    bool clearRequiredVersion = false,
   }) {
     return SyncState(
       status: status ?? this.status,
@@ -147,6 +155,9 @@ class SyncState {
       unitDeleteRequestedBy: clearUnitDeletion
           ? null
           : (unitDeleteRequestedBy ?? this.unitDeleteRequestedBy),
+      requiredVersion: clearRequiredVersion
+          ? null
+          : (requiredVersion ?? this.requiredVersion),
     );
   }
 

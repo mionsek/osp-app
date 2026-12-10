@@ -7,6 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/support_links.dart';
+import '../core/utils/app_version.dart';
 import '../core/utils/time_format.dart';
 import '../models/models.dart';
 import '../models/sync_state.dart';
@@ -18,6 +19,7 @@ import 'sync_json.dart';
 
 /// Komunikat dla użytkownika zamiast surowego tekstu wyjątku.
 String describeSyncError(Object e) {
+  if (e is AppUpdateRequiredException) return e.message;
   // Brak sieci albo chwilowa awaria serwera.
   if (e is TimeoutException ||
       (e is FirebaseException &&
@@ -242,6 +244,7 @@ class SyncService {
   /// zapis akceptacji idzie w tej samej paczce co jednostka.
   Future<String> createUnit(String unitName,
       {required DpaConsent consent}) async {
+    await _checkMinVersion(force: true);
     await _resetUnitState();
     final email = _me;
     final config = _db.getConfig();
@@ -323,6 +326,7 @@ class SyncService {
 
   /// Szuka jednostki po kodzie zaproszenia, niczego jeszcze nie zmieniając.
   Future<UnitLookup> lookupUnit(String code) async {
+    await _checkMinVersion(force: true);
     final normalized = code.trim().toUpperCase();
     final found = await _fs
         .collection('inviteCodes')
@@ -1128,6 +1132,7 @@ class SyncService {
     _updateState(_state.copyWith(status: SyncStatus.syncing));
 
     try {
+      await _checkMinVersion();
       await _withAuthRetry(() async {
         await _pullConfig();
         await _pullDocuments();
@@ -1147,6 +1152,7 @@ class SyncService {
           status: SyncStatus.idle,
           lastSyncTime: DateTime.now(),
           clearError: true,
+          clearRequiredVersion: true,
           duplicateReportNumbers: duplicates,
           skippedFiles: _skippedFiles,
           lastSyncSent: _sentChanges,
@@ -1164,6 +1170,14 @@ class SyncService {
         errorMessage: 'Jednostka używa nowszej wersji aplikacji. '
             'Zaktualizuj aplikację, żeby synchronizować dane.',
         errorTime: DateTime.now(),
+      ));
+      return 0;
+    } on AppUpdateRequiredException catch (e) {
+      _updateState(_state.copyWith(
+        status: SyncStatus.error,
+        errorMessage: e.message,
+        errorTime: DateTime.now(),
+        requiredVersion: e.minVersion,
       ));
       return 0;
     } catch (e, stack) {
@@ -1313,6 +1327,50 @@ class SyncService {
   /// Identyfikatory wpisów (także usuniętych) na listach ratowników,
   /// pojazdów i sprzętu jednostki — z pełnego pobrania.
   final Map<String, Set<String>> _remoteListIds = {};
+
+  /// Jak często synchronizacja sprawdza najniższą wersję aplikacji
+  /// (`config/app.minVersion`). Przy każdej (co 5 minut) byłby to odczyt
+  /// co chwilę z każdego telefonu, a aktualizację i tak robi się w Sklepie.
+  static const Duration minVersionInterval = Duration(hours: 6);
+
+  DateTime? _minVersionCheckedAt;
+
+  /// Najniższa wersja aplikacji, z którą serwer synchronizuje — ustawiana
+  /// ręcznie w konsoli Firebase (`config/app`, pole `minVersion`, np.
+  /// „1.11.0”), gdy starsza wersja mogłaby zaszkodzić danym. Starsza
+  /// wersja nie synchronizuje i nie zakłada jednostek ani do nich nie
+  /// dołącza ([AppUpdateRequiredException]); wpisy zostają na telefonie
+  /// i wyślą się po aktualizacji.
+  ///
+  /// Nieudany odczyt niczego nie blokuje — bez sieci i tak nie ma
+  /// synchronizacji, a awaria tego jednego odczytu nie może jej zatrzymać.
+  /// Po zablokowaniu sprawdzamy przy każdej synchronizacji, żeby cofnięcie
+  /// pomyłki w konsoli odblokowało telefony od razu.
+  Future<void> _checkMinVersion({bool force = false}) async {
+    final checkedAt = _minVersionCheckedAt;
+    if (!force &&
+        _state.requiredVersion == null &&
+        checkedAt != null &&
+        DateTime.now().difference(checkedAt) < minVersionInterval) {
+      return;
+    }
+    final String? minVersion;
+    try {
+      final config = await _fs
+          .collection('config')
+          .doc('app')
+          .get()
+          .timeout(serverTimeout);
+      minVersion = _text(config.data()?['minVersion'])?.trim();
+    } catch (e) {
+      debugPrint('Nie udało się sprawdzić wersji minimalnej: $e');
+      return;
+    }
+    _minVersionCheckedAt = DateTime.now();
+    if (minVersion != null && AppVersion.isOlder(appVersion, minVersion)) {
+      throw AppUpdateRequiredException(minVersion);
+    }
+  }
 
   /// Wersja formatu danych jednostki (`syncFormat` w jednostce), którą ta
   /// aplikacja rozumie. Jednostka z wyższą wersją (nowsza aplikacja
@@ -2096,6 +2154,20 @@ class _ServerWrite {
 /// Jednostka zapisała dane w formacie nowszym, niż ta wersja aplikacji
 /// rozumie.
 class SyncFormatTooNewException implements Exception {}
+
+/// Ta wersja aplikacji jest starsza niż najniższa, z którą serwer jeszcze
+/// synchronizuje (`config/app.minVersion`).
+class AppUpdateRequiredException implements Exception {
+  final String minVersion;
+  const AppUpdateRequiredException(this.minVersion);
+
+  String get message => 'Ta wersja aplikacji jest za stara, żeby '
+      'synchronizować dane — potrzebna co najmniej $minVersion. Zaktualizuj '
+      'ją w Sklepie Play; wpisy z telefonu wyślą się po aktualizacji.';
+
+  @override
+  String toString() => message;
+}
 
 /// Jednostka została usunięta po terminie zleconym przez założyciela
 /// (feature/092). Dane na telefonie zostają — usuwa je ich właściciel.

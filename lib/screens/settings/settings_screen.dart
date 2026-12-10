@@ -9,6 +9,7 @@ import '../../models/unit_member.dart';
 import '../../core/utils/time_format.dart';
 import '../../services/bluetooth_print_service.dart';
 import '../../services/sync_service.dart' show describeSyncError;
+import '../../widgets/app_update_banner.dart';
 import '../../widgets/admin_only_notice.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
 import '../../widgets/delete_account_dialog.dart';
@@ -736,6 +737,8 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
             const SizedBox(height: 4),
             // Zlecone usunięcie jednostki — data i „Anuluj” (feature/092).
             const UnitDeletionBanner(),
+            // Za stara wersja do synchronizacji — przycisk do Sklepu.
+            const AppUpdateBanner(),
             // Usunięcie jednostki zleca tylko założyciel na własnym koncie.
             if (syncState.unitDeleteAt == null &&
                 syncState.isFounder(email) &&
