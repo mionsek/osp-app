@@ -1269,8 +1269,14 @@ zatwierdził — test zamknięty działa, testerzy instalują** (Dawid, 25.11).
 zaproszenie. **27.11.2026: 12 testerów, dzień 1 z 14** (Play Console) — wniosek o produkcję najwcześniej ok. **10.12.2026**. Testerów
 można dopisywać na bieżąco (lista e-mailowa ścieżki); kto przyjmie
 zaproszenie, zostaje testerem do końca testu.
-- [ ] Wniosek o produkcję po 14 dniach (Panel → Produkcyjna → „Poproś
-  o opublikowanie wersji produkcyjnej”; pytania o przebieg testu)
+- [x] Wniosek o produkcję po 14 dniach (Panel → Produkcyjna → „Poproś
+  o opublikowanie wersji produkcyjnej”; pytania o przebieg testu) — **wysłany
+  10.12.2026**, odpowiedź Google do 7 dni. Testerzy: 10 strażaków z grupy OSP,
+  reszta znajomi i rodzina, liczba zebrana w jeden dzień. Zgłosili drobne
+  poprawki (m.in. inspekcja gotowości operacyjnej — już jest w 1.10,
+  feature/084); we wniosku: w wersji ze sklepu jeszcze bez poprawek
+- [ ] Do odpowiedzi Google: nie wstrzymywać testu zamkniętego, nie usuwać
+  testerów, 1.9.19 (42) zostaje na ścieżce testu zamkniętego
 - [ ] Po publikacji: na stronie `docs/index.html` „Jak zdobyć aplikację” →
   link do Sklepu Play; wybór krajów produkcji (komunikat o blokowaniu
   geograficznym w UE)
