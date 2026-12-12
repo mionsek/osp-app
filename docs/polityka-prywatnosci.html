@@ -25,62 +25,95 @@
 
   <main class="wrap">
     <h1>Polityka prywatności aplikacji Raporty OSP</h1>
-    <p class="meta">Obowiązuje od 1 grudnia 2026 r. (poprzednia wersja: od 16 listopada 2026 r.)</p>
+    <p class="meta">Obowiązuje od 1 grudnia 2026 r. — dla wersji 1.10 i nowszych
+      (punkty 1–9) i dla wersji do 1.9 z Dyskiem Google (punkt 10).
+      Poprzednia wersja: od 16 listopada 2026 r.</p>
 
     <div class="note">
-      <p><strong>W skrócie:</strong> aplikacja nie ma serwera, reklam ani statystyk
-        użycia. Autor aplikacji nie otrzymuje żadnych danych. Dane, które wpiszesz,
-        są przechowywane na Twoim telefonie, a jeśli jednostka korzysta z synchronizacji —
-        także w folderze jednostki na Dysku Google konta, na którym ją założono.</p>
+      <p><strong>W skrócie:</strong> dane jednostki są na telefonach jej członków
+        i na serwerze aplikacji w Warszawie (Google Firebase). Widzą je tylko
+        członkowie jednostki. Za dane odpowiada jednostka OSP — jest ich
+        administratorem — a autor aplikacji przechowuje je w jej imieniu na
+        podstawie umowy powierzenia. Konto Google służy tylko do logowania
+        (adres e-mail i imię), bez dostępu do Dysku i poczty. Bez reklam
+        i statystyk użycia; nikomu nie sprzedajemy danych.</p>
     </div>
 
-    <h2>1. Kto odpowiada za aplikację</h2>
+    <h2>1. Kto odpowiada za dane</h2>
     <p>Aplikację Raporty OSP („aplikacja”) przygotował i udostępnia jej autor
-      (Dawid Mionskowski), kontakt: <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.</p>
-    <p>Aplikacja jest narzędziem dla Ochotniczych Straży Pożarnych. Za dane osobowe
-      wpisywane do aplikacji — dane członków jednostki i osób wymienionych w
-      dokumentach — odpowiada jednostka OSP, która z niej korzysta (jest ich
-      administratorem). Autor aplikacji nie ma dostępu do tych danych i ich nie przetwarza.</p>
-
-    <h2>2. Jakie dane są w aplikacji</h2>
-    <p>Aplikacja przechowuje to, co wpisze użytkownik, oraz — przy synchronizacji — krótką notatkę o koncie członka jednostki (ostatni punkt):</p>
+      (Dawid Mionskowski), kontakt:
+      <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.</p>
     <ul>
-      <li><strong>Dane jednostki</strong> — nazwa, miejscowość i adres remizy.</li>
-      <li><strong>Ratownicy</strong> — imię, nazwisko, stopień, funkcje (kierowca, dowódca, KPP) i termin ważności badań lekarskich.</li>
-      <li><strong>Pojazdy i sprzęt</strong> — nazwy, oznaczenia, numery rejestracyjne, normy zużycia paliwa.</li>
-      <li><strong>Wyjazdy</strong> — data, godziny, adres zdarzenia, rodzaj zagrożenia, obsada pojazdów.</li>
-      <li><strong>Przekazania mienia</strong> — miejsce i czas, opis mienia oraz imię i nazwisko, adres i telefon osoby, której przekazano teren, obiekt lub mienie.</li>
-      <li><strong>Przejazdy i praca sprzętu</strong> — stany licznika, trasy, cele przejazdów, kierowcy, czas pracy urządzeń.</li>
-      <li><strong>Autor wpisu</strong> — przy synchronizacji wyjazdy, przekazania i przejazdy zapisują adres e-mail konta Google, z którego je dodano, a na wspólnym koncie jednostki także wskazanie ratownika, który wpisywał.</li>
-      <li><strong>Członkowie jednostki</strong> — telefon, który dołączył do jednostki, zapisuje w jej folderze notatkę o swoim koncie: adres e-mail, datę dołączenia, datę ostatniej synchronizacji (odświeżaną najwyżej co kilka godzin) i wersję aplikacji. Nic więcej — bez modelu telefonu czy lokalizacji. Notatkę widzą członkowie jednostki; administrator widzi na tej podstawie, kto naprawdę korzysta z aplikacji, a kto tylko dostał zaproszenie. Znika przy „Wyloguj i usuń dane”.</li>
+      <li><strong>Dane jednostki</strong> — wszystko, co członkowie wpisują
+        (ratownicy, wyjazdy, przekazania mienia, ewidencja, członkowie jednostki).
+        Administratorem tych danych jest <strong>jednostka OSP</strong>, która
+        korzysta z aplikacji. Autor jest <strong>podmiotem przetwarzającym</strong>
+        (art. 28 RODO): przechowuje dane na serwerze w imieniu jednostki, na
+        podstawie <a href="umowa-powierzenia.html">umowy powierzenia</a>, którą
+        przedstawiciel jednostki akceptuje w aplikacji przy jej zakładaniu.</li>
+      <li><strong>Dane konta</strong> — adres e-mail, imię i nazwisko z konta Google
+        oraz identyfikator konta w aplikacji. Ich administratorem jest autor:
+        są potrzebne, żeby aplikacja działała (logowanie, członkostwo w jednostce)
+        — art. 6 ust. 1 lit. b RODO.</li>
     </ul>
 
-    <h2>3. Gdzie dane są przechowywane</h2>
-    <h3>Na telefonie</h3>
-    <p>Wszystkie dane są zapisane w pamięci aplikacji na urządzeniu. Aplikacja
-      wyłącza kopię zapasową Androida, więc dane nie trafiają do kopii telefonu
-      na koncie Google użytkownika.</p>
-    <h3>Na Dysku Google jednostki (opcjonalnie)</h3>
-    <p>Jeśli użytkownik zaloguje się kontem Google i założy jednostkę albo do niej
-      dołączy, dane jednostki są zapisywane w folderze <code>OSP_App_…</code> na
-      Dysku Google konta, na którym jednostkę założono, i udostępniane osobom,
-      które administrator jednostki zaprosi. Przy zaproszeniu Google wysyła
-      zapraszanej osobie e-mail z nazwą jednostki i kodem zaproszenia. Dane na Dysku
-      podlegają <a href="https://policies.google.com/privacy">Polityce prywatności Google</a>.</p>
+    <h2>2. Jakie dane są w aplikacji</h2>
+    <ul>
+      <li><strong>Konto</strong> — adres e-mail, imię i nazwisko z konta Google, identyfikator konta.</li>
+      <li><strong>Członkowie jednostki</strong> — adres e-mail, imię i nazwisko, rola
+        (administrator, członek, wspólne urządzenie), data dołączenia, data ostatniej
+        synchronizacji (odświeżana najwyżej co kilka godzin) i wersja aplikacji.
+        Na liście zaproszonych — adres e-mail zaproszonej osoby, rola oraz adres
+        i imię zapraszającego.</li>
+      <li><strong>Dane jednostki</strong> — nazwa, miejscowość i adres remizy.</li>
+      <li><strong>Ratownicy</strong> — imię, nazwisko, stopień, funkcje (kierowca, dowódca, KPP)
+        i termin ważności badań lekarskich. Termin badań to dana o zdrowiu
+        (art. 9 RODO) — aplikacja przechowuje tylko datę, bez wyników.</li>
+      <li><strong>Pojazdy i sprzęt</strong> — nazwy, oznaczenia, numery rejestracyjne, normy zużycia paliwa.</li>
+      <li><strong>Wyjazdy</strong> — data, godziny, adres zdarzenia, rodzaj zagrożenia, obsada pojazdów.</li>
+      <li><strong>Przekazania mienia</strong> — miejsce i czas, opis mienia oraz imię i nazwisko,
+        adres i telefon osoby, której przekazano teren, obiekt lub mienie.</li>
+      <li><strong>Przejazdy i praca sprzętu</strong> — stany licznika, trasy, cele przejazdów,
+        kierowcy, czas pracy urządzeń.</li>
+      <li><strong>Autor wpisu</strong> — wyjazdy, przekazania i przejazdy zapisują adres e-mail
+        konta, z którego je dodano, a na wspólnym urządzeniu jednostki (np. tablecie
+        w wozie) także wskazanie ratownika, który wpisywał.</li>
+      <li><strong>Umowa powierzenia</strong> — nazwa i adres siedziby jednostki (oraz numer
+        KRS, jeśli go podano), imię i nazwisko osoby, która zaakceptowała umowę, jej konto,
+        wersja umowy i czas akceptacji;
+        a także kto i kiedy przekazał jednostkę innemu członkowi albo zlecił jej usunięcie
+        (konto, czas).</li>
+    </ul>
 
-    <h2>4. Dostęp do konta Google</h2>
-    <p>Przy logowaniu aplikacja prosi o dostęp do Dysku Google. Jest on potrzebny,
-      bo folder jednostki zakłada jedna osoba, a dokumenty dopisują i odczytują inne —
-      węższe uprawnienie Google nie pozwala widzieć plików utworzonych przez kolegów.
-      Aplikacja korzysta tylko z folderu jednostki i nie odczytuje, nie zmienia ani
-      nie usuwa innych plików na Dysku. Z konta Google aplikacja odczytuje też adres
-      e-mail i imię, żeby pokazać, kto jest zalogowany, i oznaczać autora wpisów.</p>
-    <p>Korzystanie z informacji otrzymanych z interfejsów API Google jest zgodne z
-      <a href="https://developers.google.com/terms/api-services-user-data-policy">Zasadami dotyczącymi danych użytkownika w usługach interfejsów API Google</a>,
-      w tym z wymogami ograniczonego użytkowania (Limited Use). Dane z konta Google
-      nie są przekazywane autorowi aplikacji ani nikomu innemu, nie służą do reklam
-      i nie są używane do trenowania modeli sztucznej inteligencji.</p>
-    <p>Dostęp aplikacji do konta można w każdej chwili cofnąć na stronie
+    <h2>3. Gdzie dane są przechowywane i kto ma do nich dostęp</h2>
+    <h3>Na telefonie</h3>
+    <p>Dane jednostki są zapisane w pamięci aplikacji na urządzeniu — dzięki temu
+      aplikacja działa także bez zasięgu. Aplikacja wyłącza kopię zapasową Androida,
+      więc dane nie trafiają do kopii telefonu na koncie Google użytkownika.
+      Bez logowania (tryb offline) dane są tylko na telefonie.</p>
+    <h3>Na serwerze aplikacji</h3>
+    <p>Po zalogowaniu i założeniu jednostki albo dołączeniu do niej dane jednostki
+      są synchronizowane z serwerem aplikacji: bazą Google Cloud Firestore w regionie
+      Warszawa (europe-central2). Logowanie obsługuje Google Firebase Authentication.
+      Usługi te świadczy Google Ireland Limited jako dalszy podmiot przetwarzający,
+      na podstawie umowy powierzenia Google (Cloud Data Processing Addendum); dane
+      logowania mogą być przetwarzane przez Google także poza Europejskim Obszarem
+      Gospodarczym, na podstawie standardowych klauzul umownych.</p>
+    <ul>
+      <li>Dane jednostki widzą tylko jej członkowie — zaproszeni przez administratora
+        jednostki, którzy dołączyli kodem. Uprawnienia (kto może zmieniać listy,
+        cudze wpisy, zapraszać) sprawdza serwer, nie tylko aplikacja.</li>
+      <li>Autor ma techniczny dostęp do serwera przez konsolę administracyjną
+        Google Firebase. Korzysta z niego tylko w zakresie potrzebnym do utrzymania
+        aplikacji albo na prośbę jednostki.</li>
+    </ul>
+
+    <h2>4. Logowanie kontem Google</h2>
+    <p>Aplikacja loguje kontem Google i dostaje z niego tylko podstawowe dane:
+      adres e-mail, imię i nazwisko oraz link do zdjęcia profilowego (aplikacja
+      go nie wyświetla i nie zapisuje w danych jednostki).
+      Nie ma dostępu do Dysku, poczty, kontaktów ani innych danych konta Google.
+      Dostęp aplikacji do konta można w każdej chwili cofnąć na stronie
       <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
 
     <h2>5. Lokalizacja i Bluetooth</h2>
@@ -96,53 +129,100 @@
         Bluetooth także zgody na lokalizację.</li>
     </ul>
 
-    <h2>6. Udostępnianie danych</h2>
-    <p>Autor aplikacji nie zbiera, nie sprzedaje i nie udostępnia danych. Dane
-      opuszczają telefon tylko:</p>
+    <h2>6. Komu dane są przekazywane</h2>
+    <p>Autor nie sprzedaje danych, nie wyświetla reklam i nie zbiera statystyk użycia.
+      Dane trafiają tylko:</p>
     <ul>
-      <li>do folderu jednostki na Dysku Google — gdy jednostka korzysta z synchronizacji;</li>
+      <li>na serwer aplikacji (Google Firebase, jak w punkcie 3) — do pozostałych
+        członków tej samej jednostki;</li>
       <li>tam, gdzie użytkownik sam je wyśle — wydruk, PDF albo plik Excel wysłany przez
         wybraną aplikację (np. pocztę lub komunikator) albo drukarkę;</li>
-      <li>do usługi geokodowania — tylko przy „Wstaw adres z GPS”, jak opisano wyżej.</li>
+      <li>do autora — tylko w e-mailu „Zgłoś problem”, który użytkownik sam wysyła:
+        aplikacja dokłada do niego wersję aplikacji i listę ostatnich błędów z telefonu
+        (widać je przed wysłaniem i można je usunąć). Dziennik błędów jest tylko na
+        telefonie i znika z danymi jednostki;</li>
+      <li>do usługi geokodowania — tylko przy „Wstaw adres z GPS”.</li>
     </ul>
+    <p>Dane nie są używane do trenowania modeli sztucznej inteligencji.</p>
 
     <h2>7. Jak długo dane są przechowywane i jak je usunąć</h2>
     <ul>
-      <li>Dane na telefonie są przechowywane, dopóki użytkownik ich nie usunie.
-        W Ustawieniach aplikacji opcja „Wyloguj” → „Wyloguj i usuń dane” usuwa dane
-        jednostki z telefonu; odinstalowanie aplikacji usuwa wszystkie jej dane z telefonu.</li>
-      <li>Dane w folderze jednostki na Dysku Google pozostają tam po wylogowaniu
-        jednego użytkownika — o ich przechowywaniu i usunięciu decyduje jednostka
-        (właściciel folderu). Usunięty w aplikacji wpis znika ze wszystkich telefonów
-        jednostki, a w folderze na Dysku zostaje po nim tylko znacznik z identyfikatorem
-        i datą usunięcia — bez treści wpisu, nazwisk, adresów i telefonów (dzięki
-        temu wpis nie wraca z innego telefonu).</li>
-      <li>Krok po kroku: <a href="usuwanie-danych.html">usuwanie konta i danych</a>.</li>
-      <li>Okres przechowywania dokumentów (np. potwierdzeń udziału i przekazań
-        mienia) określa jednostka zgodnie z obowiązującymi ją przepisami.</li>
+      <li><strong>Dane jednostki</strong> są na serwerze, dopóki istnieje jednostka.
+        Okres przechowywania dokumentów (np. potwierdzeń udziału i przekazań mienia)
+        określa jednostka zgodnie z obowiązującymi ją przepisami. Usunięty w aplikacji
+        wpis znika ze wszystkich urządzeń jednostki, a na serwerze zostaje po nim tylko
+        znacznik z identyfikatorem i datą usunięcia — bez treści, nazwisk, adresów
+        i telefonów (dzięki temu wpis nie wraca z innego telefonu).</li>
+      <li><strong>Usunięcie konta</strong> — w aplikacji: <strong>Ustawienia → Usuń konto</strong>.
+        Członek odchodzi wtedy z jednostki (znika jego konto i rekord członka; wpisy,
+        które dodał, zostają w jednostce — należą do niej). Gdy konto usuwa założyciel
+        jednostki, a są w niej inni członkowie, jednostka przechodzi na następcę
+        (administratora, który jest w niej najdłużej, a gdy takiego nie ma — na wspólne
+        konto jednostki albo na najdłużej obecnego członka) i zostaje; tylko gdy założyciel
+        jest w niej sam, jednostka znika razem z jego kontem.</li>
+      <li><strong>Usunięcie jednostki</strong> — zleca je założyciel: <strong>Ustawienia →
+        Usuń jednostkę</strong>. Dane znikają z serwera po 7 dniach; do tego czasu wszyscy
+        członkowie widzą datę usunięcia, a każdy administrator jednostki może je anulować.
+        Usuwa je pierwsze urządzenie jednostki, które połączy się po terminie, a jeśli
+        żadne się nie połączy — autor aplikacji, najpóźniej w ciągu 30 dni.</li>
+      <li><strong>Telefon</strong> — „Wyloguj” → „Wyloguj i usuń dane” usuwa dane jednostki
+        z telefonu; odinstalowanie aplikacji usuwa wszystkie jej dane z telefonu.</li>
+      <li><strong>Umowa powierzenia</strong> — zapis jej akceptacji, przekazań jednostki
+        i zlecenia jej usunięcia zostaje także po usunięciu jednostki, jako dowód zawarcia
+        i wykonania umowy, do czasu przedawnienia roszczeń z niej wynikających.</li>
+      <li>Krok po kroku, także bez aplikacji: <a href="usuwanie-danych.html">usuwanie konta i danych</a>.</li>
     </ul>
 
     <h2>8. Prawa osób, których dane dotyczą</h2>
     <p>Osoby, których dane wpisano do aplikacji (członkowie jednostki, osoby
       przejmujące mienie), mogą korzystać z praw wynikających z RODO — m.in. dostępu
-      do danych, ich sprostowania i usunięcia — kontaktując się z jednostką OSP,
-      która je wpisała. Autor aplikacji nie ma do tych danych dostępu, ale chętnie
-      pomoże w sprawach dotyczących działania aplikacji.</p>
+      do danych, ich sprostowania, usunięcia i ograniczenia przetwarzania — kontaktując
+      się z jednostką OSP, która jest ich administratorem. Autor pomaga jednostce
+      w realizacji tych praw zgodnie z umową powierzenia. W sprawach danych konta
+      można pisać bezpośrednio do autora:
+      <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.
+      Każdemu przysługuje skarga do Prezesa Urzędu Ochrony Danych Osobowych.</p>
 
     <h2>9. Bezpieczeństwo</h2>
-    <p>Połączenia z Google są szyfrowane (HTTPS). Dostęp do folderu jednostki mają
-      tylko osoby zaproszone przez jej administratora. Telefon z danymi jednostki
-      warto chronić blokadą ekranu.</p>
+    <ul>
+      <li>Połączenia z serwerem są szyfrowane (TLS), a dane na serwerze — szyfrowane przez Google.</li>
+      <li>Serwer przyjmuje zapis tylko od członka jednostki i tylko taki, na jaki pozwala
+        jego rola (np. listy ratowników i pojazdów zmienia administrator jednostki).</li>
+      <li>Przy usunięciu wpisu na serwerze nie zostaje jego treść.</li>
+      <li>Telefon z danymi jednostki warto chronić blokadą ekranu; zgubiony tablet
+        jednostki — wylogować w ustawieniach konta Google.</li>
+    </ul>
 
-    <h2>10. Dzieci</h2>
+    <h2>10. Wersje aplikacji do 1.9 (Dysk Google)</h2>
+    <p>Wersje do 1.9 nie korzystały z serwera aplikacji: dane jednostki były na telefonach
+      i w folderze <code>OSP_App_…</code> na Dysku Google konta, na którym założono
+      jednostkę, udostępnianym zaproszonym członkom (Google wysyłał im przy tym e-mail
+      z nazwą jednostki i kodem zaproszenia). Autor nie miał do tych danych dostępu.
+      Telefon zapisywał w folderze krótką notatkę o koncie członka (adres e-mail, data
+      dołączenia, data ostatniej synchronizacji, wersja aplikacji).</p>
+    <p>Przy logowaniu wersje do 1.9 prosiły o dostęp do Dysku Google — folder jednostki
+      zakładała jedna osoba, a dokumenty dopisywały inne. Aplikacja korzystała tylko
+      z folderu jednostki i nie odczytywała, nie zmieniała ani nie usuwała innych plików.
+      Korzystanie z informacji otrzymanych z interfejsów API Google jest zgodne z
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Zasadami dotyczącymi danych użytkownika w usługach interfejsów API Google</a>,
+      w tym z wymogami ograniczonego użytkowania (Limited Use). Dane z konta Google nie
+      są przekazywane autorowi ani nikomu innemu, nie służą do reklam i nie są używane
+      do trenowania modeli sztucznej inteligencji.</p>
+    <p>Po aktualizacji do wersji 1.10 aplikacja nie korzysta już z Dysku: zapomina folder
+      jednostki, a dane z telefonu trafiają na serwer dopiero po założeniu jednostki albo
+      dołączeniu do niej. Folder na Dysku zostaje u jego właściciela, dopóki go nie
+      usunie; dostęp do Dysku można cofnąć na
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+    <h2>11. Dzieci</h2>
     <p>Aplikacja jest przeznaczona dla dorosłych członków jednostek OSP i nie jest
       kierowana do dzieci.</p>
 
-    <h2>11. Zmiany polityki</h2>
+    <h2>12. Zmiany polityki</h2>
     <p>O zmianach tej polityki informujemy na tej stronie, z nową datą obowiązywania.
       Istotne zmiany zostaną też opisane w informacjach o nowej wersji aplikacji.</p>
 
-    <h2>12. Kontakt</h2>
+    <h2>13. Kontakt</h2>
     <p>Pytania dotyczące prywatności:
       <a href="mailto:raporty.osp@gmail.com">raporty.osp@gmail.com</a>.</p>
   </main>
@@ -151,6 +231,7 @@
     <div class="wrap">
       <span>Raporty OSP · autor: Dawid Mionskowski</span>
       <a href="./">Strona główna</a>
+      <a href="umowa-powierzenia.html">Umowa powierzenia</a>
       <a href="privacy-policy.html" lang="en">Privacy policy (English)</a>
     </div>
   </footer>
