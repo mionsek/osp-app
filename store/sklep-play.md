@@ -194,52 +194,103 @@ Wersja 1.10 synchronizuje przez serwer aplikacji (Firebase, Warszawa), a nie
 przez Dysk. Wszystko poniżej zmienić **w tym samym wydaniu**, w którym idzie
 paczka 1.10 — wcześniej deklaracje nie zgadzałyby się z wersją w Sklepie.
 
-**Opis w sklepie** — zamiast punktów o Dysku i prywatności:
+**Kolejność w dniu wydania** (chore/100, dostęp do produkcji od 12.12.2026):
+
+1. `config/app.minVersion` w Firestore usunięte (po teście feature/099).
+2. Scalenie gałęzi wydania do `master` — na stronie nowa polityka, strona
+   usuwania danych i regulamin; sprawdzić, że linki działają.
+3. Test wewnętrzny → Utwórz wersję → paczka `Raporty-OSP-1.10.0-45.aab`
+   (bez recenzji, dostępna po kilku minutach). Na telefonie z 1.9.19 ze
+   Sklepu: aktualizacja, dane zostają, logowanie, założenie jednostki
+   i synchronizacja w wersji podpisanej przez Google.
+4. Wpis w sklepie (pełny opis niżej), „Dane logowania” (tekst niżej),
+   „Bezpieczeństwo danych” (zmiany niżej).
+5. Produkcja → Utwórz wersję → „Dodaj z biblioteki” (ta sama paczka 45),
+   kraje: Polska, informacje o wersji (niżej) → wysłać do recenzji.
+
+**Pełny opis 1.10** (zastępuje cały pełny opis; krótki opis bez zmian;
+1811 znaków z 4000):
 
 ```
+Raporty OSP to darmowa aplikacja dla Ochotniczych Straży Pożarnych. Na miejscu zdarzenia wypełnisz w niej dokumenty wymagane po działaniach ratowniczych, a w jednostce poprowadzisz ewidencję przejazdów i pracy sprzętu.
+
+CZTERY DOKUMENTY W UKŁADZIE PAPIEROWYCH FORMULARZY
+• Potwierdzenie udziału w działaniu ratowniczym — kto brał udział, jakimi pojazdami, w jakich godzinach i przy jakim zagrożeniu.
+• Potwierdzenie przekazania terenu, obiektu lub mienia — według wzoru z rozporządzenia MSWiA z 17 września 2021 r.
+• Karta drogowa — miesięczna ewidencja przejazdów pojazdu z licznikiem, trasą i rozliczeniem paliwa. Wyjazd alarmowy dopisuje się do karty sam.
+• Karta pracy sprzętu — pilarki, agregaty, motopompy: praca przy akcjach i ćwiczeniach oraz rozruchy kontrolne.
+
+DRUK I WYSYŁKA
+• Druk na zwykłej drukarce albo na przenośnej drukarce Bluetooth, np. w samochodzie.
+• Wysyłka jako PDF, karty także jako plik Excel.
+
 CAŁA JEDNOSTKA NA KILKU TELEFONACH I TABLETACH
 • Wspólne dane jednostki — druhowie dołączają kodem zaproszenia, tablet w wozie działa na koncie jednostki i pyta, kto wpisuje.
 • Administrator decyduje, kto ma dostęp i kto może poprawiać dane — pilnuje tego serwer.
 
+A TAKŻE
+• Ewidencja ratowników (z terminami badań lekarskich), pojazdów i sprzętu.
+• Roczne statystyki wyjazdów.
+• Działa bez logowania i bez internetu — wtedy dane są tylko na telefonie.
+
 PRYWATNOŚĆ
 Bez reklam i bez statystyk użycia. Dane jednostki są na telefonach jej członków i na serwerze aplikacji w Warszawie, widoczne tylko dla członków jednostki. Konto Google służy tylko do logowania — bez dostępu do Dysku i poczty.
+
+Raporty OSP to niezależny, społeczny projekt. Nie jest oficjalną aplikacją Państwowej Straży Pożarnej ani Związku Ochotniczych Straży Pożarnych RP.
+
+Pytania, błędy i pomysły: raporty.osp@gmail.com
 ```
 
-**Dostęp do aplikacji (dla recenzenta)** — bez akapitu o „unverified app”
-(aplikacja prosi już tylko o e-mail i imię):
+**Dane logowania (dla recenzenta)** — pole „Inne informacje”, zastępuje
+cały tekst; bez akapitu o „unverified app” (aplikacja prosi już tylko
+o e-mail i imię); konto recenzji i jego nazwa bez zmian; okno umowy po
+fix/096 nie wymaga KRS (459 znaków z 500):
 
 ```
-All features work without signing in: on the welcome screen tap "Utwórz nową jednostkę" (Create a new unit), then "Kontynuuj bez logowania (tryb offline)" (Continue without signing in) and enter any unit name and locality. To test unit sync, sign in with the account above and create a unit - the app asks to accept the data processing agreement (any 10-digit KRS number, e.g. 0000123456). Account deletion: Settings -> "Usuń konto".
+All features work without signing in: on the welcome screen tap "Utwórz nową jednostkę" (Create a new unit), then "Kontynuuj bez logowania (tryb offline)" (Continue without signing in) and enter any unit name and locality. To test unit sync, sign in with the account above and create a unit - the app asks to accept the data processing agreement: enter any address and name (KRS is optional) and tick the statement. Account deletion: Settings -> "Usuń konto".
 ```
 
-**Bezpieczeństwo danych** — zmiany względem tabeli wyżej:
+**Bezpieczeństwo danych** — w Play jest dziś deklaracja z 1.9.19. Wersja
+1.9.20 nie trafiła do Play, więc jej dwa typy (notatka członka) też trzeba
+dopisać teraz.
 
 | Pytanie | Odpowiedź 1.10 |
 |---|---|
 | Czy wszystkie dane są szyfrowane podczas przesyłania? | Tak (TLS do serwera Firebase) |
 | Metody tworzenia kont | OAuth (logowanie przez Google) |
 | Usuwanie konta w aplikacji | Tak: Ustawienia → Usuń konto |
-| Link do usuwania konta | `https://mionsek.github.io/osp-app/usuwanie-danych.html` (także prośba e-mailem bez aplikacji) |
+| Link do usuwania konta | `https://mionsek.github.io/osp-app/usuwanie-danych.html` (bez zmian; po scaleniu strona opisuje 1.10, także prośbę e-mailem bez aplikacji) |
 | Udostępnianie | Nie — Google (Firebase) to dostawca usługi działający w imieniu autora (umowa powierzenia), a nie odbiorca danych |
 
-Typy danych: wszystkie z tabeli wyżej zostają (zbierane, nieudostępniane,
-opcjonalne — tryb offline nie wysyła niczego; cel **Funkcje aplikacji**),
-a dochodzą:
+Typy danych — wszystkie z tabeli wyżej zostają (zbierane, nieudostępniane,
+nie przetwarzane tymczasowo, opcjonalne — tryb offline nie wysyła niczego;
+cel **Funkcje aplikacji**). **Dopisać** (te same odpowiedzi, cel **Funkcje
+aplikacji** i **Zarządzanie kontem**):
 
 | Kategoria → typ | Skąd w aplikacji 1.10 |
 |---|---|
-| Dane osobowe → Identyfikatory użytkownika | identyfikator konta w Firebase (klucz rekordu członka); cel **Zarządzanie kontem** |
-| Dane osobowe → Imię i nazwisko | także imię i nazwisko z konta Google na liście członków i przy zaproszeniu; osoba akceptująca umowę powierzenia |
+| Dane osobowe → Identyfikatory użytkownika | identyfikator konta w Firebase (klucz rekordu członka) |
+| Aktywność w aplikacji → Interakcje z aplikacją | data dołączenia i ostatniej synchronizacji w rekordzie członka |
+| Informacje o aplikacjach i działaniu → Inne dane o działaniu aplikacji | wersja aplikacji w rekordzie członka |
 
-„Interakcje z aplikacją” (data dołączenia i ostatniej synchronizacji)
-i „Inne dane o działaniu aplikacji” (wersja) są teraz w rekordzie członka
-na serwerze — deklaracja bez zmian.
+**Zmienić**: Dane osobowe → Imię i nazwisko — dopisać cel **Zarządzanie
+kontem** (imię i nazwisko z konta Google na liście członków i przy
+zaproszeniu; osoba akceptująca umowę powierzenia).
 
-**Polityka prywatności i strona usuwania danych** dla 1.10 czekają na gałęzi
-`docs/086-polityka-2.0` — scalić do `master` (czyli opublikować na stronie)
-w tym samym dniu, w którym paczka 1.10 idzie do recenzji. Wcześniej nie: Google
-czyta politykę przy recenzji wersji 1.9.19 i porównuje ją z aplikacją
-(Dawid, 30.11.2026).
+**Informacje o wersji 1.10** (pl-PL, 457 znaków z 500):
+
+```
+<pl-PL>
+Synchronizacja przez serwer aplikacji w Warszawie zamiast Dysku Google. Logowanie Google tylko e-mailem i imieniem, bez dostępu do Dysku.
+Po aktualizacji zaloguj się ponownie: jedna osoba zakłada jednostkę, pozostali dołączają kodem zaproszenia. Wpisy z telefonu zostają i trafią na serwer.
+Nowe: inspekcja gotowości operacyjnej, przekazanie i usuwanie jednostki, osobne godziny pojazdu zadysponowanego później, regulamin. Poprawki zgłoszone przez testerów.
+</pl-PL>
+```
+
+**Polityka prywatności, strona usuwania danych i regulamin** dla 1.10 są
+w gałęzi wydania (chore/100: docs/086 i docs/095) — scalić do `master`
+(czyli opublikować na stronie) w tym samym dniu, w którym paczka 1.10 idzie
+do recenzji. Adres polityki w Play bez zmian.
 
 ## 4. Test zamknięty
 

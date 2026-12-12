@@ -1262,6 +1262,14 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - niezależne od `syncFormat` (format danych jednostki blokuje tylko starsze telefony tej jednej jednostki, gdy nowsza wersja zapisze dane w nowym formacie); `minVersion` działa na wszystkich naraz, np. przy błędzie w starej wersji
   - testy: porównanie wersji, synchronizacja zablokowana i odblokowana po aktualizacji (wpis czeka na telefonie, potem trafia na serwer), wersje i pomyłki, które nie blokują, odczyt co 6 godzin, zakładanie i dołączanie, baner na ekranie głównym; łącznie **636**
   - emulator: start bez błędów; banera na emulatorze nie widać (brak konta Google) — do sprawdzenia przez Dawida: w konsoli `config/app` → `minVersion` = `1.11.0`, zamknąć i otworzyć aplikację → baner i „Zaktualizuj”; potem pole usunąć i znów otworzyć aplikację → baner znika
+  - **11.12.2026: `minVersion` = `1.11.0` ustawione na prośbę Dawida** („nie możesz tego zrobić za mnie?”) przez zalogowany Firebase CLI (konto właściciela, zapis przez REST Firestore — zasady dotyczą tylko aplikacji). Dokumentu `config/app` wcześniej nie było. **Usunąć przed wydaniem 1.10** — inaczej zatrzyma synchronizację u wszystkich
+- [ ] **Wydanie 1.10 w Sklepie** (chore/100, Dawid 12.12.2026: dostęp do produkcji przyznany — „Ty przygotuj do wydania, ja testuję”):
+  - gałąź wydania z feature/099 + docs/095 (regulamin: strona i notka przy logowaniu, „O aplikacji” → „Regulamin”) + docs/086 (polityka, strona usuwania danych, strona główna z linkiem do regulaminu). Konflikty: stałe w `support_links.dart` (oba adresy), BACKLOG (zostaje „bez kopii zapasowych” z 4.12; z docs/095 wypadła stara pozycja o kopiach), `docs_site_test.dart` w wersji z docs/086 (master zmienił tam tylko komentarze, nieaktualne po scaleniu polityki)
+  - `store/sklep-play.md`, sekcja „Wersja 1.10”: kolejność w dniu wydania (test wewnętrzny przed produkcją — aktualizacja z 1.9.19 ze Sklepu, wersja podpisana przez Google), pełny opis do wklejenia, tekst dla recenzenta bez wymogu KRS (fix/096), „Bezpieczeństwo danych” — także dwa typy z 1.9.20, której w Play nie było, informacje o wersji
+  - testy: analiza bez uwag, **645** (636 + regulamin + polityka 1.10)
+  - [ ] Dawid: test na telefonie i tablecie (baner aktualizacji, przegląd, druk przekazania mienia na NETUM, notka o regulaminie)
+  - [ ] `minVersion` usunięte, scalenie do `master` (strona: polityka 1.10, usuwanie danych, regulamin), AAB 1.10.0+45 do testu wewnętrznego, potem produkcja
+  - [ ] po publikacji: „Jak zdobyć aplikację” na stronie → link do Sklepu; wiadomość do testerów (po aktualizacji jedna osoba zakłada jednostkę, reszta dołącza kodem)
 - [ ] Pomysł na później: **logowanie przez Facebooka** (Dawid, 27.11.2026: „faktycznie pomińmy") — w Firebase darmowe, ale wymaga aplikacji w Meta for Developers (z polityką prywatności i instrukcją usuwania danych dla Mety) i jej utrzymywania; dziś Google + link z e-maila obsłuży każdego
 
 ## W toku (chore/064-paczka-play)
