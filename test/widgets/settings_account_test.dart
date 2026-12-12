@@ -81,6 +81,10 @@ void main() {
     expect(find.text('Zaloguj się kontem Google'), findsOneWidget);
     expect(find.text('Zalogowano jako'), findsNothing);
     expect(find.text('Wyloguj'), findsNothing);
+    // Regulamin przed zalogowaniem (docs/095).
+    expect(find.text('Korzystając z aplikacji, akceptujesz jej regulamin.'),
+        findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Regulamin'), findsOneWidget);
   });
 
   testWidgets(

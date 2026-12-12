@@ -39,6 +39,10 @@ const String kDpaUrl = '${kWebsiteUrl}umowa-powierzenia.html';
 const String kPlayStoreUrl =
     'https://play.google.com/store/apps/details?id=pl.osp.osp_app';
 
+/// Regulamin aplikacji (art. 8 ustawy o świadczeniu usług drogą
+/// elektroniczną) — przy logowaniu i w „O aplikacji" (docs/095).
+const String kTermsUrl = '${kWebsiteUrl}regulamin.html';
+
 /// Komunikat pokazywany, gdy zbiórka nie ma jeszcze adresu.
 const String kCoffeeNotReadyMessage =
     'Zbiórka nie jest jeszcze uruchomiona — dzięki za chęci!';
