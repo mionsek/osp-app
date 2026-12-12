@@ -1268,6 +1268,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - `store/sklep-play.md`, sekcja „Wersja 1.10”: kolejność w dniu wydania (test wewnętrzny przed produkcją — aktualizacja z 1.9.19 ze Sklepu, wersja podpisana przez Google), pełny opis do wklejenia, tekst dla recenzenta bez wymogu KRS (fix/096), „Bezpieczeństwo danych” — także dwa typy z 1.9.20, której w Play nie było, informacje o wersji
   - testy: analiza bez uwag, **645** (636 + regulamin + polityka 1.10)
   - zbudowane z tej gałęzi: `Pobrane\Raporty-OSP-1.10.0-TEST-wydanie-arm64.apk` (OSP TEST) i `Pobrane\Raporty-OSP-1.10.0-45.aab` (podpis `AC:02:…:35:BB`, uprawnienia jak w 1.9.19 + `READ_GSERVICES` z Firebase)
+  - emulator: start bez błędów (wersja debug x86_64 — APK arm64 nie wczyta silnika na emulatorze), na ekranie logowania notka „Korzystając z aplikacji, akceptujesz jej regulamin.” z przyciskami „Regulamin” i „Polityka prywatności”
   - [ ] Dawid: test na telefonie i tablecie (baner aktualizacji, przegląd, druk przekazania mienia na NETUM, notka o regulaminie)
   - [ ] `minVersion` usunięte, scalenie do `master` (strona: polityka 1.10, usuwanie danych, regulamin), AAB 1.10.0+45 do testu wewnętrznego, potem produkcja
   - [ ] po publikacji: „Jak zdobyć aplikację” na stronie → link do Sklepu; wiadomość do testerów (po aktualizacji jedna osoba zakłada jednostkę, reszta dołącza kodem)
