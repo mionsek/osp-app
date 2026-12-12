@@ -1269,7 +1269,7 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - testy: analiza bez uwag, **645** (636 + regulamin + polityka 1.10)
   - zbudowane z tej gałęzi: `Pobrane\Raporty-OSP-1.10.0-TEST-wydanie-arm64.apk` (OSP TEST) i `Pobrane\Raporty-OSP-1.10.0-45.aab` (podpis `AC:02:…:35:BB`, uprawnienia jak w 1.9.19 + `READ_GSERVICES` z Firebase)
   - emulator: start bez błędów (wersja debug x86_64 — APK arm64 nie wczyta silnika na emulatorze), na ekranie logowania notka „Korzystając z aplikacji, akceptujesz jej regulamin.” z przyciskami „Regulamin” i „Polityka prywatności”
-  - [ ] Dawid: test na telefonie i tablecie — baner aktualizacji **działa** (12.12); dalej przegląd, druk przekazania mienia na NETUM, notka o regulaminie
+  - [ ] Dawid: test na telefonie i tablecie — baner aktualizacji **działa**, druk przekazania mienia na NETUM **działa**, czysta jednostka „Ochotnicza Straż Pożarna W Kielnie” założona od nowa po wyczyszczeniu serwera (12.12); zostaje „O aplikacji” → „Regulamin” (strona dopiero po scaleniu; notka przy logowaniu sprawdzona na emulatorze)
   - **APK „Raporty OSP”** (Dawid 12.12: „chciałbym APK, które będzie się nazywać Raporty OSP … testowa nie jest potrzebna”): `Pobrane\Raporty-OSP-1.10.0-arm64.apk`, `pl.osp.osp_app` 1.10.0 (45), ten sam kod co AAB, podpis `AC:02:…:35:BB` — ten sam klucz, którym Play podpisuje wersję ze Sklepu, więc instaluje się na 1.9.19 ze Sklepu jako aktualizacja (dane zostają). Rejestracja `pl.osp.osp_app.test` w Firebase zostaje — przyda się przy następnych wersjach testowych; odciski to `AC:02:…` (klucz wydań) i `B9:9F:…` (klucz debug tego komputera, emulator)
   - [ ] `minVersion` usunięte, scalenie do `master` (strona: polityka 1.10, usuwanie danych, regulamin), AAB 1.10.0+45 do testu wewnętrznego, potem produkcja
   - [ ] **Osierocone jednostki po „Usuń konto”** (odczyt serwera 12.12.2026): „Testy” założona 12.12 o 11:32 kontem Dawida, konto usunięte przed 11:44 (nowe konto o 11:44 dołączyło do „OSP w Kielnie”), jednostka została bez założyciela; tak samo „Kielno Test” z 27.11. `deleteAccount` obsługuje tylko jednostkę, z którą połączony jest telefon — jednostka założona tym samym kontem na innym urządzeniu albo wcześniej zostaje bez nikogo (dostęp już tylko z konsoli). Rzadkie (jedno konto, dwie jednostki), ale dane zostają bez terminu. Do zrobienia po wydaniu (1.10.1): przy usuwaniu konta znaleźć wszystkie jednostki konta (zapytanie po rekordach członka, zmiana zasad) i każdą obsłużyć jak dziś bieżącą. Dawid nie pamięta, czy usuwał konto; **odtworzone testem** w `test/account_deletion_test.dart` („konto założyło drugą jednostkę na innym urządzeniu…”): konto członkiem jednostki na telefonie, to samo konto zakłada drugą jednostkę na innym urządzeniu, telefon usuwa konto — druga jednostka zostaje (test pada dokładnie na tym sprawdzeniu). Test zostaje z `skip` do czasu poprawki — po niej wystarczy usunąć `skip`
@@ -1401,7 +1401,7 @@ lepszej jakości" — poprawić, ale bez problemów z pamięcią.
 
 ### Do sprawdzenia przez Dawida
 - [x] Wydruk na NETUM — **potwierdzone przez Dawida 15.11.2026** na potwierdzeniu udziału 0017/2026: „jakość wydruku jest o wiele lepsza"
-- [ ] Przekazanie mienia i „Wszystkie karty" na NETUM — karty działają (Dawid, 10.12.2026); przekazanie mienia jeszcze niesprawdzone
+- [x] Przekazanie mienia i „Wszystkie karty" na NETUM — karty działają (Dawid, 10.12.2026), przekazanie mienia też (Dawid, 12.12.2026, wersja 1.10)
 - [ ] Przy kilku kartach naraz aplikacja się nie wyłącza
 
 ## Zrobione (feature/058-wspolne-konto-jednostki)
