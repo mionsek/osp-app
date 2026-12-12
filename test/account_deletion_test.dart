@@ -251,6 +251,33 @@ void main() {
       expect(await phones.doc('units/$unitId/members/ospkielno'), isNull);
     });
 
+    // Serwer 12.12.2026: „Testy” założone kontem Dawida w nowej aplikacji,
+    // a to samo konto usunięte z OSP TEST połączonego z „OSP w Kielnie” —
+    // „Testy” zostały bez nikogo (BACKLOG, chore/100).
+    test('konto założyło drugą jednostkę na innym urządzeniu: usunięcie konta '
+        'usuwa też tamtą', () async {
+      final kielno = await phones.unitWith('ospkielno', 'dawid',
+          unitName: 'OSP Druga');
+      final kielnoId = await phones.unitIdOf(kielno);
+      // Drugie urządzenie, to samo konto (uid „dawid”) — zakłada „Testy”.
+      final nowa = await phones.phone('nowa', account: 'dawid@gmail.com');
+      final testy = await phones.create(nowa, 'Testy');
+      final testyId = await phones.unitIdOf(testy);
+
+      // Telefon połączony z „OSP Druga” usuwa konto.
+      final telefon = await phones.phone('dawid');
+      expect(telefon.state.unitId, kielnoId);
+      await telefon.deleteAccount();
+
+      expect(phones.auth.deletedAccounts, 1);
+      expect(await phones.doc('units/$kielnoId/members/dawid'), isNull);
+      expect(await phones.doc('units/$kielnoId'), isNotNull);
+      expect(await phones.doc('units/$testyId'), isNull,
+          reason: 'jednostka założona tym samym kontem nie może zostać bez '
+              'nikogo');
+    }, skip: 'luka do poprawki w 1.10.1 (BACKLOG, chore/100): deleteAccount '
+        'obsługuje tylko jednostkę, z którą połączony jest telefon');
+
     test('bez jednostki — samo konto', () async {
       final solo = await phones.phone('solo');
       await db.addReport(report('r1', ''));
