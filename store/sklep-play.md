@@ -208,6 +208,12 @@ paczka 1.10 — wcześniej deklaracje nie zgadzałyby się z wersją w Sklepie.
 5. Produkcja → Utwórz wersję → „Dodaj z biblioteki” (ta sama paczka 45),
    kraje: Polska, informacje o wersji (niżej) → wysłać do recenzji.
 
+**Paczka** `Pobrane\Raporty-OSP-1.10.0-45.aab` (chore/100, 12.12.2026, 65 MB):
+podpis kluczem wydań `AC:02:…:35:BB`, `pl.osp.osp_app`, wersja 1.10.0 (45).
+Uprawnienia jak w 1.9.19 (internet, stan sieci, Bluetooth z wyszukiwaniem
+bez lokalizacji, lokalizacja do „Wstaw adres z GPS”) oraz `READ_GSERVICES`
+z bibliotek Firebase — zwykłe uprawnienie, bez formularza w Play.
+
 **Pełny opis 1.10** (zastępuje cały pełny opis; krótki opis bez zmian;
 1811 znaków z 4000):
 
