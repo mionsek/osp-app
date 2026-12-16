@@ -224,6 +224,12 @@ void main() {
     expect(pages['en'], isNot(contains('name and role of')));
   });
 
+  test('strona główna prowadzi do Sklepu Play — ten sam adres co przycisk '
+      '„Zaktualizuj” w aplikacji (chore/101)', () {
+    expect(pages['index'], contains('href="$kPlayStoreUrl"'));
+    expect(pages['index'], isNot(contains('przygotowuje się do publikacji')));
+  });
+
   test('adres polityki w aplikacji wskazuje plik z folderu docs', () {
     expect(kPrivacyPolicyUrl, startsWith('https://'));
     expect(kPrivacyPolicyUrl, endsWith('/polityka-prywatnosci.html'));
