@@ -99,10 +99,10 @@ void main() {
       when(() => sync.wipeLocalUnitData()).thenAnswer((_) async {});
       await tester.pumpWidget(testRouterApp(
         GoRouter(routes: [
-          GoRoute(path: '/', builder: (_, __) => const SettingsScreen()),
+          GoRoute(path: '/', builder: (_, _) => const SettingsScreen()),
           GoRoute(
               path: '/onboarding',
-              builder: (_, __) => const Text('Ekran powitalny')),
+              builder: (_, _) => const Text('Ekran powitalny')),
         ]),
         sync: sync,
         overrides: [
