@@ -1301,6 +1301,17 @@ zmian. Do scalenia po teście Dawida.
     zmiana nazwy po dołączeniu nadal idzie na serwer i do założyciela
   - doraźnie na urządzeniu z „OSP Testowo”: Ustawienia → Wyloguj → „Wyloguj
     i usuń dane”, zalogować się i dołączyć kodem jeszcze raz
+- [x] **„Usuń dane z telefonu” w trybie offline** (feature/103; „nie ma opcji
+  wylogowania/usunięcia testowej jednostki (w trybie offline)”). Bez
+  logowania sekcja konta miała tylko „Zaloguj się kontem Google”, a „Wyloguj
+  i usuń dane” pojawia się dopiero w jednostce — jedynym wyjściem było
+  czyszczenie danych aplikacji w Androidzie. Teraz pod logowaniem (tylko bez
+  logowania i bez jednostki) przycisk „Usuń dane z telefonu” → okno
+  z potwierdzeniem → usunięcie jak przy „Wyloguj i usuń dane” (drukarka
+  zostaje) i ekran powitalny. Bez synchronizacji przed usunięciem — nie ma
+  serwera
+  - testy: potwierdzenie usuwa i wraca do ekranu powitalnego, „Anuluj” nic
+    nie usuwa, zalogowany i w jednostce nie widzą przycisku
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

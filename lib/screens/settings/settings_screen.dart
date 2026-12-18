@@ -426,6 +426,47 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     }
   }
 
+  /// Tryb offline: dane są tylko na tym telefonie, więc nie ma czego
+  /// wysyłać — po potwierdzeniu usunięcie i powrót do ekranu powitalnego.
+  Future<void> _wipeOffline() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Usunąć dane z telefonu?'),
+        content: const Text(
+          'Telefon nie jest połączony z jednostką, więc dane są tylko tutaj. '
+          'Ratownicy, pojazdy, sprzęt, wyjazdy, przekazania i przejazdy '
+          'zostaną usunięte bezpowrotnie, a aplikacja wróci do ekranu '
+          'powitalnego — można wtedy założyć jednostkę albo do niej '
+          'dołączyć.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Anuluj'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
+            child: const Text('Usuń dane'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(syncStateProvider.notifier).wipeLocalData();
+      refreshLocalDataProviders(ref);
+      router.go('/onboarding');
+    } catch (e) {
+      _snack('Błąd: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   static String _heirLabel(SyncState s, UnitMember m) {
     final role = s.isSharedDevice(m.email)
         ? 'wspólne urządzenie jednostki'
@@ -606,6 +647,19 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
           ),
           const SizedBox(height: 4),
           const TermsNotice(),
+          // Bez logowania i bez jednostki dane są tylko tutaj — np. jednostka
+          // próbna z trybu offline (Dawid 18.12.2026: „nie ma opcji
+          // wylogowania/usunięcia testowej jednostki”).
+          if (!hasUnit)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _busy ? null : _wipeOffline,
+                style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: const Text('Usuń dane z telefonu'),
+              ),
+            ),
         ] else ...[
           _AccountCard(
             email: email,

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:osp_app/models/sync_state.dart';
 import 'package:osp_app/providers/providers.dart';
@@ -85,6 +86,61 @@ void main() {
     expect(find.text('Korzystając z aplikacji, akceptujesz jej regulamin.'),
         findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Regulamin'), findsOneWidget);
+  });
+
+  group('tryb offline: usunięcie danych z telefonu', () {
+    // Dawid 18.12.2026: „nie ma opcji wylogowania/usunięcia testowej
+    // jednostki (w trybie offline)”.
+    Future<void> pumpOffline(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      sync = fakeSync();
+      when(() => sync.wipeLocalUnitData()).thenAnswer((_) async {});
+      await tester.pumpWidget(testRouterApp(
+        GoRouter(routes: [
+          GoRoute(path: '/', builder: (_, __) => const SettingsScreen()),
+          GoRoute(
+              path: '/onboarding',
+              builder: (_, __) => const Text('Ekran powitalny')),
+        ]),
+        sync: sync,
+        overrides: [
+          syncStateProvider.overrideWith((ref) =>
+              FixedSyncState(ref.watch(syncServiceProvider), const SyncState())),
+        ],
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Usuń dane z telefonu'));
+      await tester.tap(find.text('Usuń dane z telefonu'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('po potwierdzeniu dane znikają i wraca ekran powitalny',
+        (tester) async {
+      await pumpOffline(tester);
+      expect(find.text('Usunąć dane z telefonu?'), findsOneWidget);
+      await tester.tap(find.text('Usuń dane'));
+      await tester.pumpAndSettle();
+      verify(() => sync.wipeLocalUnitData()).called(1);
+      expect(find.text('Ekran powitalny'), findsOneWidget);
+    });
+
+    testWidgets('„Anuluj” niczego nie usuwa', (tester) async {
+      await pumpOffline(tester);
+      await tester.tap(find.text('Anuluj'));
+      await tester.pumpAndSettle();
+      verifyNever(() => sync.wipeLocalUnitData());
+      expect(find.text('Ekran powitalny'), findsNothing);
+    });
+
+    testWidgets('zalogowany albo w jednostce — bez tego przycisku',
+        (tester) async {
+      await pumpSettings(tester, const SyncState(userEmail: 'dawid@gmail.com'));
+      expect(find.text('Usuń dane z telefonu'), findsNothing);
+      await pumpSettings(tester, founderInUnit);
+      expect(find.text('Usuń dane z telefonu'), findsNothing);
+    });
   });
 
   testWidgets(

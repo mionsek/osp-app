@@ -190,6 +190,13 @@ class SyncStateNotifier extends StateNotifier<SyncState> {
     await _syncService.wipeLocalUnitData();
     state = _syncService.state;
   }
+
+  /// Tryb offline (bez logowania i bez jednostki): usunięcie danych
+  /// z telefonu. Nie ma serwera, na który trzeba by coś najpierw wysłać.
+  Future<void> wipeLocalData() async {
+    await _syncService.wipeLocalUnitData();
+    state = _syncService.state;
+  }
 }
 
 // --- Config ---
