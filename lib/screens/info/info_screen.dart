@@ -201,8 +201,9 @@ class InfoScreen extends StatelessWidget {
                 'adres e-mail i imię, bez dostępu do Dysku i poczty.\n\n'
                 'Dane z aplikacji nie trafiają do kopii zapasowej telefonu na '
                 'Twoim koncie Google. Kto odchodzi z jednostki albo oddaje '
-                'telefon, usunie je w Ustawieniach: „Wyloguj" → „Wyloguj '
-                'i usuń dane" — na serwerze jednostki zostają.',
+                'telefon, usunie je w Ustawieniach → Konto Google '
+                'i synchronizacja: „Wyloguj" → „Wyloguj i usuń dane" — na '
+                'serwerze jednostki zostają.',
                 style: TextStyle(height: 1.5),
               ),
               const SizedBox(height: 24),
@@ -221,9 +222,9 @@ class InfoScreen extends StatelessWidget {
                 icon: Icons.settings,
                 title: 'Na początek: nazwa jednostki',
                 description:
-                    'W Ustawieniach wpisz pełną nazwę tak, jak ma widnieć '
-                    'na dokumentach, np. „Ochotnicza Straż Pożarna '
-                    'w Kielnie".',
+                    'W Ustawieniach → Jednostka wpisz pełną nazwę tak, jak '
+                    'ma widnieć na dokumentach, np. „Ochotnicza Straż '
+                    'Pożarna w Kielnie".',
               ),
               const _HowToItem(
                 icon: Icons.fire_truck,

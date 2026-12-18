@@ -226,7 +226,7 @@ void main() {
       when(() => sync.isUnitOwner).thenReturn(true);
 
       await tester.pumpWidget(testApp(
-        const SettingsScreen(),
+        const AccountSettingsScreen(),
         sync: sync,
         overrides: [
           syncStateProvider.overrideWith((ref) => FixedSyncState(
@@ -269,7 +269,7 @@ void main() {
       when(() => sync.deleteAccount()).thenAnswer((_) async {});
 
       final router = GoRouter(routes: [
-        GoRoute(path: '/', builder: (_, _) => const SettingsScreen()),
+        GoRoute(path: '/', builder: (_, _) => const AccountSettingsScreen()),
         GoRoute(
             path: '/onboarding',
             builder: (_, _) => const Scaffold(body: Text('wprowadzenie'))),
@@ -317,7 +317,7 @@ void main() {
       when(() => sync.isUnitOwner).thenReturn(false);
       when(() => sync.accountDeletionOtherUnits()).thenAnswer((_) => others());
       await tester.pumpWidget(testApp(
-        const SettingsScreen(),
+        const AccountSettingsScreen(),
         sync: sync,
         overrides: [
           syncStateProvider.overrideWith((ref) => FixedSyncState(
@@ -372,7 +372,7 @@ void main() {
       when(() => sync.authService).thenReturn(auth);
       when(() => sync.isUnitOwner).thenReturn(false);
       await tester.pumpWidget(testApp(
-        const SettingsScreen(),
+        const AccountSettingsScreen(),
         sync: sync,
         overrides: [
           syncStateProvider.overrideWith(

@@ -184,6 +184,25 @@ final List<RouteBase> appRoutes = [
       GoRoute(
         path: 'settings',
         builder: (context, state) => const SettingsScreen(),
+        // Podstrony Ustawień (feature/107).
+        routes: [
+          GoRoute(
+            path: 'unit',
+            builder: (context, state) => const UnitSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'members',
+            builder: (context, state) => const MembersSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'account',
+            builder: (context, state) => const AccountSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'printer',
+            builder: (context, state) => const PrinterSettingsScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: 'info',

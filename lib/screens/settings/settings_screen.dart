@@ -26,14 +26,198 @@ import '../../core/utils/polish_text.dart';
 import '../../core/theme/osp_theme.dart';
 import '../../widgets/navigation.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget {
+/// Ustawienia: lista kategorii, każda na osobnej stronie (feature/107).
+/// Wcześniej wszystko stało na jednym długim ekranie — Dawid 18.12.2026:
+/// „ustawienia zrobiły się nieczytelne”.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(isAdminProvider);
+    final s = ref.watch(syncStateProvider);
+    final config = ref.watch(unitConfigProvider);
+    final email = s.userEmail ?? '';
+    final name = config.fullName.trim();
+    final printer = (config.btPrinterMac ?? '').isEmpty
+        ? 'Nie wybrano'
+        : (config.btPrinterName ?? '').isEmpty
+            ? 'Wybrana'
+            : config.btPrinterName!;
+    // Z uprawnień jednostki, a nie z pola zapisanego przy pierwszym
+    // uruchomieniu — inaczej osoba, której administrator nadał uprawnienia,
+    // widziała tu „Użytkownik".
+    final role = isAdmin
+        ? 'Administrator'
+        : s.isSharedAccount
+            ? 'Wspólne konto jednostki'
+            : 'Użytkownik';
+    final syncError = email.isNotEmpty && s.status == SyncStatus.error;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ustawienia'),
+        actions: const [HomeButton()],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [UnitDeletionBanner(), AppUpdateBanner()],
+              ),
+            ),
+            _CategoryTile(
+              icon: Icons.local_fire_department_outlined,
+              title: 'Jednostka',
+              subtitle: [
+                name.isEmpty ? 'Nazwa nie jest wpisana' : name,
+                if (s.unitInviteCode != null) 'kod ${s.unitInviteCode}',
+              ].join(' · '),
+              location: '/settings/unit',
+            ),
+            // Zarządzanie dostępem ma sens tylko przy podłączonej
+            // jednostce i tylko dla administratora.
+            if (isAdmin && s.isConnected)
+              const _CategoryTile(
+                icon: Icons.group_outlined,
+                title: 'Członkowie jednostki',
+                subtitle: 'Zaproszenia, uprawnienia, odbieranie dostępu',
+                location: '/settings/members',
+              ),
+            _CategoryTile(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Konto Google i synchronizacja',
+              subtitle: email.isEmpty
+                  ? 'Nie zalogowano'
+                  : syncError
+                      ? '$email\nBłąd synchronizacji'
+                      : s.lastSyncTime == null
+                          ? email
+                          : '$email\nOstatnia synchronizacja: '
+                              '${_syncAgo(s.lastSyncTime!).toLowerCase()}',
+              warning: syncError,
+              location: '/settings/account',
+            ),
+            _CategoryTile(
+              icon: Icons.print_outlined,
+              title: 'Drukarka Bluetooth',
+              subtitle: printer,
+              location: '/settings/printer',
+            ),
+            FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (context, snapshot) => _CategoryTile(
+                icon: Icons.info_outline,
+                title: 'O aplikacji',
+                subtitle: 'Wersja ${snapshot.data?.version ?? '…'} · $role',
+                location: '/info',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+class _CategoryTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String location;
+  final bool warning;
+
+  const _CategoryTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.location,
+    this.warning = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Icon(icon, color: OspTheme.primaryRed),
+        title: Text(title),
+        subtitle: Text(subtitle,
+            style: warning ? const TextStyle(color: Colors.red) : null),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(location),
+      );
+}
+
+/// Podstrona Ustawień: tytuł, „Menu główne” i przewijana treść.
+class _SettingsPage extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const _SettingsPage({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: const [HomeButton()],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: child,
+          ),
+        ),
+      );
+}
+
+/// Ustawienia → Konto Google i synchronizacja.
+class AccountSettingsScreen extends StatelessWidget {
+  const AccountSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      _SettingsPage(title: 'Konto Google', child: _GoogleSyncSection());
+}
+
+/// Ustawienia → Członkowie jednostki (administrator w podłączonej jednostce).
+class MembersSettingsScreen extends ConsumerWidget {
+  const MembersSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final allowed =
+        ref.watch(isAdminProvider) && ref.watch(syncStateProvider).isConnected;
+    return _SettingsPage(
+      title: 'Członkowie jednostki',
+      child: allowed
+          ? const UnitMembersSection()
+          : const Text('Członkami jednostki zarządza administrator na '
+              'własnym koncie, gdy telefon jest połączony z jednostką.'),
+    );
+  }
+}
+
+/// Ustawienia → Drukarka Bluetooth.
+class PrinterSettingsScreen extends StatelessWidget {
+  const PrinterSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => _SettingsPage(
+      title: 'Drukarka Bluetooth', child: _BluetoothPrinterSection());
+}
+
+/// Ustawienia → Jednostka: nazwa i adres na wydruki, kod zaproszenia
+/// i usunięcie jednostki.
+class UnitSettingsScreen extends ConsumerStatefulWidget {
+  const UnitSettingsScreen({super.key});
+
+  @override
+  ConsumerState<UnitSettingsScreen> createState() => _UnitSettingsScreenState();
+}
+
+class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
   late TextEditingController _fullNameController;
   late TextEditingController _localityController;
   late TextEditingController _streetController;
@@ -109,13 +293,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(text),
+      duration: const Duration(seconds: 6),
+    ));
+  }
+
+  /// Zlecenie usunięcia jednostki (feature/092) — tylko założyciel; dane
+  /// znikają po 7 dniach, do tego czasu każdy administrator może anulować.
+  Future<void> _requestUnitDeletion(SyncState s) async {
+    final code = s.unitInviteCode;
+    if (code == null) return;
+    final at = DateTime.now().add(SyncState.deletionDelay);
+    final confirmed = await confirmWithUnitCode(
+      context,
+      title: 'Usunąć jednostkę?',
+      text: 'Jednostka „${ref.read(unitConfigProvider).fullName}” zostanie '
+          'usunięta z serwera ${TimeFormat.date(at)} — razem z wyjazdami, '
+          'przekazaniami mienia, ewidencją, listami i członkami, '
+          'u wszystkich.\n\n'
+          'Do tego czasu każdy administrator może to anulować, a wszyscy '
+          'członkowie widzą datę usunięcia.',
+      code: code,
+      actionLabel: 'Zleć usunięcie',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(syncServiceProvider).scheduleUnitDeletion();
+      _snack('Jednostka zostanie usunięta ${TimeFormat.date(at)}.');
+    } catch (e) {
+      _snack('Nie udało się: ${describeSyncError(e)}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(isAdminProvider);
+    final syncState = ref.watch(syncStateProvider);
+    final email = syncState.userEmail ?? '';
 
     return LeaveGuard(dirty: _dirty, child: Scaffold(
       appBar: AppBar(
-        title: const Text('Ustawienia'),
+        title: const Text('Jednostka'),
         actions: [HomeButton(confirmLeave: _dirty)],
       ),
       body: SafeArea(
@@ -198,51 +419,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     label: const Text('Zapisz ustawienia'),
                   ),
                 ],
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                Text('Informacje',
-                    style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                FutureBuilder<PackageInfo>(
-                  future: PackageInfo.fromPlatform(),
-                  builder: (context, snapshot) {
-                    final version = snapshot.data?.version ?? '...';
-                    return _InfoRow('Wersja aplikacji', version);
-                  },
-                ),
-                // Z uprawnień jednostki, a nie z pola zapisanego przy
-                // pierwszym uruchomieniu — inaczej osoba, której
-                // administrator nadał uprawnienia, widziała tu „Użytkownik".
-                _InfoRow(
-                    'Rola',
-                    isAdmin
-                        ? 'Administrator'
-                        : ref.watch(syncStateProvider).isSharedAccount
-                            ? 'Wspólne konto jednostki'
-                            : 'Użytkownik'),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: () => context.push('/info'),
-                  icon: const Icon(Icons.info_outline, size: 18),
-                  label: const Text('Więcej o aplikacji'),
-                ),
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                _GoogleSyncSection(),
-                // Zarządzanie dostępem ma sens tylko przy podłączonej
-                // jednostce i tylko dla administratora.
-                if (isAdmin && ref.watch(syncStateProvider).isConnected) ...[
+                if (syncState.unitId != null) ...[
                   const SizedBox(height: 32),
                   const Divider(),
                   const SizedBox(height: 16),
-                  const UnitMembersSection(),
+                  if (syncState.unitInviteCode != null)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('Kod zaproszenia',
+                              style: TextStyle(color: Colors.grey[600])),
+                        ),
+                        Text(
+                          syncState.unitInviteCode!,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          icon: const Icon(Icons.copy, size: 18),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(
+                                text: syncState.unitInviteCode!));
+                            _snack('Kod skopiowany do schowka');
+                          },
+                          tooltip: 'Kopiuj kod',
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 8),
+                  // Zlecone usunięcie jednostki — data i „Anuluj”
+                  // (feature/092).
+                  const UnitDeletionBanner(),
+                  // Usunięcie jednostki zleca tylko założyciel na własnym
+                  // koncie.
+                  if (syncState.unitDeleteAt == null &&
+                      syncState.isFounder(email) &&
+                      !syncState.isSharedAccount)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => _requestUnitDeletion(syncState),
+                        style: TextButton.styleFrom(
+                            foregroundColor: OspTheme.danger),
+                        icon: const Icon(Icons.delete_forever_outlined,
+                            size: 18),
+                        label: const Text('Usuń jednostkę'),
+                      ),
+                    ),
                 ],
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                _BluetoothPrinterSection(),
               ],
             ),
           ),
@@ -477,33 +707,6 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     return '${m.label} ($role)';
   }
 
-  /// Zlecenie usunięcia jednostki (feature/092) — tylko założyciel; dane
-  /// znikają po 7 dniach, do tego czasu każdy administrator może anulować.
-  Future<void> _requestUnitDeletion(SyncState s) async {
-    final code = s.unitInviteCode;
-    if (code == null) return;
-    final at = DateTime.now().add(SyncState.deletionDelay);
-    final confirmed = await confirmWithUnitCode(
-      context,
-      title: 'Usunąć jednostkę?',
-      text: 'Jednostka „${ref.read(unitConfigProvider).fullName}” zostanie '
-          'usunięta z serwera ${TimeFormat.date(at)} — razem z wyjazdami, '
-          'przekazaniami mienia, ewidencją, listami i członkami, '
-          'u wszystkich.\n\n'
-          'Do tego czasu każdy administrator może to anulować, a wszyscy '
-          'członkowie widzą datę usunięcia.',
-      code: code,
-      actionLabel: 'Zleć usunięcie',
-    );
-    if (!confirmed || !mounted) return;
-    try {
-      await ref.read(syncServiceProvider).scheduleUnitDeletion();
-      _snack('Jednostka zostanie usunięta ${TimeFormat.date(at)}.');
-    } catch (e) {
-      _snack('Nie udało się: ${describeSyncError(e)}');
-    }
-  }
-
   /// Usunięcie konta z aplikacji (Google Play, art. 17 RODO). Członek
   /// najpierw wysyła swoje zmiany — wpisy zostają w jednostce.
   Future<void> _deleteAccount(SyncState s) async {
@@ -584,7 +787,7 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
   Future<void> _createUnit(String email) async {
     final name = ref.read(unitConfigProvider).fullName.trim();
     if (name.isEmpty) {
-      _snack('Najpierw wpisz nazwę jednostki powyżej i zapisz ustawienia.');
+      _snack('Najpierw wpisz nazwę jednostki: Ustawienia → Jednostka.');
       return;
     }
     final confirm = await showDialog<bool>(
@@ -643,9 +846,6 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Konto Google i synchronizacja',
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
         if (!signedIn) ...[
           _Notice(
             icon: Icons.cloud_off,
@@ -700,15 +900,6 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
               ),
             ],
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _busy ? null : () => _deleteAccount(syncState),
-              style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
-              icon: const Icon(Icons.person_off_outlined, size: 18),
-              label: const Text('Usuń konto'),
-            ),
-          ),
           const SizedBox(height: 16),
           if (!hasUnit) ...[
             _Notice(
@@ -731,40 +922,9 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
               label: const Text('Utwórz jednostkę'),
             ),
           ] else ...[
-            if (syncState.unitInviteCode != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('Kod zaproszenia',
-                        style: TextStyle(color: Colors.grey[600])),
-                  ),
-                  Text(
-                    syncState.unitInviteCode!,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    icon: const Icon(Icons.copy, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () {
-                      Clipboard.setData(
-                          ClipboardData(text: syncState.unitInviteCode!));
-                      _snack('Kod skopiowany do schowka');
-                    },
-                    tooltip: 'Kopiuj kod',
-                  ),
-                ],
-              ),
-            if (syncState.lastSyncTime != null) ...[
-              const SizedBox(height: 4),
+            if (syncState.lastSyncTime != null)
               _InfoRow('Ostatnia synchronizacja',
-                  _formatTime(syncState.lastSyncTime!)),
-            ],
+                  _syncAgo(syncState.lastSyncTime!)),
             if (syncState.status == SyncStatus.error &&
                 syncState.errorMessage != null) ...[
               const SizedBox(height: 8),
@@ -807,23 +967,8 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
                   : 'Synchronizuj teraz'),
             ),
             const SizedBox(height: 4),
-            // Zlecone usunięcie jednostki — data i „Anuluj” (feature/092).
-            const UnitDeletionBanner(),
             // Za stara wersja do synchronizacji — przycisk do Sklepu.
             const AppUpdateBanner(),
-            // Usunięcie jednostki zleca tylko założyciel na własnym koncie.
-            if (syncState.unitDeleteAt == null &&
-                syncState.isFounder(email) &&
-                !syncState.isSharedAccount)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: _busy ? null : () => _requestUnitDeletion(syncState),
-                  style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
-                  icon: const Icon(Icons.delete_forever_outlined, size: 18),
-                  label: const Text('Usuń jednostkę'),
-                ),
-              ),
             // Wspólne urządzenie jednostki (np. tablet w wozie).
             if (syncState.isSharedAccount) ...[
               const SizedBox(height: 16),
@@ -843,19 +988,30 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
               ),
             ]
           ],
+          // Na dole, z dala od codziennych przycisków (feature/107).
+          const SizedBox(height: 24),
+          const Divider(),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _busy ? null : () => _deleteAccount(syncState),
+              style: TextButton.styleFrom(foregroundColor: OspTheme.danger),
+              icon: const Icon(Icons.person_off_outlined, size: 18),
+              label: const Text('Usuń konto'),
+            ),
+          ),
         ],
       ],
     );
   }
+}
 
-  String _formatTime(DateTime time) {
-    final now = DateTime.now();
-    final diff = now.difference(time);
-    if (diff.inMinutes < 1) return 'Przed chwilą';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min temu';
-    if (diff.inHours < 24) return '${diff.inHours} godz. temu';
-    return '${time.day}.${time.month.toString().padLeft(2, '0')}.${time.year}';
-  }
+String _syncAgo(DateTime time) {
+  final diff = DateTime.now().difference(time);
+  if (diff.inMinutes < 1) return 'Przed chwilą';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} min temu';
+  if (diff.inHours < 24) return '${diff.inHours} godz. temu';
+  return '${time.day}.${time.month.toString().padLeft(2, '0')}.${time.year}';
 }
 
 /// Zalogowane konto Google — widoczne zawsze, a nie tylko w jednostce.
@@ -1033,9 +1189,6 @@ class _BluetoothPrinterSectionState
       children: [
         Row(
           children: [
-            Text('Drukarka Bluetooth',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(

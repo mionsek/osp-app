@@ -392,7 +392,7 @@ class _JoinUnitHint extends StatelessWidget {
         title: const Text('Dołącz do jednostki w Ustawieniach'),
         subtitle: const Text('Wtedy wyjazdy zobaczą też inni z jednostki'),
         trailing: Icon(Icons.chevron_right, color: Colors.grey[500]),
-        onTap: () => context.push('/settings'),
+        onTap: () => context.push('/settings/account'),
       ),
     );
   }

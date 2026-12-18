@@ -133,7 +133,7 @@ void main() {
   group('usunięcie jednostki po 7 dniach', () {
     testWidgets('założyciel zleca w Ustawieniach, potwierdza kodem',
         (tester) async {
-      await pump(tester, const SettingsScreen(), founder);
+      await pump(tester, const UnitSettingsScreen(), founder);
       final open = find.widgetWithText(TextButton, 'Usuń jednostkę');
       await tester.ensureVisible(open);
       await tester.tap(open);
@@ -150,7 +150,7 @@ void main() {
     });
 
     testWidgets('administrator nie widzi „Usuń jednostkę"', (tester) async {
-      await pump(tester, const SettingsScreen(), admin);
+      await pump(tester, const UnitSettingsScreen(), admin);
       expect(find.widgetWithText(TextButton, 'Usuń jednostkę'), findsNothing);
     });
 
@@ -190,7 +190,7 @@ void main() {
 
   testWidgets('„Usuń konto" u założyciela: jednostka przechodzi na '
       'następcę — bez przepisywania kodu', (tester) async {
-    await pump(tester, const SettingsScreen(), founder);
+    await pump(tester, const AccountSettingsScreen(), founder);
     when(() => sync.isUnitOwner).thenReturn(true);
     when(() => sync.accountDeletionHeir()).thenAnswer((_) async =>
         const UnitMember(email: 'wojtek@gmail.com', uid: 'w', name: 'Wojtek'));

@@ -26,6 +26,7 @@ class _MockAuth extends Mock implements AuthService {}
 void main() {
   late Directory tempDir;
   late FakeSyncService sync;
+  late SyncState lastState;
 
   setUpAll(() {
     registerFallbackValue(const UnitCandidate(unitId: '', unitName: ''));
@@ -54,7 +55,8 @@ void main() {
     founderEmail: 'ospkielno@gmail.com',
   );
 
-  Future<void> pumpSettings(WidgetTester tester, SyncState state) async {
+  Future<void> pumpSettings(WidgetTester tester, SyncState state,
+      {Widget screen = const AccountSettingsScreen()}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -64,9 +66,10 @@ void main() {
     when(() => auth.displayName).thenReturn('Dawid Mionskowski');
     sync = fakeSync();
     when(() => sync.authService).thenReturn(auth);
+    lastState = state;
 
     await tester.pumpWidget(testApp(
-      const SettingsScreen(),
+      screen,
       sync: sync,
       overrides: [
         syncStateProvider.overrideWith(
@@ -99,7 +102,7 @@ void main() {
       when(() => sync.wipeLocalUnitData()).thenAnswer((_) async {});
       await tester.pumpWidget(testRouterApp(
         GoRouter(routes: [
-          GoRoute(path: '/', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: '/', builder: (_, _) => const AccountSettingsScreen()),
           GoRoute(
               path: '/onboarding',
               builder: (_, _) => const Text('Ekran powitalny')),
@@ -165,10 +168,14 @@ void main() {
     await pumpSettings(tester, founderInUnit);
 
     expect(find.text('ospkielno@gmail.com'), findsOneWidget);
-    expect(find.text('ABC234'), findsOneWidget);
     expect(find.text('Przełącz na swoje konto'), findsNothing);
     expect(find.textContaining('Jednostka jest założona'), findsNothing);
     expect(find.text('Dołącz do jednostki kodem'), findsNothing);
+
+    // Kod zaproszenia jest na stronie „Jednostka” (feature/107).
+    await pumpSettings(tester, founderInUnit,
+        screen: const UnitSettingsScreen());
+    expect(find.text('ABC234'), findsOneWidget);
   });
 
   testWidgets('członek jednostki nie dostaje propozycji przejścia',
@@ -207,7 +214,9 @@ void main() {
 
     expect(find.text('Przełącz na swoje konto'), findsNothing);
     expect(find.textContaining('To wspólne konto jednostki'), findsOneWidget);
-    expect(find.text('Wspólne konto jednostki'), findsOneWidget);
+    // Rola i brak „Członków jednostki” — na liście Ustawień (feature/107).
+    await pumpSettings(tester, lastState, screen: const SettingsScreen());
+    expect(find.text('Wersja 1.7.2 · Wspólne konto jednostki'), findsOneWidget);
     expect(find.text('Członkowie jednostki'), findsNothing);
   });
 
@@ -223,6 +232,7 @@ void main() {
         founderEmail: 'ospkielno@gmail.com',
         adminEmails: ['dawid@gmail.com'],
       ),
+      screen: const MembersSettingsScreen(),
     );
     when(() => sync.listMembers()).thenAnswer((_) async => const [
           UnitMember(email: 'ospkielno@gmail.com', uid: 'a', isOwner: true),
@@ -272,7 +282,9 @@ void main() {
     );
 
     expect(find.textContaining('To wspólne konto jednostki'), findsOneWidget);
-    expect(find.text('Wspólne konto jednostki'), findsOneWidget);
+    // Rola i brak „Członków jednostki” — na liście Ustawień (feature/107).
+    await pumpSettings(tester, lastState, screen: const SettingsScreen());
+    expect(find.text('Wersja 1.7.2 · Wspólne konto jednostki'), findsOneWidget);
     expect(find.text('Członkowie jednostki'), findsNothing);
   });
 
@@ -302,6 +314,7 @@ void main() {
         founderEmail: 'ospkielno@gmail.com',
         adminEmails: ['dawid@gmail.com'],
       ),
+      screen: const MembersSettingsScreen(),
     );
     await expectGuideFrom(tester, 'Tablet w samochodzie — krok po kroku');
   });

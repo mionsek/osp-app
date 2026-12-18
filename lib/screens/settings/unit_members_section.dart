@@ -270,9 +270,6 @@ class _UnitMembersSectionState extends ConsumerState<UnitMembersSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Członkowie jednostki',
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
         Text(
           'Zanim ktoś dołączy kodem, musi być na liście zaproszonych ze '
           'swoim adresem — samo podanie kodu nie wystarczy. Kod wysyłasz '

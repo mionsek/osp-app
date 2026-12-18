@@ -264,7 +264,7 @@ dopisać teraz.
 |---|---|
 | Czy wszystkie dane są szyfrowane podczas przesyłania? | Tak (TLS do serwera Firebase) |
 | Metody tworzenia kont | OAuth (logowanie przez Google) |
-| Usuwanie konta w aplikacji | Tak: Ustawienia → Usuń konto |
+| Usuwanie konta w aplikacji | Tak: Ustawienia → Konto Google i synchronizacja → Usuń konto |
 | Link do usuwania konta | `https://mionsek.github.io/osp-app/usuwanie-danych.html` (bez zmian; po scaleniu strona opisuje 1.10, także prośbę e-mailem bez aplikacji) |
 | Udostępnianie | Nie — Google (Firebase) to dostawca usługi działający w imieniu autora (umowa powierzenia), a nie odbiorca danych |
 

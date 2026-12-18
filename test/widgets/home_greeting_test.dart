@@ -54,6 +54,10 @@ void main() {
       GoRouter(routes: [
         GoRoute(path: '/', builder: (c, s) => const HomeScreen()),
         GoRoute(path: '/settings', builder: (c, s) => const Text('USTAWIENIA')),
+        // Podpowiedź prowadzi od razu na stronę konta (feature/107).
+        GoRoute(
+            path: '/settings/account',
+            builder: (c, s) => const Text('KONTO GOOGLE')),
       ]),
       sync: sync,
       overrides: [
@@ -113,7 +117,7 @@ void main() {
 
     await tester.tap(find.text(joinHint));
     await tester.pumpAndSettle();
-    expect(find.text('USTAWIENIA'), findsOneWidget);
+    expect(find.text('KONTO GOOGLE'), findsOneWidget);
   });
 
   testWidgets('bez konta Google', (tester) async {

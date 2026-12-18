@@ -1369,6 +1369,28 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     telefonie bez jednostki, wspólne urządzenie w innej jednostce (nic nie
     znika, komunikat z nazwą — także przed oknem); okno z listą jednostek
     i bez niej. Bez poprawki wszystkie cztery testy serwera padają
+- [x] **Ustawienia: lista kategorii z podstronami** (feature/107; „póki co
+  jest tam wszystko i ustawienia zrobiły się nieczytelne — zaproponuj, jak
+  można to posegregować”, podział przyjęty: „taki podział jest chyba ok”).
+  Ustawienia to teraz lista z krótkim podsumowaniem w każdym wierszu:
+  **Jednostka** (nazwa · kod) — nazwa i adres na wydruki, kod zaproszenia,
+  „Usuń jednostkę” u założyciela; **Członkowie jednostki** (tylko
+  administrator w podłączonej jednostce); **Konto Google i synchronizacja**
+  (adres · ostatnia synchronizacja albo „Błąd synchronizacji” na czerwono)
+  — logowanie, wylogowanie, dołączanie, „Synchronizuj teraz”, „Usuń konto”
+  na samym dole; **Drukarka Bluetooth** (wybrana drukarka); **O aplikacji**
+  (wersja · rola). Pasek zleconego usunięcia jednostki i „zaktualizuj
+  aplikację” stoją też nad listą. Podpowiedź „Dołącz do jednostki
+  w Ustawieniach” na ekranie głównym prowadzi od razu na stronę konta.
+  Ścieżki w tekstach poprawione: wiadomość z zaproszeniem, „O aplikacji”,
+  komunikat po usunięciu jednostki, strona usuwania danych, polityka
+  prywatności (PL i EN), regulamin, opis do Play Console
+  („Ustawienia → Konto Google i synchronizacja → Usuń konto” — pasuje też
+  do 1.10, gdzie to nagłówek sekcji)
+  - testy (671): lista u administratora, członka i offline, błąd
+    synchronizacji na liście, każdy wiersz otwiera swoją stronę, strona
+    członków bez uprawnień; dotychczasowe testy Ustawień przestawione na
+    podstrony, nawigacja („Menu główne” i strzałka) na każdej podstronie
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

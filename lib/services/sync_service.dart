@@ -497,7 +497,8 @@ class SyncService {
       'Kod zaproszenia: $code\n\n'
       'Jak dołączyć: zainstaluj aplikację Raporty OSP, wybierz „Dołącz do '
       'jednostki", zaloguj się kontem $email i wpisz kod. Jeśli aplikację '
-      'już masz: Ustawienia → Dołącz do jednostki kodem.\n\n'
+      'już masz: Ustawienia → Konto Google i synchronizacja → Dołącz do '
+      'jednostki kodem.\n\n'
       'O aplikacji: $appPage';
 
   // ── Ślad w aplikacji (kto dołączył, feature/080) ───────────────────
@@ -2296,7 +2297,8 @@ class UnitDeletedException implements Exception {
     return 'Jednostka została usunięta ${two(deletedAt.day)}.'
         '${two(deletedAt.month)}.${deletedAt.year} — zlecił to założyciel. '
         'Dane zostały tylko na tym telefonie: możesz je usunąć w Ustawieniach '
-        '(„Wyloguj i usuń dane").';
+        '→ Konto Google i synchronizacja („Wyloguj" → „Wyloguj i usuń '
+        'dane").';
   }
 }
 

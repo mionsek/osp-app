@@ -362,7 +362,7 @@ Future<void> showInviteCodeDialog(BuildContext context, String code) async {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Kod znajdziesz też w Ustawieniach.',
+              'Kod znajdziesz też w Ustawieniach → Jednostka.',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],

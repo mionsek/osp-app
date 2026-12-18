@@ -182,6 +182,10 @@ void main() {
       '/firefighters/edit/f1',
       '/statistics',
       '/settings',
+      '/settings/unit',
+      '/settings/members',
+      '/settings/account',
+      '/settings/printer',
       '/info',
     ];
     for (final location in locations) {
@@ -300,7 +304,7 @@ void main() {
   testWidgets('ustawienia: zmienione dane jednostki pytają, po zapisie już '
       'nie', (tester) async {
     await pumpApp(tester);
-    router.push('/settings');
+    router.push('/settings/unit');
     await tester.pumpAndSettle();
     await tester.enterText(
         find.widgetWithText(TextFormField, 'OSP Testowa'), 'OSP Kielno');
@@ -339,7 +343,7 @@ void main() {
           updatedAt: DateTime(2026, 10, 27),
         )));
     await pumpApp(tester);
-    router.push('/settings');
+    router.push('/settings/unit');
     await tester.pumpAndSettle();
 
     Future<void> save() async {

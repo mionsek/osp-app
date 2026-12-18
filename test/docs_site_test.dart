@@ -112,7 +112,8 @@ void main() {
   test('usuwanie konta: w aplikacji i bez niej, jak robi to aplikacja '
       '(wymóg Google Play)', () {
     final page = pages['usuwanie']!;
-    expect(page, contains('Ustawienia → Usuń konto'));
+    expect(page,
+        contains('Ustawienia → Konto Google i synchronizacja → Usuń konto'));
     expect(page, contains('Usunięcie konta bez aplikacji'));
     expect(page, contains('Delete account'));
     expect(page, contains('Wspólne urządzenie jednostki'),
@@ -122,6 +123,9 @@ void main() {
       read('lib/widgets/delete_account_dialog.dart'),
     ].join();
     expect(lib, contains("Text('Usuń konto')"));
+    // Ścieżka ze strony to kafelek listy Ustawień (feature/107).
+    expect(read('lib/screens/settings/settings_screen.dart'),
+        contains("title: 'Konto Google i synchronizacja'"));
     expect(read('lib/widgets/delete_account_dialog.dart'),
         contains('wpisz kod jednostki'),
         reason: 'założyciel usuwa jednostkę dopiero po przepisaniu kodu');
