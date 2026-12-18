@@ -1326,6 +1326,18 @@ zmian. Do scalenia po teście Dawida.
     z klawiaturą (bez poprawki: „RenderFlex overflowed by 318 pixels”);
     przegląd kodu — każde okno z polem tekstowym ma przewijanie (pilnuje też
     przyszłych okien)
+- [x] **Klawiatura znika po wybraniu osoby z podpowiedzi** (fix/105; „fajnie
+  byłoby, że jak już wybierzemy, to klawiatura znika — teraz znika po
+  kliknięciu OK/Enter”). Podpowiedzi Fluttera zostawiają fokus w polu po
+  wyborze. Teraz wybór zamyka klawiaturę w trzech polach: ratownik na
+  miejscu w zastępie (kreator wyjazdu), kierowca w przejeździe, wspólne pole
+  osoby (`PersonField` — obsługujący w przejeździe i w pracy sprzętu).
+  W zastępie wyjście z pola dopasowuje wpisane z ręki nazwisko — po wyborze
+  z listy to dopasowanie jest pomijane (bez tego osoba była przypisywana
+  drugi raz i ostrzeżenie o uprawnieniach pokazywało się podwójnie)
+  - testy: klawiatura po wyborze w trzech polach (bez poprawki widoczna),
+    jedno przypisanie i jedno ostrzeżenie po wyborze, nazwisko wpisane
+    z ręki nadal dopasowywane — także po wcześniejszym wyborze i wyczyszczeniu
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

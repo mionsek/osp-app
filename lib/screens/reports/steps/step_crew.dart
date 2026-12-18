@@ -550,6 +550,11 @@ class _SeatSelectorState extends State<_SeatSelector> {
   FocusNode? _autoFocusNode;
   TextEditingController? _autoTextController;
 
+  /// Wybór z listy zamyka klawiaturę — utrata fokusu po wyborze nie jest
+  /// wpisaniem nazwiska z ręki, więc bez ponownego dopasowania (osoba
+  /// przypisana dwa razy, dwa razy to samo ostrzeżenie).
+  bool _pickedFromList = false;
+
   void _attachFocusListener(TextEditingController tc, FocusNode fn) {
     if (_autoFocusNode != fn) {
       _autoFocusNode?.removeListener(_onFocusChange);
@@ -560,7 +565,11 @@ class _SeatSelectorState extends State<_SeatSelector> {
   }
 
   void _onFocusChange() {
-    if (_autoFocusNode?.hasFocus == false) {
+    if (_autoFocusNode?.hasFocus == true) {
+      _pickedFromList = false;
+    } else if (_pickedFromList) {
+      _pickedFromList = false;
+    } else {
       _tryAutoResolve();
     }
   }
@@ -669,6 +678,10 @@ class _SeatSelectorState extends State<_SeatSelector> {
                 widget.onChanged(ff.id);
                 setState(() {});
                 _warnIfMissingQualification(ff);
+                // Osoba wybrana — klawiatura już niepotrzebna (Dawid
+                // 18.12.2026: „fajnie byłoby, żeby znikała od razu”).
+                _pickedFromList = true;
+                FocusManager.instance.primaryFocus?.unfocus();
               },
               fieldViewBuilder:
                   (context, textController, focusNode, onFieldSubmitted) {

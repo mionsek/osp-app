@@ -847,6 +847,8 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
       onSelected: (f) {
         _driverCtrl.text = f.lastNameFirst;
         _driverId = f.id;
+        // Osoba wybrana — klawiatura już niepotrzebna (Dawid 18.12.2026).
+        FocusManager.instance.primaryFocus?.unfocus();
       },
       fieldViewBuilder: (context, controller, focusNode, onSubmit) {
         // Autocomplete trzyma własny kontroler; utrzymujemy go w zgodzie

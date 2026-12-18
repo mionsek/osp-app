@@ -44,7 +44,11 @@ class PersonField extends StatelessWidget {
             f.lastNameFirst.toLowerCase().contains(q) ||
             f.fullName.toLowerCase().contains(q));
       },
-      onSelected: (f) => onChanged(f.lastNameFirst, f.id),
+      onSelected: (f) {
+        onChanged(f.lastNameFirst, f.id);
+        // Osoba wybrana — klawiatura już niepotrzebna (Dawid 18.12.2026).
+        FocusManager.instance.primaryFocus?.unfocus();
+      },
       // Przez `onChanged`, a nie nasłuch kontrolera — patrz pole kierowcy
       // w formularzu przejazdu: builder działa przy każdym przebudowaniu.
       fieldViewBuilder: (context, controller, focusNode, onSubmit) =>
