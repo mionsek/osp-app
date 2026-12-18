@@ -145,6 +145,41 @@ void main() {
         .called(1);
   });
 
+  // Dawid 18.12.2026: „ten checkbox jest nieklikalny”. Na telefonie
+  // 360×740 z klawiaturą (pole adresu otwiera ją od razu) okno nie
+  // mieściło się, dół treści był ucięty i dotyk nie docierał do pola.
+  testWidgets('wspólne urządzenie do zaznaczenia na małym telefonie '
+      'z klawiaturą', (tester) async {
+    const dpr = 2.625;
+    tester.view.physicalSize = const Size(360 * dpr, 740 * dpr);
+    tester.view.devicePixelRatio = dpr;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300 * dpr);
+    addTearDown(tester.view.reset);
+
+    await pumpMembers(tester, admin);
+    when(() => sync.inviteMember(any(),
+            sharedDevice: any(named: 'sharedDevice')))
+        .thenAnswer((_) async => 'Zaproszenie');
+    await tester.tap(find.text('Zaproś do jednostki'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'okno się nie mieści');
+
+    await tester.enterText(
+      find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      'ospkielno@gmail.com',
+    );
+    await tester.ensureVisible(find.text('Wspólne urządzenie jednostki'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wspólne urządzenie jednostki'));
+    await tester.pump();
+    await tester.tap(find.text('Zaproś'));
+    await tester.pumpAndSettle();
+
+    verify(() => sync.inviteMember('ospkielno@gmail.com', sharedDevice: true))
+        .called(1);
+  });
+
   test('podsumowanie bez zaproszonych — sama liczba', () {
     expect(
       membersSummary(const [

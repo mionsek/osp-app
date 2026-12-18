@@ -514,6 +514,10 @@ class _InviteDialogState extends State<_InviteDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Pole adresu od razu otwiera klawiaturę — na mniejszym telefonie
+      // okno się nie mieściło i „Wspólne urządzenie jednostki” nie dało
+      // się zaznaczyć (Dawid 18.12.2026).
+      scrollable: true,
       title: const Text('Zaproś do jednostki'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

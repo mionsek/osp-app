@@ -454,6 +454,8 @@ class _StepCrewState extends ConsumerState<StepCrew>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+          // Z klawiaturą na mniejszym telefonie (jak „Zaproś do jednostki”).
+          scrollable: true,
           title: const Text('Dodaj ratownika'),
           content: Column(
             mainAxisSize: MainAxisSize.min,

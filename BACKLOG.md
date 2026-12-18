@@ -1312,6 +1312,20 @@ zmian. Do scalenia po teście Dawida.
   serwera
   - testy: potwierdzenie usuwa i wraca do ekranu powitalnego, „Anuluj” nic
     nie usuwa, zalogowany i w jednostce nie widzą przycisku
+- [x] **„Wspólne urządzenie jednostki” do zaznaczenia w oknie zaproszenia**
+  (fix/104; „ten checkbox jest nieklikalny — jedynym sposobem jest dodanie
+  kogoś i potem zmiana w członkach”). Samo pole działało; pole adresu od
+  razu otwiera klawiaturę i na telefonie 360×740 okno przestawało się
+  mieścić — `AlertDialog` niczego nie przewija, dół treści był ucięty i dotyk
+  nie docierał do pola (na dużym ekranie działało, stąd testy tego nie
+  łapały). Serwer to potwierdzał: tablet w Kielnie dołączył 17.12 jako zwykły
+  członek, rola zmieniona 34 s później z listy członków. Teraz okno się
+  przewija; tak samo „Dodaj ratownika” (krok „Załoga”) i „Nowy rodzaj”
+  zagrożenia — jedyne inne okna z polem tekstowym bez przewijania
+  - testy: zaproszenie jako wspólne urządzenie na ekranie 360×740
+    z klawiaturą (bez poprawki: „RenderFlex overflowed by 318 pixels”);
+    przegląd kodu — każde okno z polem tekstowym ma przewijanie (pilnuje też
+    przyszłych okien)
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

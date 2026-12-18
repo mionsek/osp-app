@@ -458,6 +458,8 @@ class _StepBasicInfoState extends ConsumerState<StepBasicInfo>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        // Z klawiaturą na mniejszym telefonie (jak „Zaproś do jednostki”).
+        scrollable: true,
         title: Text('Nowy rodzaj: ${widget.threatCategory}'),
         content: TextField(
           controller: controller,
