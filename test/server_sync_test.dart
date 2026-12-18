@@ -180,6 +180,64 @@ void main() {
       expect(await b.joinUnit(code), isTrue);
       expect(db.getAllFirefighters().map((f) => f.lastName), ['Kowalski']);
     });
+
+    // Dawid 18.12.2026: „po zainstalowaniu aplikacji w trybie offline
+    // dodałem OSP Testowo, a potem zalogowałem się Google i dołączyłem do
+    // OSP Kielno, to na górze dalej było OSP Testowo”.
+    Future<({String code, String unitId})> joinAfterOfflineName(
+        {required bool admin}) async {
+      final a = await phone('a');
+      final code = await phones.create(a, 'OSP Kielno');
+      await a.inviteMember('b@gmail.com');
+      if (admin) await a.grantAdmin('b@gmail.com');
+
+      // Telefon b: tryb offline, jednostka wpisana na ekranie wprowadzenia
+      // (jak `UnitConfigNotifier.save`).
+      final b = await phone('b');
+      await db.saveConfig(db.getConfig().copyWith(
+        unitFullName: 'OSP Testowo',
+        locality: 'Testowo',
+        unitStreet: 'Próbna 1',
+      ));
+      await db.markUnitConfigEdited();
+      expect(await b.joinUnit(code), isTrue);
+      await b.syncAll();
+      return (code: code, unitId: await unitIdOf(code));
+    }
+
+    test('nazwa wpisana offline przed dołączeniem ustępuje nazwie jednostki',
+        () async {
+      final joined = await joinAfterOfflineName(admin: false);
+      expect(db.getConfig().fullName, 'OSP Kielno');
+      expect(db.getConfig().unitStreet, isNot('Próbna 1'));
+      expect((await serverDoc('units/${joined.unitId}'))!['name'],
+          'OSP Kielno');
+    });
+
+    test('administrator z nazwą wpisaną offline nie zmienia nazwy jednostki '
+        'na serwerze', () async {
+      final joined = await joinAfterOfflineName(admin: true);
+      expect(db.getConfig().fullName, 'OSP Kielno');
+      expect((await serverDoc('units/${joined.unitId}'))!['name'],
+          'OSP Kielno');
+      expect((await serverDoc('units/${joined.unitId}'))!['unitStreet'],
+          isNot('Próbna 1'));
+    });
+
+    test('zmiana nazwy po dołączeniu idzie na serwer jak dotąd', () async {
+      final joined = await joinAfterOfflineName(admin: true);
+      final b = await phone('b');
+      await db.saveConfig(
+          db.getConfig().copyWith(unitFullName: 'OSP Kielno-Wieś'));
+      await db.markUnitConfigEdited();
+      await b.syncAll();
+      expect((await serverDoc('units/${joined.unitId}'))!['name'],
+          'OSP Kielno-Wieś');
+
+      final a = await phone('a');
+      await a.syncAll();
+      expect(db.getConfig().fullName, 'OSP Kielno-Wieś');
+    });
   });
 
   group('synchronizacja dwóch telefonów', () {

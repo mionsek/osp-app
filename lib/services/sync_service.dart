@@ -391,6 +391,15 @@ class SyncService {
     await _saveUnit(unit.unitId, normalized);
     await _db.settingsBox.put(_memberNoteKey, _memberStamp());
 
+    // Nazwa i adres jednostki w całości z serwera. Wpisane na tym telefonie
+    // przed dołączeniem (np. „OSP Testowo” w trybie offline, Dawid
+    // 18.12.2026) liczyły się jako nowsza zmiana: zostawały na telefonie,
+    // a u administratora szły na serwer i zmieniały nazwę wszystkim.
+    await _db.clearUnitConfigEdited();
+    await _db.saveConfig(_db
+        .getConfig()
+        .copyWith(unitFullName: '', locality: '', unitStreet: ''));
+
     await _pullAllData();
     // Ratownicy, pojazdy i sprzęt pochodzą od jednostki. Wyjazdy,
     // przekazania i przejazdy z tego telefonu zostają i pojadą na serwer —

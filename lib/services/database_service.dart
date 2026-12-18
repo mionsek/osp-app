@@ -181,6 +181,11 @@ class DatabaseService {
   Future<void> markUnitConfigEdited([DateTime? at]) => settingsBox.put(
       _unitConfigEditedAtKey, (at ?? DateTime.now()).toIso8601String());
 
+  /// Przy dołączaniu do jednostki: nazwa i adres wpisane wcześniej na tym
+  /// telefonie (np. w trybie offline) nie są zmianą danych tej jednostki.
+  Future<void> clearUnitConfigEdited() =>
+      settingsBox.delete(_unitConfigEditedAtKey);
+
 
   // --- Znaczniki usunięcia (synchronizacja) ---
   //

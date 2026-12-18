@@ -1278,6 +1278,30 @@ wychodzi z feature/080 (czeka na UAT razem z fix/079).
   - [ ] po publikacji: „Jak zdobyć aplikację” na stronie → link do Sklepu; wiadomość do testerów (po aktualizacji jedna osoba zakłada jednostkę, reszta dołącza kodem)
 - [ ] Pomysł na później: **logowanie przez Facebooka** (Dawid, 27.11.2026: „faktycznie pomińmy") — w Firebase darmowe, ale wymaga aplikacji w Meta for Developers (z polityką prywatności i instrukcją usuwania danych dla Mety) i jej utrzymywania; dziś Google + link z e-maila obsłuży każdego
 
+## Zgłoszenia po wydaniu 1.10 (Dawid, 18.12.2026)
+Dawid 18.12.2026: „Apka jest w produkcji. Kilka rzeczy, które nie działają”,
+po analizie: „zrób te 4 poprawki, ale nie rób jeszcze wersji 1.10.1 — są
+kolejne poprawki/usprawnienia do dodania”. Gałęzie jedna na drugiej, od
+`master` (fix/102 → …), więc ostatnia zawiera wszystkie; numer wersji bez
+zmian. Do scalenia po teście Dawida.
+
+- [x] **Nazwa jednostki po dołączeniu — z serwera** (fix/102; „po
+  zainstalowaniu aplikacji w trybie offline dodałem OSP Testowo, a potem
+  zalogowałem się Google i dołączyłem do OSP Kielno, to na górze dalej było
+  OSP Testowo”). Przyczyna: nazwa i adres wpisane na telefonie liczą się
+  jako zmiana nowsza od danych z serwera (żeby nie zgubić zmiany
+  administratora zrobionej bez zasięgu) — także te wpisane offline przed
+  dołączeniem. U zwykłego członka zostawały na telefonie; **u administratora
+  szły na serwer i zmieniały nazwę i adres jednostki wszystkim** (odtworzone
+  testem; w Kielnie nazwa na serwerze cała, bo dołączyło konto bez roli
+  administratora). Teraz po zapisaniu członka nazwa, miejscowość i ulica na
+  telefonie są czyszczone razem ze stemplem zmiany, a pobranie wpisuje dane
+  jednostki. Zakładanie jednostki z danymi z telefonu bez zmian
+  - testy: członek i administrator z nazwą offline (bez poprawki oba padają),
+    zmiana nazwy po dołączeniu nadal idzie na serwer i do założyciela
+  - doraźnie na urządzeniu z „OSP Testowo”: Ustawienia → Wyloguj → „Wyloguj
+    i usuń dane”, zalogować się i dołączyć kodem jeszcze raz
+
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane
 (osoba niebędąca przedsiębiorcą — Dawid nie prowadzi działalności; publiczny
