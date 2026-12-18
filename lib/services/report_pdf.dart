@@ -22,7 +22,7 @@ class ReportPdf {
     List<Firefighter> allFirefighters,
   ) async {
     final pdf = await _build(report, config, allFirefighters);
-    await PdfOutput.layoutPdf(pdf, _fileName(report), format: PdfPageFormat.a4.landscape);
+    await PdfOutput.layoutPdf(pdf, fileName(report), format: PdfPageFormat.a4.landscape);
   }
 
   static Future<void> generateAndShare(
@@ -31,7 +31,7 @@ class ReportPdf {
     List<Firefighter> allFirefighters,
   ) async {
     final pdf = await _build(report, config, allFirefighters);
-    await PdfOutput.sharePdf(pdf, _fileName(report));
+    await PdfOutput.sharePdf(pdf, fileName(report));
   }
 
   /// Surowe bajty PDF potwierdzenia udziału w działaniu ratowniczym —
@@ -46,7 +46,7 @@ class ReportPdf {
     return Uint8List.fromList(await pdf.save());
   }
 
-  static String _fileName(Report report) {
+  static String fileName(Report report) {
     final dateStr = DateFormat('yyyy-MM-dd').format(report.date);
     final depStr =
         '${report.departureTime.hour.toString().padLeft(2, '0')}${report.departureTime.minute.toString().padLeft(2, '0')}';

@@ -200,6 +200,14 @@ void main() {
     }
   });
 
+  test('polityka wymienia adresy do wysyłki raportu, które jednostka '
+      'trzyma na serwerze (feature/108)', () {
+    expect(read('lib/services/sync_service.dart'), contains("'pskEmail'"));
+    expect(pages['pl'], contains('stanowisko kierowania'));
+    expect(pages['pl'], contains('do pięciu'));
+    expect(pages['en'], contains('dispatch centre'));
+  });
+
   test('polityka opisuje notatkę członka tak, jak zapisuje ją kod '
       '(feature/080)', () {
     final sync = read('lib/services/sync_service.dart');

@@ -396,9 +396,13 @@ class SyncService {
     // 18.12.2026) liczyły się jako nowsza zmiana: zostawały na telefonie,
     // a u administratora szły na serwer i zmieniały nazwę wszystkim.
     await _db.clearUnitConfigEdited();
-    await _db.saveConfig(_db
-        .getConfig()
-        .copyWith(unitFullName: '', locality: '', unitStreet: ''));
+    // Tak samo adresy do wysyłki raportu (feature/108).
+    await _db.saveConfig(_db.getConfig().copyWith(
+        unitFullName: '',
+        locality: '',
+        unitStreet: '',
+        pskEmail: '',
+        extraEmails: ''));
 
     await _pullAllData();
     // Ratownicy, pojazdy i sprzęt pochodzą od jednostki. Wyjazdy,
@@ -1715,6 +1719,8 @@ class SyncService {
       'unitName': data['name'],
       'locality': data['locality'],
       'unitStreet': data['unitStreet'],
+      'pskEmail': data['pskEmail'],
+      'extraEmails': data['extraEmails'],
       'updatedAt': data['updatedAt'],
     };
     await _mergeUnitConfig(_remoteUnitConfig!, founder);
@@ -1829,6 +1835,10 @@ class SyncService {
     // wpisał lokalnie.
     final remoteLocality = (_text(configData['locality']) ?? '').trim();
     final remoteStreet = (_text(configData['unitStreet']) ?? '').trim();
+    // Adresy do wysyłki raportu (feature/108) — także puste, bo administrator
+    // mógł je usunąć. Bez pola na serwerze zostają te z telefonu.
+    final remotePsk = _text(configData['pskEmail'])?.trim();
+    final remoteExtra = _text(configData['extraEmails'])?.trim();
     // Bez założyciela z serwera zostaje lokalny.
     final founder = founderEmail ?? config.ownerEmail;
 
@@ -1841,6 +1851,8 @@ class SyncService {
             unitFullName: unitName.isEmpty ? null : unitName,
             locality: remoteLocality.isEmpty ? null : remoteLocality,
             unitStreet: remoteStreet.isEmpty ? null : remoteStreet,
+            pskEmail: remotePsk,
+            extraEmails: remoteExtra,
             ownerEmail: founder,
           ));
   }
@@ -2079,21 +2091,28 @@ class SyncService {
       final changed = remote == null ||
           remote['unitName'] != config.fullName ||
           (remote['locality'] ?? '') != config.locality ||
-          (remote['unitStreet'] ?? '') != config.unitStreet;
+          (remote['unitStreet'] ?? '') != config.unitStreet ||
+          (remote['pskEmail'] ?? '') != config.pskEmail ||
+          (remote['extraEmails'] ?? '') != config.extraEmails;
       if (changed && config.fullName.trim().isNotEmpty) {
         final updatedAt =
             (_db.unitConfigEditedAt ?? DateTime.now()).toIso8601String();
-        await _unitRef().update({
+        final fields = <String, dynamic>{
           'name': config.fullName,
           'locality': config.locality,
           'unitStreet': config.unitStreet,
+          // Adresy do wysyłki raportu tylko tam, gdzie ich używa jednostka —
+          // pozostałe zapisują się tak jak przed feature/108.
+          if (config.pskEmail.isNotEmpty || remote?['pskEmail'] != null)
+            'pskEmail': config.pskEmail,
+          if (config.extraEmails.isNotEmpty || remote?['extraEmails'] != null)
+            'extraEmails': config.extraEmails,
           'updatedAt': updatedAt,
-        }).timeout(serverTimeout);
+        };
+        await _unitRef().update(fields).timeout(serverTimeout);
         _remoteUnitConfig = {
+          ...fields..remove('name'),
           'unitName': config.fullName,
-          'locality': config.locality,
-          'unitStreet': config.unitStreet,
-          'updatedAt': updatedAt,
         };
       }
     }

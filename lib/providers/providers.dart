@@ -222,7 +222,9 @@ class UnitConfigNotifier extends StateNotifier<UnitConfig> {
     final before = _db.getConfig();
     final edited = before.fullName != config.fullName ||
         before.locality != config.locality ||
-        before.unitStreet != config.unitStreet;
+        before.unitStreet != config.unitStreet ||
+        before.pskEmail != config.pskEmail ||
+        before.extraEmails != config.extraEmails;
     if (edited) await _db.markUnitConfigEdited();
     await _db.saveConfig(config);
     state = config;

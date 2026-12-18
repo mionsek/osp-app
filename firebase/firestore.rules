@@ -123,11 +123,16 @@ service cloud.firestore {
           'name', 'locality', 'unitStreet', 'inviteCode', 'ownerUid',
           'ownerEmail', 'sharedOwner', 'syncFormat', 'createdAt',
           'updatedAt', 'migratedFrom', 'deleteRequestedAt',
-          'deleteRequestedBy'])
+          'deleteRequestedBy', 'pskEmail', 'extraEmails'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 200
         && d.inviteCode is string
         && d.ownerUid is string
-        && d.ownerEmail is string;
+        && d.ownerEmail is string
+        // Adresy do wysyłki raportu e-mailem (feature/108): stanowisko
+        // kierowania i do 5 dodatkowych odbiorców po przecinku.
+        && d.get('pskEmail', '') is string && d.get('pskEmail', '').size() <= 254
+        && d.get('extraEmails', '') is string
+        && d.get('extraEmails', '').size() <= 1300;
     }
 
     match /units/{u} {

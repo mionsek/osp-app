@@ -60,7 +60,9 @@
       <li><strong>Unit members</strong> — email address, name, role (admin, member, shared device),
         join date, last sync date (refreshed at most every few hours) and app version. The
         invitation list holds the invited person's email and role and the inviter's email and name.</li>
-      <li><strong>Unit details</strong> — name, town and fire station address.</li>
+      <li><strong>Unit details</strong> — name, town and fire station address, and the email
+        addresses reports are sent to (the dispatch centre and up to five more recipients,
+        e.g. the municipality) — if the admin enters them.</li>
       <li><strong>Firefighters</strong> — first and last name, rank, roles (driver, commander,
         first aid) and the expiry date of the medical examination. The expiry date is health
         data (Art. 9 GDPR) — the app stores only the date, no results.</li>
@@ -124,7 +126,8 @@
     <ul>
       <li>to the app's server (Google Firebase, see section 3) — to other members of the same unit;</li>
       <li>where the user sends it — a printout, a PDF or Excel file shared through an app of their
-        choice (e.g. email or a messenger), or a printer;</li>
+        choice (e.g. email or a messenger), or a printer; the app only prepares the report email
+        to the dispatch centre in the phone's email app — the user sends it;</li>
       <li>to the developer — only in a “Zgłoś problem” (report a problem) email that the
         user sends: the app adds the app version and a list of recent errors from the phone
         (visible before sending and removable). The error log stays on the phone and is

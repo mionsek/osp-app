@@ -116,6 +116,10 @@ const mutations = [
   ['moje jednostki: cudze rekordy',
     'allow read: if signedIn() && resource.data.uid == request.auth.uid;',
     'allow read: if signedIn();'],
+  ['jednostka: adres PSK dowolny',
+    "\n        && d.get('pskEmail', '') is string && d.get('pskEmail', '').size() <= 254", ''],
+  ['jednostka: dodatkowi odbiorcy dowolni',
+    "\n        && d.get('extraEmails', '') is string\n        && d.get('extraEmails', '').size() <= 1300", ''],
   ['umowa: bez KRS i bez adresu',
     "&& request.resource.data.keys().hasAny(['krs', 'address'])", ''],
 ];

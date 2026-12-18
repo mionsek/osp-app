@@ -198,6 +198,7 @@ void main() {
         unitFullName: 'OSP Testowo',
         locality: 'Testowo',
         unitStreet: 'Próbna 1',
+        pskEmail: 'proba@test.pl',
       ));
       await db.markUnitConfigEdited();
       expect(await b.joinUnit(code), isTrue);
@@ -222,6 +223,9 @@ void main() {
           'OSP Kielno');
       expect((await serverDoc('units/${joined.unitId}'))!['unitStreet'],
           isNot('Próbna 1'));
+      // Adres do wysyłki raportu z próbnej jednostki też (feature/108).
+      expect(db.getConfig().pskEmail, '');
+      expect((await serverDoc('units/${joined.unitId}'))!['pskEmail'], isNull);
     });
 
     test('zmiana nazwy po dołączeniu idzie na serwer jak dotąd', () async {
@@ -318,6 +322,56 @@ void main() {
       await b.syncAll();
       expect(db.getConfig().fullName, 'OSP Kielno');
       expect(db.getConfig().unitStreet, 'Oliwska 12');
+    });
+
+    // feature/108: raport e-mailem do stanowiska kierowania.
+    test('adresy do wysyłki raportu od administratora trafiają do członka, '
+        'ich usunięcie też', () async {
+      final unitPath = 'units/${await unitIdOf(await unitWithMember())}';
+      var a = await phone('a');
+      await db.saveConfig(db.getConfig().copyWith(
+          pskEmail: 'skkp@psp.gda.pl', extraEmails: 'gmina@kielno.pl'));
+      await db.markUnitConfigEdited();
+      await a.syncAll();
+      expect((await serverDoc(unitPath))!['pskEmail'], 'skkp@psp.gda.pl');
+      expect((await serverDoc(unitPath))!['extraEmails'], 'gmina@kielno.pl');
+
+      var b = await phone('b');
+      await b.syncAll();
+      expect(db.getConfig().pskEmail, 'skkp@psp.gda.pl');
+      expect(db.getConfig().extraEmails, 'gmina@kielno.pl');
+
+      a = await phone('a');
+      await db.saveConfig(db.getConfig().copyWith(pskEmail: ''));
+      await db.markUnitConfigEdited();
+      await a.syncAll();
+      b = await phone('b');
+      await b.syncAll();
+      expect(db.getConfig().pskEmail, '');
+      expect(db.getConfig().extraEmails, 'gmina@kielno.pl');
+    });
+
+    test('członek nie zmienia adresów jednostki', () async {
+      final unitPath = 'units/${await unitIdOf(await unitWithMember())}';
+      final b = await phone('b');
+      await db.saveConfig(
+          db.getConfig().copyWith(pskEmail: 'moj@gmail.com'));
+      await db.markUnitConfigEdited();
+      await b.syncAll();
+      expect((await serverDoc(unitPath))!['pskEmail'], isNull);
+    });
+
+    test('jednostka bez adresów: zmiana nazwy nie zapisuje pól wysyłki '
+        '(działa też przy zasadach serwera sprzed feature/108)', () async {
+      final unitPath = 'units/${await unitIdOf(await unitWithMember())}';
+      final a = await phone('a');
+      await db.saveConfig(db.getConfig().copyWith(unitFullName: 'OSP Inna'));
+      await db.markUnitConfigEdited();
+      await a.syncAll();
+      final unit = (await serverDoc(unitPath))!;
+      expect(unit['name'], 'OSP Inna');
+      expect(unit.containsKey('pskEmail'), isFalse);
+      expect(unit.containsKey('extraEmails'), isFalse);
     });
 
     test('„czeka na wysłanie” do pierwszej udanej synchronizacji', () async {

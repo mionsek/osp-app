@@ -2,6 +2,8 @@ package pl.osp.osp_app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
@@ -11,10 +13,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -82,6 +86,32 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        MethodChannel(messenger, "pl.osp.osp_app/email").setMethodCallHandler { call, result ->
+            if (call.method != "compose") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val pdf = call.argument<ByteArray>("pdf")
+            if (pdf == null) {
+                result.error("args", "Brak dokumentu PDF", null)
+                return@setMethodCallHandler
+            }
+            try {
+                result.success(
+                    composeEmail(
+                        to = call.argument<List<String>>("to") ?: emptyList(),
+                        cc = call.argument<List<String>>("cc") ?: emptyList(),
+                        subject = call.argument<String>("subject") ?: "",
+                        body = call.argument<String>("body") ?: "",
+                        pdf = pdf,
+                        fileName = call.argument<String>("fileName") ?: "raport.pdf",
+                    ),
+                )
+            } catch (e: Exception) {
+                result.error("email", "${e.javaClass.simpleName}: ${e.message}", null)
+            }
+        }
+
         // Druk Bluetooth: strony PDF w szarości, w pasach — patrz
         // PdfBandRasterizer. Renderowanie trwa kilka sekund, więc idzie na
         // osobnym wątku, a odpowiedź wraca na wątek główny.
@@ -127,6 +157,64 @@ class MainActivity : FlutterActivity() {
     }
 
     private val rasterExecutor = Executors.newSingleThreadExecutor()
+
+    /**
+     * Raport e-mailem (feature/108): program pocztowy z odbiorcami, tematem,
+     * treścią i PDF w załączniku. `false` — w telefonie nie ma programu
+     * pocztowego; Dart otwiera wtedy zwykłe udostępnianie.
+     */
+    private fun composeEmail(
+        to: List<String>,
+        cc: List<String>,
+        subject: String,
+        body: String,
+        pdf: ByteArray,
+        fileName: String,
+    ): Boolean {
+        val dir = File(cacheDir, "mail").apply { mkdirs() }
+        // Starsze załączniki — program pocztowy dawno je sobie skopiował.
+        val dayAgo = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+        dir.listFiles()?.filter { it.lastModified() < dayAgo }?.forEach { it.delete() }
+        val file = File(dir, fileName.replace('/', '_').replace('\\', '_'))
+        file.writeBytes(pdf)
+        val uri = FileProvider.getUriForFile(this, "$packageName.mail", file)
+        fun sendVia(app: String) = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_EMAIL, to.toTypedArray())
+            if (cc.isNotEmpty()) putExtra(Intent.EXTRA_CC, cc.toTypedArray())
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            setPackage(app)
+        }
+        // Tylko programy pocztowe — bez komunikatorów i Dysku. Wysyłka
+        // z „selektorem” mailto: (ACTION_SEND + selector) na Androidzie 14
+        // z Gmailem kończyła się „nie znaleziono” (wynik -91), więc
+        // programy pocztowe wskazujemy wprost.
+        val mailApps = packageManager
+            .queryIntentActivities(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0)
+            .map { it.activityInfo.packageName }
+            .distinct()
+        if (mailApps.isEmpty()) return false
+        val intent = if (mailApps.size == 1) {
+            sendVia(mailApps.first())
+        } else {
+            Intent.createChooser(sendVia(mailApps.first()), "Wyślij e-mailem").apply {
+                putExtra(
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    mailApps.drop(1).map { sendVia(it) }.toTypedArray(),
+                )
+            }
+        }
+        return try {
+            startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private fun <T> withTempPdf(pdf: ByteArray, block: (File) -> T): T {

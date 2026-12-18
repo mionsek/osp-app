@@ -8,6 +8,7 @@ import '../../models/sync_state.dart';
 import '../../models/unit_member.dart';
 import '../../core/utils/time_format.dart';
 import '../../services/bluetooth_print_service.dart';
+import '../../services/report_mail.dart' show ReportRecipients;
 import '../../services/sync_service.dart'
     show SharedDeviceDeletionException, describeSyncError;
 import '../../widgets/app_update_banner.dart';
@@ -221,6 +222,8 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
   late TextEditingController _fullNameController;
   late TextEditingController _localityController;
   late TextEditingController _streetController;
+  late TextEditingController _pskController;
+  late TextEditingController _extraController;
   final _formKey = GlobalKey<FormState>();
 
   /// Zmienione dane jednostki, jeszcze nie zapisane — wyjście pyta o zgodę.
@@ -241,11 +244,15 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
       _fullNameController = TextEditingController(text: config.fullName);
       _localityController = TextEditingController(text: config.locality);
       _streetController = TextEditingController(text: config.unitStreet);
+      _pskController = TextEditingController(text: config.pskEmail);
+      _extraController = TextEditingController(text: config.extraEmails);
     } catch (e) {
       debugPrint('Settings initState error: $e');
       _fullNameController = TextEditingController();
       _localityController = TextEditingController();
       _streetController = TextEditingController();
+      _pskController = TextEditingController();
+      _extraController = TextEditingController();
     }
   }
 
@@ -254,6 +261,8 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
     _fullNameController.dispose();
     _localityController.dispose();
     _streetController.dispose();
+    _pskController.dispose();
+    _extraController.dispose();
     super.dispose();
   }
 
@@ -266,6 +275,8 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
       unitFullName: _fullNameController.text.trim(),
       locality: _localityController.text.trim(),
       unitStreet: _streetController.text.trim(),
+      pskEmail: _pskController.text.trim(),
+      extraEmails: ReportRecipients.normalize(_extraController.text),
       onboardingCompleted: true,
     );
     await ref.read(unitConfigProvider.notifier).save(newConfig);
@@ -333,6 +344,7 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
     final isAdmin = ref.watch(isAdminProvider);
     final syncState = ref.watch(syncStateProvider);
     final email = syncState.userEmail ?? '';
+    final mail = ReportRecipients.of(ref.watch(unitConfigProvider));
 
     return LeaveGuard(dirty: _dirty, child: Scaffold(
       appBar: AppBar(
@@ -365,6 +377,15 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
                       child: Text(
                         ref.watch(unitConfigProvider).stationAddress,
                         style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                      ),
+                    ),
+                  if (mail.to.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Raport e-mailem: '
+                        '${[...mail.to, ...mail.cc].join(', ')}',
+                        style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                       ),
                     ),
                   AdminOnlyNotice(
@@ -411,6 +432,44 @@ class _UnitSettingsScreenState extends ConsumerState<UnitSettingsScreen> {
                     ),
                     textCapitalization: TextCapitalization.words,
                     maxLength: 100,
+                  ),
+                  // Raport z wyjazdu e-mailem (feature/108).
+                  const SizedBox(height: 16),
+                  Text('Raport e-mailem',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Przy „Wyślij” w raporcie aplikacja przygotuje e-mail '
+                    'z PDF do tych adresów — przed wysłaniem zobaczysz go '
+                    'w programie pocztowym.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _pskController,
+                    decoration: const InputDecoration(
+                      labelText: 'E-mail stanowiska kierowania (opcjonalnie)',
+                      hintText: 'np. skkp@psp.gda.pl',
+                      helperText: 'PSK albo MSK — główny odbiorca raportu',
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    maxLength: 254,
+                    validator: ReportRecipients.validatePsk,
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _extraController,
+                    decoration: const InputDecoration(
+                      labelText: 'Dodatkowi odbiorcy (opcjonalnie)',
+                      hintText: 'np. gmina@kielno.pl, wojt@kielno.pl',
+                      helperText: 'Po przecinku, najwyżej '
+                          '${ReportRecipients.maxExtra} — dostaną kopię',
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    maxLength: 1300,
+                    validator: ReportRecipients.validateExtra,
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton.icon(

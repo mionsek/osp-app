@@ -564,6 +564,21 @@ describe('dane jednostki', () => {
     await assertFails(updateDoc(unit('c'), { cokolwiek: 1 }));
   });
 
+  test('adresy do wysyłki raportu: tekst rozsądnej długości, zmienia '
+      + 'administrator (feature/108)', async () => {
+    await seedUnit();
+    const unit = (name) => doc(as(name), 'units', U);
+    await assertSucceeds(updateDoc(unit('c'), {
+      pskEmail: 'skkp@psp.gda.pl',
+      extraEmails: 'gmina@kielno.pl, wojt@kielno.pl',
+    }));
+    await assertFails(updateDoc(unit('b'), { pskEmail: 'x@gmail.com' }));
+    await assertFails(updateDoc(unit('c'), { pskEmail: 42 }));
+    await assertFails(updateDoc(unit('c'), { pskEmail: `${'a'.repeat(250)}@x.pl` }));
+    await assertFails(updateDoc(unit('c'), { extraEmails: ['gmina@kielno.pl'] }));
+    await assertFails(updateDoc(unit('c'), { extraEmails: 'a'.repeat(1301) }));
+  });
+
   test('jednostkę usuwa tylko właściciel', async () => {
     await seedUnit();
     await assertFails(deleteDoc(doc(as('c'), 'units', U)));

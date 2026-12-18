@@ -1391,6 +1391,52 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     synchronizacji na liście, każdy wiersz otwiera swoją stronę, strona
     członków bez uprawnień; dotychczasowe testy Ustawień przestawione na
     podstrony, nawigacja („Menu główne” i strzałka) na każdej podstronie
+- [x] **Raport e-mailem do stanowiska kierowania** (feature/108; „okienko
+  z mailem do PSK — jak raport będziemy chcieli wysłać mailem, to jako
+  odbiorca byłby od razu mail PSK”, potem: „Stanowisko Kierowania (PSK) —
+  albo jakkolwiek to się nazywa, bo może też być MSK. Druga rubryka:
+  dodatkowi odbiorcy maili (jak np. gmina), po przecinku, z limitem
+  (np. 5)”, temat „jak zaproponowałeś, jest ok”). Ustawienia → Jednostka →
+  „Raport e-mailem”: e-mail stanowiska kierowania i do 5 dodatkowych
+  odbiorców po przecinku (sprawdzane adresy, powtórzenia usuwane). Wpisuje
+  administrator; adresy idą na serwer jednostki razem z nazwą i adresem
+  i trafiają do wszystkich (członek widzi je tylko do odczytu). W raporcie
+  „Wyślij” pyta: **„E-mail do stanowiska kierowania”** (Do: PSK, DW:
+  dodatkowi; bez PSK — dodatkowi jako główni) albo „Udostępnij inaczej”.
+  E-mail otwiera się w programie pocztowym telefonu z odbiorcami, tematem
+  „Wyjazd 12/2026 – OSP Kielno – 18.12.2026 – Pożar”, krótką treścią
+  (godziny, miejsce, zagrożenie, pojazdy z liczbą osób, kierujący
+  działaniem) i PDF w załączniku — wysyła strażak. Bez programu pocztowego
+  — komunikat i zwykłe udostępnianie. Bez adresów „Wyślij” działa jak
+  dotąd. Tylko wyjazdy (przekazania mienia bez zmian — pkt 2 pytania bez
+  odpowiedzi). Polityka prywatności (PL i EN): adresy wśród danych
+  jednostki, e-mail wysyła użytkownik
+  - **serwer: zasady dopuszczają pola `pskEmail` i `extraEmails` (tekst,
+    254 i 1300 znaków) — trzeba je wdrożyć przed wydaniem.** Aplikacja
+    zapisuje te pola tylko w jednostkach, które ich używają, więc bez
+    wdrożenia psuje się wyłącznie zapis adresów (błąd synchronizacji
+    u administratora, który je wpisał)
+  - Android: własny kanał `pl.osp.osp_app/email` i `MailFileProvider`
+    (bez nowej biblioteki). Programy pocztowe wskazywane wprost (zapytanie
+    o `mailto:`) — sposób z „selektorem” na emulatorze (Android 14, Gmail)
+    kończył się „nie znaleziono” i lądował w zwykłym udostępnianiu
+  - testy (695): odbiorcy, walidacja i limit 5, temat i treść, dane do
+    Androida (PDF, nazwa pliku), zapis w bazie telefonu; okno wyboru
+    (e-mail, inaczej, brak programu pocztowego, tylko dodatkowi); pola
+    w Ustawieniach (zapis, błędy, widok członka); serwer: adresy do
+    członka i ich usunięcie, członek ich nie zmienia, jednostka bez adresów
+    nie zapisuje tych pól, adres wpisany offline nie przechodzi do
+    jednostki przy dołączaniu (bez zmian w synchronizacji dwa testy padają);
+    zasady serwera 58 testów + mutacje obu pól wykryte
+  - emulator (18.12, debug): lista Ustawień i podstrony; adresy zapisane
+    i ujednolicone („gmina@kielno.pl, wojt@kielno.pl”); **krok „Zastępy”
+    w kreatorze wyjazdu: kierowca i dowódca z podpowiedzi — klawiatura
+    otwarta przed wyborem, zamknięta po nim** (fix/105 na żywo); „Wyślij” →
+    okno z odbiorcami → Gmail dostaje e-mail z PDF (na emulatorze bez konta
+    Google zatrzymuje się na powitaniu — treść do sprawdzenia na telefonie)
+  - niestabilny test (bez związku ze zmianą): „Wyjazd dopisany do
+    ewidencji… znika sam po 8 s” raz przekroczył czas w pełnym przebiegu
+    (zapis do Hive na prawdziwym czasie, 300 ms) — osobno przechodzi
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

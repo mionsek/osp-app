@@ -26,13 +26,15 @@ class UnitConfigAdapter extends TypeAdapter<UnitConfig> {
       btPrinterName: fields[6] as String?,
       unitFullName: fields[7] as String?,
       unitStreet: fields[8] == null ? '' : fields[8] as String,
+      pskEmail: fields[9] == null ? '' : fields[9] as String,
+      extraEmails: fields[10] == null ? '' : fields[10] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, UnitConfig obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.namePrefix)
       ..writeByte(1)
@@ -50,7 +52,11 @@ class UnitConfigAdapter extends TypeAdapter<UnitConfig> {
       ..writeByte(7)
       ..write(obj.unitFullName)
       ..writeByte(8)
-      ..write(obj.unitStreet);
+      ..write(obj.unitStreet)
+      ..writeByte(9)
+      ..write(obj.pskEmail)
+      ..writeByte(10)
+      ..write(obj.extraEmails);
   }
 
   @override

@@ -48,6 +48,18 @@ class UnitConfig extends HiveObject {
   @HiveField(8, defaultValue: '')
   String unitStreet;
 
+  /// E-mail stanowiska kierowania (PSK/MSK), do którego idzie raport
+  /// z wyjazdu (feature/108). Wpisuje administrator; trafia do całej
+  /// jednostki. Puste — bez wysyłki e-mailem.
+  @HiveField(9, defaultValue: '')
+  String pskEmail;
+
+  /// Dodatkowi odbiorcy raportu (np. gmina) — adresy po przecinku, najwyżej
+  /// pięć. Idą „do wiadomości”, a bez adresu PSK —
+  /// jako główni odbiorcy.
+  @HiveField(10, defaultValue: '')
+  String extraEmails;
+
   UnitConfig({
     this.namePrefix = 'Ochotnicza Straż Pożarna',
     this.locality = '',
@@ -58,6 +70,8 @@ class UnitConfig extends HiveObject {
     this.btPrinterName,
     this.unitFullName,
     this.unitStreet = '',
+    this.pskEmail = '',
+    this.extraEmails = '',
   });
 
   String get fullName {
@@ -89,6 +103,8 @@ class UnitConfig extends HiveObject {
     String? btPrinterName,
     String? unitFullName,
     String? unitStreet,
+    String? pskEmail,
+    String? extraEmails,
   }) {
     return UnitConfig(
       namePrefix: namePrefix ?? this.namePrefix,
@@ -100,6 +116,8 @@ class UnitConfig extends HiveObject {
       btPrinterName: btPrinterName ?? this.btPrinterName,
       unitFullName: unitFullName ?? this.unitFullName,
       unitStreet: unitStreet ?? this.unitStreet,
+      pskEmail: pskEmail ?? this.pskEmail,
+      extraEmails: extraEmails ?? this.extraEmails,
     );
   }
 }

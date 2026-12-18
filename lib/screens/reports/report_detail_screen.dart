@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../services/report_numbers.dart';
+import '../../services/report_mail.dart';
 import '../../services/report_pdf.dart';
 import '../../widgets/action_strip.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
+import '../../widgets/report_send.dart';
 import '../../widgets/upload_status.dart';
 import '../../core/theme/osp_theme.dart';
 import '../../core/utils/time_format.dart';
@@ -70,8 +72,13 @@ class ReportDetailScreen extends ConsumerWidget {
             icon: Icons.share,
             label: 'Wyślij',
             tooltip: 'Udostępnij / wyślij (PDF)',
-            onPressed: () =>
-                ReportPdf.generateAndShare(report, config, firefighters),
+            onPressed: () => sendReport(
+              context,
+              config: config,
+              email: () => ReportMail.send(report, config, firefighters),
+              share: () =>
+                  ReportPdf.generateAndShare(report, config, firefighters),
+            ),
           ),
           if (canEdit) ...[
             StripAction(
