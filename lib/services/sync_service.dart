@@ -837,13 +837,30 @@ class SyncService {
   /// Dane jednostki znikają przed kontem: gdy usunięcie konta się nie uda
   /// (np. nie potwierdzono ponownego logowania), wystarczy ponowić — konto
   /// zostaje już bez jednostki.
+  ///
+  /// Tak samo każda inna jednostka tego konta, np. założona tym samym
+  /// kontem na innym urządzeniu (fix/106; serwer 12.12.2026: „Testy”
+  /// zostały bez nikogo, bo telefon obsługiwał tylko swoją jednostkę).
   Future<void> deleteAccount() async {
     // Wspólne urządzenie (np. tablet w wozie) trzyma każdy — a kod jednostki
     // widać w jego Ustawieniach. Na koncie założyciela usunięcie konta
     // usunęłoby całą jednostkę (Dawid, 29.11.2026).
     if (_state.isSharedAccount) throw const SharedDeviceDeletionException();
-    stopAutoSync();
     final unitId = _state.unitId;
+    var others = const <_Membership>[];
+    if (authService.isSignedIn) {
+      await _withAuthRetry(() async {
+        others = await _otherMemberships(except: unitId);
+        // Przed jakąkolwiek zmianą — w innej jednostce to konto może być
+        // wspólnym urządzeniem; to samo, co na samym tablecie.
+        for (final m in others) {
+          if (m.sharedDevice) {
+            throw SharedDeviceDeletionException(unitName: m.unitName);
+          }
+        }
+      });
+    }
+    stopAutoSync();
     if (unitId != null) {
       await _withAuthRetry(() async {
         if (isUnitOwner) {
@@ -870,12 +887,90 @@ class SyncService {
         }
       });
     }
+    if (others.isNotEmpty) {
+      await _withAuthRetry(() async {
+        for (final m in others) {
+          await _leaveOtherUnit(m);
+        }
+      });
+    }
     await authService.deleteAccount();
     await _db.settingsBox.delete(_unitKey);
     await _db.cacheSharedFounder(false);
     await _resetUnitState();
     await _db.wipeUnitData();
     _updateState(const SyncState());
+  }
+
+  /// Nazwy pozostałych jednostek konta — do okna „Usuń konto”, bo
+  /// usunięcie obejmie także je. Gdy w którejś to konto jest wspólnym
+  /// urządzeniem — [SharedDeviceDeletionException] od razu, przed oknem.
+  Future<List<String>> accountDeletionOtherUnits() async {
+    var others = const <_Membership>[];
+    await _withAuthRetry(
+        () async => others = await _otherMemberships(except: _state.unitId));
+    for (final m in others) {
+      if (m.sharedDevice) {
+        throw SharedDeviceDeletionException(unitName: m.unitName);
+      }
+    }
+    return [for (final m in others) m.unitName ?? 'bez nazwy'];
+  }
+
+  /// Rekordy członka tego konta w jednostkach innych niż [except].
+  Future<List<_Membership>> _otherMemberships({String? except}) async {
+    final mine = await _fs
+        .collectionGroup('members')
+        .where('uid', isEqualTo: _uid)
+        .get()
+        .timeout(serverTimeout);
+    final result = <_Membership>[];
+    for (final m in mine.docs) {
+      final unit = m.reference.parent.parent;
+      if (unit == null || unit.id == except) continue;
+      Map<String, dynamic>? data;
+      try {
+        data = (await unit.get().timeout(serverTimeout)).data();
+      } on FirebaseException catch (e) {
+        // Rekord członka bez czytelnej jednostki — odejście i tak spróbuje.
+        if (e.code != 'permission-denied') rethrow;
+      }
+      result.add(_Membership(
+        unit: unit,
+        role: _text(m.data()['role']),
+        unitName: _text(data?['name']),
+        sharedOwner: data?['sharedOwner'] == true,
+      ));
+    }
+    return result;
+  }
+
+  /// Odejście z jednostki innej niż ta na telefonie — jak w [deleteAccount]:
+  /// członek usuwa swój rekord, założyciel przekazuje jednostkę następcy
+  /// albo, gdy nikogo poza nim nie ma, usuwa ją całą.
+  Future<void> _leaveOtherUnit(_Membership m) async {
+    final me = m.unit.collection('members').doc(_uid);
+    try {
+      if (m.role != 'owner') {
+        await me.delete().timeout(serverTimeout);
+        return;
+      }
+      final members =
+          await m.unit.collection('members').get().timeout(serverTimeout);
+      final heir = _heirAmong(members.docs.map((d) => d.data()));
+      if (heir == null) {
+        await _deleteUnit(m.unit.id);
+      } else {
+        await _commitTransfer(m.unit, heir);
+        await me.delete().timeout(serverTimeout);
+      }
+    } on FirebaseException catch (e) {
+      // Jednostka, której zasady serwera nie pozwalają uporządkować
+      // z telefonu (np. już bez danych jednostki) — konto i tak musi dać się
+      // usunąć; resztę ręcznie z konsoli (prawne/procedury-serwera.md).
+      if (e.code != 'permission-denied') rethrow;
+      debugPrint('Usuwanie konta: pominięta jednostka ${m.unit.id}: $e');
+    }
   }
 
   // ── Usunięcie jednostki po 7 dniach (feature/092) ─────────────────
@@ -973,10 +1068,22 @@ class SyncService {
   /// Jedna paczka: dane jednostki, role obu osób i wpis do rejestru —
   /// zasady serwera przyjmują przekazanie tylko w całości.
   Future<void> _transferTo(Map<String, dynamic> target) async {
+    final email = target['email'] as String;
+    final shared = target['role'] == 'shared';
+    await _commitTransfer(_unitRef(), target);
+    await _db.saveConfig(_db.getConfig().copyWith(ownerEmail: email));
+    await _db.cacheSharedFounder(shared);
+    _updateState(_state.copyWith(founderEmail: email, sharedFounder: shared));
+    await _readMembers();
+  }
+
+  /// Paczka przekazania [unit] na [target] — także jednostki innej niż ta
+  /// na telefonie (usunięcie konta, fix/106).
+  Future<void> _commitTransfer(DocumentReference<Map<String, dynamic>> unit,
+      Map<String, dynamic> target) async {
     final uid = target['uid'] as String;
     final email = target['email'] as String;
     final shared = target['role'] == 'shared';
-    final unit = _unitRef();
     await (_fs.batch()
           ..update(unit, {
             'ownerUid': uid,
@@ -995,10 +1102,6 @@ class SyncService {
           }))
         .commit()
         .timeout(serverTimeout);
-    await _db.saveConfig(_db.getConfig().copyWith(ownerEmail: email));
-    await _db.cacheSharedFounder(shared);
-    _updateState(_state.copyWith(founderEmail: email, sharedFounder: shared));
-    await _readMembers();
   }
 
   /// Kto przejmie jednostkę po założycielu, który usuwa konto (Dawid,
@@ -1014,14 +1117,16 @@ class SyncService {
         : _memberOf(_normalizeEmail(heir['email'] as String), heir);
   }
 
-  Map<String, dynamic>? _heir() {
+  Map<String, dynamic>? _heir() => _heirAmong(_members.values);
+
+  Map<String, dynamic>? _heirAmong(Iterable<Map<String, dynamic>> members) {
     DateTime joined(Map<String, dynamic> m) {
       final at = m['joinedAt'];
       return at is Timestamp ? at.toDate() : DateTime(2100);
     }
 
     final others = [
-      for (final m in _members.values)
+      for (final m in members)
         if (_text(m['uid']) != null && m['uid'] != _uid) m,
     ];
     for (final role in const ['admin', 'shared', 'member']) {
@@ -2223,13 +2328,39 @@ class LastPersonalAdminException implements Exception {
 /// Konta wspólnego urządzenia jednostki nie usuwa się z niego samego
 /// ([SyncService.deleteAccount]).
 class SharedDeviceDeletionException implements Exception {
-  const SharedDeviceDeletionException();
+  const SharedDeviceDeletionException({this.unitName});
+
+  /// Inna jednostka, w której to konto jest wspólnym urządzeniem (fix/106);
+  /// `null` — wspólnym urządzeniem jest to urządzenie.
+  final String? unitName;
 
   @override
-  String toString() =>
-      'To wspólne urządzenie jednostki — konta nie usuwa się z niego. '
-      'Administrator na własnym koncie może odebrać mu dostęp albo wyłączyć '
-      'wspólne urządzenie.';
+  String toString() => unitName == null
+      ? 'To wspólne urządzenie jednostki — konta nie usuwa się z niego. '
+          'Administrator na własnym koncie może odebrać mu dostęp albo '
+          'wyłączyć wspólne urządzenie.'
+      : 'To konto jest wspólnym urządzeniem jednostki „$unitName” — '
+          'najpierw administrator tej jednostki musi wyłączyć wspólne '
+          'urządzenie albo odebrać mu dostęp.';
+}
+
+/// Rekord członka tego konta w jednostce innej niż ta na telefonie.
+class _Membership {
+  const _Membership({
+    required this.unit,
+    required this.role,
+    required this.unitName,
+    required this.sharedOwner,
+  });
+
+  final DocumentReference<Map<String, dynamic>> unit;
+  final String? role;
+  final String? unitName;
+
+  /// Założyciel jest tam wspólnym urządzeniem (`sharedOwner`).
+  final bool sharedOwner;
+
+  bool get sharedDevice => role == 'shared' || (role == 'owner' && sharedOwner);
 }
 
 /// Wynik [SyncService.lookupUnit].

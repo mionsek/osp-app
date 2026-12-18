@@ -8,7 +8,8 @@ import '../../models/sync_state.dart';
 import '../../models/unit_member.dart';
 import '../../core/utils/time_format.dart';
 import '../../services/bluetooth_print_service.dart';
-import '../../services/sync_service.dart' show describeSyncError;
+import '../../services/sync_service.dart'
+    show SharedDeviceDeletionException, describeSyncError;
 import '../../widgets/app_update_banner.dart';
 import '../../widgets/admin_only_notice.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
@@ -527,6 +528,19 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
       }
       if (!mounted) return;
     }
+    // Pozostałe jednostki konta — usunięcie obejmie też je (fix/106).
+    final List<String> otherUnits;
+    try {
+      otherUnits = await sync.accountDeletionOtherUnits();
+    } on SharedDeviceDeletionException catch (e) {
+      _snack('$e');
+      return;
+    } catch (e) {
+      _snack('Nie udało się sprawdzić jednostek konta: '
+          '${describeSyncError(e)}');
+      return;
+    }
+    if (!mounted) return;
     final confirmed = await confirmDeleteAccount(
       context,
       email: s.userEmail ?? '',
@@ -535,6 +549,7 @@ class _GoogleSyncSectionState extends ConsumerState<_GoogleSyncSection> {
       isOwner: owner,
       lastPersonalAdmin: s.isLastPersonalAdmin,
       heir: heir == null ? null : _heirLabel(s, heir),
+      otherUnits: otherUnits,
     );
     if (!confirmed || !mounted) return;
     final notifier = ref.read(syncStateProvider.notifier);

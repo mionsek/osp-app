@@ -1338,6 +1338,27 @@ zmian. Do scalenia po teście Dawida.
   - testy: klawiatura po wyborze w trzech polach (bez poprawki widoczna),
     jedno przypisanie i jedno ostrzeżenie po wyborze, nazwisko wpisane
     z ręki nadal dopasowywane — także po wcześniejszym wyborze i wyczyszczeniu
+- [x] **„Usuń konto” obejmuje wszystkie jednostki konta** (fix/106; zamyka
+  „Osierocone jednostki po »Usuń konto«” z chore/100 — „Testy” i „Kielno
+  Test” zostały bez nikogo). Przed usunięciem aplikacja szuka rekordów
+  członka tego konta we wszystkich jednostkach (zapytanie po grupie
+  `members` — zasady już na to pozwalały, **bez zmian na serwerze**)
+  i każdą obsługuje jak bieżącą: członek usuwa swój rekord, założyciel
+  przekazuje jednostkę następcy (ta sama kolejność: administrator, tablet,
+  najdłużej obecny), a gdy jest sam — usuwa ją całą. Jeśli w którejś
+  jednostce to konto jest wspólnym urządzeniem, nic się nie zmienia
+  i aplikacja mówi, w której („najpierw administrator tej jednostki musi
+  wyłączyć wspólne urządzenie”). Okno „Usuń konto” wymienia pozostałe
+  jednostki („Konto należy też do: …”). Jednostka, której zasady nie
+  pozwalają uporządkować z telefonu (np. już bez danych jednostki), nie
+  blokuje usunięcia konta — zostaje do sprzątnięcia z konsoli. Strona
+  usuwania danych: jedno zdanie o kilku jednostkach (PL i EN)
+  - testy: pominięty test z chore/100 włączony (druga jednostka założona na
+    innym urządzeniu znika razem z kodem), założyciel innej jednostki
+    z członkami (przechodzi na następcę), członek innej jednostki na
+    telefonie bez jednostki, wspólne urządzenie w innej jednostce (nic nie
+    znika, komunikat z nazwą — także przed oknem); okno z listą jednostek
+    i bez niej. Bez poprawki wszystkie cztery testy serwera padają
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

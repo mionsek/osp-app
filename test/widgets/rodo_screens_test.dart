@@ -10,6 +10,7 @@ import 'package:osp_app/models/sync_state.dart';
 import 'package:osp_app/providers/providers.dart';
 import 'package:osp_app/screens/settings/settings_screen.dart';
 import 'package:osp_app/services/auth_service.dart';
+import 'package:osp_app/services/sync_service.dart';
 import 'package:osp_app/widgets/delete_account_dialog.dart';
 import 'package:osp_app/widgets/dpa_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -303,6 +304,64 @@ void main() {
       verify(() => sync.syncAll()).called(1);
       verify(() => sync.deleteAccount()).called(1);
       expect(find.text('wprowadzenie'), findsOneWidget);
+    });
+
+    // fix/106: usunięcie konta obejmuje wszystkie jednostki konta.
+    Future<FakeSyncService> openDeleteWithOthers(WidgetTester tester,
+        Future<List<String>> Function() others) async {
+      tallScreen(tester);
+      final auth = _MockAuth();
+      when(() => auth.displayName).thenReturn('Dawid');
+      final sync = fakeSync();
+      when(() => sync.authService).thenReturn(auth);
+      when(() => sync.isUnitOwner).thenReturn(false);
+      when(() => sync.accountDeletionOtherUnits()).thenAnswer((_) => others());
+      await tester.pumpWidget(testApp(
+        const SettingsScreen(),
+        sync: sync,
+        overrides: [
+          syncStateProvider.overrideWith((ref) => FixedSyncState(
+              ref.watch(syncServiceProvider),
+              const SyncState(
+                status: SyncStatus.idle,
+                userEmail: 'dawid@gmail.com',
+                unitId: 'u1',
+                unitInviteCode: 'ABC234',
+                founderEmail: 'ospkielno@gmail.com',
+              ))),
+        ],
+      ));
+      await tester.pumpAndSettle();
+      final open = find.widgetWithText(TextButton, 'Usuń konto');
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      return sync;
+    }
+
+    testWidgets('okno wymienia pozostałe jednostki konta', (tester) async {
+      await openDeleteWithOthers(tester, () async => ['OSP Druga', 'Testy']);
+      expect(find.text('Usunąć konto?'), findsOneWidget);
+      expect(
+          find.textContaining('Konto należy też do: „OSP Druga”, „Testy”'),
+          findsOneWidget);
+    });
+
+    testWidgets('bez innych jednostek — bez tego akapitu', (tester) async {
+      await openDeleteWithOthers(tester, () async => []);
+      expect(find.text('Usunąć konto?'), findsOneWidget);
+      expect(find.textContaining('Konto należy też do'), findsNothing);
+    });
+
+    testWidgets('wspólne urządzenie w innej jednostce: wyjaśnienie zamiast '
+        'okna, nic nie znika', (tester) async {
+      final sync = await openDeleteWithOthers(tester,
+          () async => throw const SharedDeviceDeletionException(
+              unitName: 'OSP Druga'));
+      expect(find.text('Usunąć konto?'), findsNothing);
+      expect(find.textContaining('wspólnym urządzeniem jednostki „OSP Druga”'),
+          findsOneWidget);
+      verifyNever(() => sync.deleteAccount());
     });
 
     Future<void> openDeleteAs(WidgetTester tester, SyncState state) async {

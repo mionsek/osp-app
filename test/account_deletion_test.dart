@@ -275,8 +275,81 @@ void main() {
       expect(await phones.doc('units/$testyId'), isNull,
           reason: 'jednostka założona tym samym kontem nie może zostać bez '
               'nikogo');
-    }, skip: 'luka do poprawki w 1.10.1 (BACKLOG, chore/100): deleteAccount '
-        'obsługuje tylko jednostkę, z którą połączony jest telefon');
+      expect(await phones.doc('inviteCodes/$testy'), isNull);
+    });
+
+    // fix/106 — pozostałe przypadki jednostek spoza telefonu.
+    test('założyciel innej jednostki z członkami: tamta przechodzi na '
+        'następcę', () async {
+      final druga = await phones.unitWith('dawid', 'jan',
+          unitName: 'OSP Druga');
+      final drugaId = await phones.unitIdOf(druga);
+      // Telefon „dawid-tel”: to samo konto, połączone z inną jednostką.
+      final kielno = await phones.unitWith('ospkielno', 'x');
+      final k = await phones.phone('ospkielno');
+      await k.inviteMember('dawid@gmail.com');
+      final tel = await phones.phone('dawid-tel',
+          account: 'dawid@gmail.com', uid: 'dawid');
+      expect(await tel.joinUnit(kielno), isTrue);
+      expect(await tel.accountDeletionOtherUnits(), ['OSP Druga'],
+          reason: 'okno „Usuń konto” wymienia pozostałe jednostki');
+
+      await tel.deleteAccount();
+
+      expect(phones.auth.deletedAccounts, 1);
+      expect((await phones.doc('units/$drugaId'))?['ownerEmail'],
+          'jan@gmail.com');
+      expect((await phones.doc('units/$drugaId/members/jan'))?['role'],
+          'owner');
+      expect(await phones.doc('units/$drugaId/members/dawid'), isNull);
+      final kielnoId = await phones.unitIdOf(kielno);
+      expect(await phones.doc('units/$kielnoId/members/dawid'), isNull);
+      expect(await phones.doc('units/$kielnoId'), isNotNull);
+    });
+
+    test('członek innej jednostki: tam też znika jego rekord', () async {
+      final druga = await phones.unitWith('jan', 'dawid',
+          unitName: 'OSP Druga');
+      final drugaId = await phones.unitIdOf(druga);
+      // Ten sam człowiek, nowy telefon niepołączony z żadną jednostką.
+      final nowy = await phones.phone('dawid-nowy',
+          account: 'dawid@gmail.com', uid: 'dawid');
+      expect(nowy.state.unitId, isNull);
+
+      await nowy.deleteAccount();
+
+      expect(phones.auth.deletedAccounts, 1);
+      expect(await phones.doc('units/$drugaId/members/dawid'), isNull);
+      expect(await phones.doc('units/$drugaId/members/jan'), isNotNull);
+    });
+
+    test('wspólne urządzenie innej jednostki: nic nie znika, komunikat '
+        'z nazwą tamtej jednostki', () async {
+      final druga = await phones.unitWith('jan', 'ospkielno',
+          unitName: 'OSP Druga');
+      final drugaId = await phones.unitIdOf(druga);
+      final jan = await phones.phone('jan');
+      await jan.listMembers();
+      await jan.setSharedDevice('ospkielno@gmail.com', true);
+      // To samo konto zakłada drugą jednostkę na telefonie.
+      final tel = await phones.phone('tel',
+          account: 'ospkielno@gmail.com', uid: 'ospkielno');
+      final testy = await phones.create(tel, 'Testy');
+      final testyId = await phones.unitIdOf(testy);
+
+      await expectLater(tel.accountDeletionOtherUnits(),
+          throwsA(isA<SharedDeviceDeletionException>()),
+          reason: 'jeszcze przed oknem potwierdzenia');
+      await expectLater(
+          tel.deleteAccount(),
+          throwsA(isA<SharedDeviceDeletionException>()
+              .having((e) => e.unitName, 'unitName', 'OSP Druga')
+              .having((e) => '$e', 'komunikat', contains('„OSP Druga”'))));
+      expect(phones.auth.deletedAccounts, 0);
+      expect(await phones.doc('units/$testyId'), isNotNull);
+      expect(await phones.doc('units/$drugaId/members/ospkielno'), isNotNull);
+      expect(tel.state.unitId, testyId);
+    });
 
     test('bez jednostki — samo konto', () async {
       final solo = await phones.phone('solo');

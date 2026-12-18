@@ -66,6 +66,7 @@ FakeSyncService fakeSync() {
   when(() => sync.reportsAwaitingUpload(any())).thenReturn(const {});
   when(() => sync.handoversAwaitingUpload(any())).thenReturn(const {});
   when(() => sync.syncIfStale()).thenAnswer((_) async {});
+  when(() => sync.accountDeletionOtherUnits()).thenAnswer((_) async => []);
   return sync;
 }
 

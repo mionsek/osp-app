@@ -50,6 +50,7 @@ Future<bool> confirmDeleteAccount(
   required bool isOwner,
   bool lastPersonalAdmin = false,
   String? heir,
+  List<String> otherUnits = const [],
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -60,6 +61,7 @@ Future<bool> confirmDeleteAccount(
         isOwner: isOwner,
         lastPersonalAdmin: lastPersonalAdmin,
         heir: heir,
+        otherUnits: otherUnits,
       ),
     ) ??
     false;
@@ -78,6 +80,10 @@ class _DeleteAccountDialog extends StatefulWidget {
   /// (administrator)" ([SyncService.accountDeletionHeir]).
   final String? heir;
 
+  /// Pozostałe jednostki konta ([SyncService.accountDeletionOtherUnits],
+  /// fix/106) — usunięcie konta obejmie także je.
+  final List<String> otherUnits;
+
   const _DeleteAccountDialog({
     required this.email,
     required this.unitName,
@@ -85,6 +91,7 @@ class _DeleteAccountDialog extends StatefulWidget {
     required this.isOwner,
     this.lastPersonalAdmin = false,
     this.heir,
+    this.otherUnits = const [],
   });
 
   @override
@@ -112,12 +119,20 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     final ownerDeletesUnit =
         widget.isOwner && widget.unitCode != null && widget.heir == null;
 
+    final others = widget.otherUnits.map((u) => '„$u”').join(', ');
+    final otherText = widget.otherUnits.isEmpty
+        ? ''
+        : '\n\nKonto należy też do: $others. Odejdzie także stamtąd — '
+            'jednostkę założoną tym kontem przejmie następca (administrator, '
+            'potem tablet, potem najdłużej obecny członek), a jeśli nikogo '
+            'poza nim w niej nie ma, zostanie usunięta razem z danymi.';
+
     final String text;
     if (ownerDeletesUnit) {
       text =
           'Jesteś jedynym członkiem $unit. Usunięcie konta usunie z serwera '
           'całą jednostkę — wyjazdy, przekazania mienia, ewidencję i listy. '
-          'Tego nie da się cofnąć.\n\n'
+          'Tego nie da się cofnąć.$otherText\n\n'
           'Żeby potwierdzić, wpisz kod jednostki: ${widget.unitCode}';
     } else if (widget.isOwner && widget.heir != null) {
       text =
@@ -155,7 +170,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(text, style: const TextStyle(fontSize: 14)),
+            Text(ownerDeletesUnit ? text : '$text$otherText',
+                style: const TextStyle(fontSize: 14)),
             if (ownerDeletesUnit)
               TextField(
                 controller: _code,
