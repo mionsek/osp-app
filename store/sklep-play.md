@@ -293,6 +293,27 @@ Nowe: inspekcja gotowości operacyjnej, przekazanie i usuwanie jednostki, osobne
 </pl-PL>
 ```
 
+**Deklaracja „Dostęp do lokalizacji”** (nowe wymaganie Google, termin
+28.01.2027; wypełniona 12.12.2026). Funkcje widoczne dla użytkowników:
+**Oznaczanie lokalizacji przez użytkownika** („Wstaw adres z GPS”) i
+**Urządzenia w pobliżu** (wyszukiwanie drukarki Bluetooth — do Androida 11
+system wymaga do tego dokładnej lokalizacji, `MainActivity.kt`). Powód
+używania dokładnej lokalizacji (677 znaków):
+
+```
+Adres zdarzenia: strażacy wypełniają w aplikacji urzędowe dokumenty po akcji ratowniczej na miejscu zdarzenia. Gdy użytkownik naciśnie „Wstaw adres z GPS”, aplikacja raz odczytuje pozycję i zamienia ją na ulicę i numer domu. Przybliżona lokalizacja daje tylko miejscowość albo złą ulicę, a w urzędowym dokumencie adres musi być dokładny. Zapisuje się tylko adres jako tekst, który można poprawić; współrzędne nie są zapisywane ani wysyłane. Drukarki Bluetooth: na Androidzie 11 i starszym system wymaga dokładnej lokalizacji do wyszukania urządzeń w pobliżu; aplikacja prosi o nią tylko przy wyszukiwaniu drukarki. Tylko na pierwszym planie. Aplikacja jest kierowana na API 36.
+```
+
+Przy wersji kierowanej na Androida 17 (API 37) formularz pyta też, czemu nie
+wystarcza systemowy „przycisk lokalizacji” — wtedy uzupełnić.
+
+**Wysłane do sprawdzenia 12.12.2026:** produkcja 1.10.0 (45), pełne
+wdrożenie, kraj Polska; pełny opis; „Bezpieczeństwo danych” (trzy nowe typy
+i cel „Zarządzanie kontem” przy imieniu i nazwisku — podgląd sprawdzony);
+dane logowania (Google potwierdził: „zaktualizowanie instrukcji dotyczących
+danych logowania”); deklaracja lokalizacji osobno. Publikowanie zaplanowane
+wyłączone — po zatwierdzeniu wersja wchodzi sama.
+
 **Polityka prywatności, strona usuwania danych i regulamin** dla 1.10 są
 w gałęzi wydania (chore/100: docs/086 i docs/095) — scalić do `master`
 (czyli opublikować na stronie) w tym samym dniu, w którym paczka 1.10 idzie
@@ -325,7 +346,7 @@ pobrać oba, eksport zrobimy z naszego keystore'a.
 **Paczka:** `build/app/outputs/bundle/release/app-release.aab`
 (`flutter build appbundle --release`).
 
-**Informacje o wersji** (pl-PL, do 500 znaków):
+**Informacje o wersji 1.9.19** (pierwsza wersja w Sklepie, już nieaktualne — dla 1.10 tekst w sekcji „Wersja 1.10”):
 
 ```
 <pl-PL>
