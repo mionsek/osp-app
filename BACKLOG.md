@@ -1452,6 +1452,27 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     pokazuje już nowe ścieżki Ustawień, a w Sklepie jest jeszcze 1.10 —
     do wydania 1.10.1
 
+## Wydanie 1.10.1 (chore/109, 18.12.2026)
+Dawid 18.12.2026: „przygotuj 1.10.1 i paczkę AAB do Sklepu”. Zawiera
+fix/102–feature/108 (wyżej). Numer **1.10.1+46** (w Sklepie 1.10.0 (45)).
+Kroki w Play Console, notatki o wersji i nowy tekst „Dane logowania”
+(ścieżka „Usuń konto” po feature/107) — `store/sklep-play.md`, sekcja
+„Wersja 1.10.1”. „Bezpieczeństwo danych” bez zmian: adresy PSK
+i dodatkowych odbiorców to „Adres e-mail” (już zadeklarowany, cel
+„Funkcje aplikacji”), e-mail wysyła użytkownik ze swojego programu
+pocztowego. Zasady serwera już na produkcji (feature/108).
+- [x] **Paczka `Pobrane\Raporty-OSP-1.10.1-46.aab`** (65,3 MB):
+  `pl.osp.osp_app` 1.10.1 (46), podpis kluczem wydań (SHA-256
+  `7A:BD:…:EF:09`, ten sam co w 1.10.0), `jarsigner` — zweryfikowany.
+  Uprawnienia bez zmian względem 1.10.0 (24); nowe w manifeście tylko
+  zapytanie o programy `mailto:` i `MailFileProvider` (feature/108)
+- testy: **697** (nowy: paczka w notatkach ma numer z `pubspec.yaml`,
+  notatki i tekst dla recenzenta do 500 znaków, ścieżka „Usuń konto” jak
+  w Ustawieniach — zły numer w `pubspec.yaml` test wykrywa), analiza bez
+  uwag
+- [ ] Dawid, Play Console: test wewnętrzny → sprawdzenie na telefonie →
+  „Dane logowania” → produkcja (kroki w `store/sklep-play.md`)
+
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane
 (osoba niebędąca przedsiębiorcą — Dawid nie prowadzi działalności; publiczny
