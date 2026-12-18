@@ -1441,6 +1441,16 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
   - niestabilny test (bez związku ze zmianą): „Wyjazd dopisany do
     ewidencji… znika sam po 8 s” raz przekroczył czas w pełnym przebiegu
     (zapis do Hive na prawdziwym czasie, 300 ms) — osobno przechodzi
+  - **przetestowane przez Dawida na telefonie (18.12, OSP TEST): „Wszystko
+    działa. Scal”.** Opis pola PSK w środku pustego pola to zwykłe
+    zachowanie wszystkich pól w aplikacji (ulica też, gdy pusta) — bez
+    zmian. Scalone do `master` 18.12.2026 razem z fix/102–feature/107
+    i chore/101: 696 testów. W pełnym przebiegu raz padł niestabilny
+    „wpisany stan na miejscu wygrywa z połową drogi” (trip_form_test: zapis
+    Hive po zakończeniu testu) — osobno 2/2, drugi pełny przebieg zielony.
+    Zasady serwera na produkcji = `master`. Strona (GitHub Pages z `master`)
+    pokazuje już nowe ścieżki Ustawień, a w Sklepie jest jeszcze 1.10 —
+    do wydania 1.10.1
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane
