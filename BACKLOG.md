@@ -1285,6 +1285,16 @@ kolejne poprawki/usprawnienia do dodania”. Gałęzie jedna na drugiej, od
 `master` (fix/102 → …), więc ostatnia zawiera wszystkie; numer wersji bez
 zmian. Do scalenia po teście Dawida.
 
+Testy: **665** (było 645 + 1 pominięty), analiza bez uwag. Emulator
+(18.12, wersja debug z fix/106): jednostka offline → ratownik i pojazd →
+przejazd: po wybraniu kierowcy i dysponenta z podpowiedzi klawiatura znika
+(przed wyborem otwarta); Ustawienia → „Usuń dane z telefonu” → okno →
+ekran powitalny, nowa jednostka bez starych ratowników i pojazdów. Znane
+ograniczenie Fluttera: ponowne dotknięcie osoby, która już jest wybrana
+w polu, niczego nie robi (podpowiedzi i klawiatura zostają) — wystarczy
+dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
+(brak konta Google).
+
 - [x] **Nazwa jednostki po dołączeniu — z serwera** (fix/102; „po
   zainstalowaniu aplikacji w trybie offline dodałem OSP Testowo, a potem
   zalogowałem się Google i dołączyłem do OSP Kielno, to na górze dalej było
