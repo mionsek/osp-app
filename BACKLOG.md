@@ -1411,11 +1411,13 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
   dotąd. Tylko wyjazdy (przekazania mienia bez zmian — pkt 2 pytania bez
   odpowiedzi). Polityka prywatności (PL i EN): adresy wśród danych
   jednostki, e-mail wysyła użytkownik
-  - **serwer: zasady dopuszczają pola `pskEmail` i `extraEmails` (tekst,
-    254 i 1300 znaków) — trzeba je wdrożyć przed wydaniem.** Aplikacja
-    zapisuje te pola tylko w jednostkach, które ich używają, więc bez
-    wdrożenia psuje się wyłącznie zapis adresów (błąd synchronizacji
-    u administratora, który je wpisał)
+  - serwer: zasady dopuszczają pola `pskEmail` i `extraEmails` (tekst,
+    254 i 1300 znaków) — **wdrożone na produkcję 18.12.2026** (przed
+    wdrożeniem produkcja = `master`, sprawdzone). Aplikacja zapisuje te pola
+    tylko w jednostkach, które ich używają; starsze wersje ich nie ruszają
+  - PSK zostaje jednym adresem (Dawid, 18.12: „psk jako jeden odbiorca”)
+  - APK testowe „OSP TEST” (obok wersji ze Sklepu):
+    `Raporty-OSP-1.10.0-TEST-ustawienia-psk-arm64.apk` w Pobranych
   - Android: własny kanał `pl.osp.osp_app/email` i `MailFileProvider`
     (bez nowej biblioteki). Programy pocztowe wskazywane wprost (zapytanie
     o `mailto:`) — sposób z „selektorem” na emulatorze (Android 14, Gmail)
