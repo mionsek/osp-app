@@ -1471,8 +1471,17 @@ pocztowego. Zasady serwera już na produkcji (feature/108).
   w Ustawieniach — zły numer w `pubspec.yaml` test wykrywa), analiza bez
   uwag
 - [x] **Test wewnętrzny: 1.10.1 (46) wgrane 19.12.2026** przez API (niżej)
-- [ ] Dawid: aktualizacja ze Sklepu na telefonie i sprawdzenie; w Play
-  Console „Dane logowania” (tekst w `store/sklep-play.md`)
+- [x] **Aktualizacja 1.10.0 → 1.10.1 na emulatorze (19.12.2026)** — Dawid
+  nie widział aktualizacji z testu wewnętrznego, a OSP TEST jej nie
+  sprawdza (osobne dane). Na APK 1.10.0 (45) jednostka offline, pojazd,
+  2 ratowników i wyjazd 0001/2026; na to APK 1.10.1 (46) z tego samego kodu
+  i z tym samym kluczem co AAB: wszystko zostało, nowe Ustawienia działają,
+  adres PSK zapisany na starych danych jest po ponownym uruchomieniu
+  w oknie „Wyślij”, zero awarii. Bez konta Google — logowania
+  i synchronizacji po aktualizacji emulator nie sprawdził. Instalacja APK
+  arm64 na emulatorze x86 wymaga `adb install --abi arm64-v8a`
+- [ ] Dawid: w Play Console „Dane logowania” (tekst w
+  `store/sklep-play.md`)
 - [ ] Produkcja — po „wydaj” od Dawida
 - [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
   do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
