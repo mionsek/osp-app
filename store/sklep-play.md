@@ -328,6 +328,10 @@ stanowiska kierowania (fix/102–feature/108). Zasady serwera wdrożone
 **Paczka** `Pobrane\Raporty-OSP-1.10.1-46.aab` (65,3 MB): podpis kluczem
 wydań jak 1.10.0, `pl.osp.osp_app` 1.10.1 (46), uprawnienia bez zmian.
 
+**Skryptem zamiast klikania** (chore/110): krok 1 to
+`node tool/play/play.mjs internal <paczka.aab>` (zrobione 19.12.2026),
+krok 3 to `node tool/play/play.mjs production --wydaj`. Krok 2 ręcznie.
+
 **Kolejność:**
 
 1. Test wewnętrzny → Utwórz wersję → paczka `Raporty-OSP-1.10.1-46.aab`

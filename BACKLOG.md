@@ -1470,8 +1470,19 @@ pocztowego. Zasady serwera już na produkcji (feature/108).
   notatki i tekst dla recenzenta do 500 znaków, ścieżka „Usuń konto” jak
   w Ustawieniach — zły numer w `pubspec.yaml` test wykrywa), analiza bez
   uwag
-- [ ] Dawid, Play Console: test wewnętrzny → sprawdzenie na telefonie →
-  „Dane logowania” → produkcja (kroki w `store/sklep-play.md`)
+- [x] **Test wewnętrzny: 1.10.1 (46) wgrane 19.12.2026** przez API (niżej)
+- [ ] Dawid: aktualizacja ze Sklepu na telefonie i sprawdzenie; w Play
+  Console „Dane logowania” (tekst w `store/sklep-play.md`)
+- [ ] Produkcja — po „wydaj” od Dawida
+- [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
+  do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
+  `tool/play/play.mjs` (`status`, `internal <aab>`, `production --wydaj`),
+  konto usługi tylko z uprawnieniami do Raportów OSP, klucz poza
+  repozytorium (`~/.keys`). Numer z `pubspec.yaml`, notatki ze
+  `store/sklep-play.md`; na produkcję idzie tylko paczka, która jest już
+  w teście wewnętrznym; trwającej recenzji skrypt nie anuluje. Testy:
+  `node --test tool/play/notes.test.mjs` (4). „Dane logowania” i pozostałe
+  deklaracje nadal ręcznie — w dokumentacji API nie ma do nich dostępu
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane
