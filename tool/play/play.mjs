@@ -92,6 +92,12 @@ const has = (list, track, code) => list.find((t) => t.track === track)
 const [command, arg] = process.argv.slice(2);
 if (command === 'status') {
   print(await withEdit(tracks));
+  // Edycja nie mówi, czy wersja jest jeszcze w recenzji.
+  const { releases = [] } = await call('GET', '/tracks/production/releases');
+  for (const r of releases) {
+    console.log(`produkcja, stan: ${r.releaseName} `
+      + r.releaseLifecycleState.replace('RELEASE_LIFECYCLE_STATE_', ''));
+  }
 } else if (command === 'internal' && arg) {
   const { version, body } = release();
   const file = readFileSync(arg);

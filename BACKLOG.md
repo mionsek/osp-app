@@ -1482,7 +1482,11 @@ pocztowego. Zasady serwera już na produkcji (feature/108).
   arm64 na emulatorze x86 wymaga `adb install --abi arm64-v8a`
 - [ ] Dawid: w Play Console „Dane logowania” (tekst w
   `store/sklep-play.md`)
-- [ ] Produkcja — po „wydaj” od Dawida
+- [x] **Produkcja: 1.10.1 (46) wysłane 19.12.2026** („Tak, wydaj na
+  produkcję”), pełne wdrożenie po zatwierdzeniu; w Play „w recenzji”,
+  do tego czasu w Sklepie jest 1.10.0
+- [ ] Po publikacji: sprawdzić `node tool/play/play.mjs status`, scalić
+  chore/109 i chore/110 do `master` (na „scal”)
 - [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
   do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
   `tool/play/play.mjs` (`status`, `internal <aab>`, `production --wydaj`),

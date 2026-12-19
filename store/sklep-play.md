@@ -330,7 +330,8 @@ wydań jak 1.10.0, `pl.osp.osp_app` 1.10.1 (46), uprawnienia bez zmian.
 
 **Skryptem zamiast klikania** (chore/110): krok 1 to
 `node tool/play/play.mjs internal <paczka.aab>` (zrobione 19.12.2026),
-krok 3 to `node tool/play/play.mjs production --wydaj`. Krok 2 ręcznie.
+krok 3 to `node tool/play/play.mjs production --wydaj` (zrobione
+19.12.2026, w recenzji). Krok 2 ręcznie.
 
 **Kolejność:**
 
