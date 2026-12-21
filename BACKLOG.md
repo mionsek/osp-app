@@ -311,6 +311,19 @@ narzędzia, a nie jako zadanie w tle. Do odczytu ekranów i tak lepszy jest
 
 ## Do zrobienia — Kolejne branche
 
+### Wydruk wyjazdu i dane pojazdu (Dawid, 21.12.2026)
+Zgłoszone po publikacji 1.10. Część trzeba jeszcze przemyśleć — przed kodem
+rozpisać warianty i podjąć decyzję.
+
+- [ ] **Wydruk wyjazdu w jednym egzemplarzu zamiast dwóch** — raczej tylko potwierdzenie udziału (wyjazd); przekazanie mienia bez zmian. **Do przemyślenia, jak to zrobić.** Dziś `ReportPdf` zawsze składa dwa egzemplarze A5 obok siebie na A4 poziomo z linią cięcia (feature/013) — tak samo przy druku systemowym, przez Bluetooth (strona obracana o 90°), w „Wyślij" i w e-mailu do PSK/MSK (feature/108, `report_mail.dart`). Pytania:
+  - gdzie wybór: domyślna liczba egzemplarzy w Ustawieniach czy wybór przy każdym druku („1 egz. / 2 egz.");
+  - jak wygląda jeden egzemplarz: A5 na połowie kartki A4 (druga połowa pusta), osobna strona A5 czy formularz powiększony na całą kartkę A4 w pionie;
+  - Bluetooth (NETUM, papier termiczny): jeden egzemplarz to krótszy wydruk — sprawdzić skalę i obrót;
+  - czy plik wysyłany („Wyślij", e-mail do PSK) nie powinien mieć zawsze jednego egzemplarza — dwa mają sens tylko na papierze
+- [ ] **Norma zużycia autopompy w litrach na minutę** — na karcie drogowej norma autopompy jest w l/min (`trip_card.dart` dzieli przez 60), a w formularzu pojazdu wpisuje się ją na godzinę („Autopompa — na godzinę pracy (litry)"), więc trzeba przeliczać w głowie. Pomysł: pole w formularzu w l/min (jak „Praca na postoju — na minutę"), a w bazie dalej `pumpFuelPerHour` w l/godz. — przeliczenie przy zapisie i wyświetlaniu, bez zmiany formatu danych jednostki i bez migracji (starsze wersje czytają to samo pole). Sprawdzić zaokrąglenia (np. 0,33 l/min ↔ 19,8 l/godz.) i dać podpowiedź z przykładem. Normy sprzętu (karta pracy sprzętu) zostają na godzinę — tak jest na tamtej karcie
+- [ ] **Pojazd w wyjeździe: nazwa (marka i model) czy typ / kryptonim** — wyjazd zapisuje i drukuje nazwę pojazdu z listy (`CrewAssignment.vehicleName`, kopia z chwili zapisu), a formularz pojazdu podpowiada nazwę „np. Mercedes Axor", czyli markę i model. Sprawdzić, czego oczekuje KP PSP na potwierdzeniu udziału — typ pożarniczy („GCBA 5/42") albo kryptonim (numer operacyjny nadany przez KP PSP) mówi więcej niż marka. Możliwe kroki, od najmniejszego: inna podpowiedź nazwy (np. „GCBA 5/42"), nazwa z numerem operacyjnym na wydruku, wybór, co drukować. Stare wyjazdy mają kopię nazwy, więc zmiana nazwy na liście pojazdów ich nie zmieni
+- [ ] **Marka, typ, rodzaj na karcie drogowej — do przemyślenia, może bez zmian.** Rubryki karty biorą dane tak (`trip_card.dart`): Marka ← „Marka", Typ ← „Model", Rodzaj ← „Typ" (gdy pusty — nazwa pojazdu), Nr rej. ← „Nr rej.". Na przykładzie Mercedesa Axora: Typ na karcie to „1823-4x4", Rodzaj „GCBA 5/42". Przy obecnym przypisaniu wystarczy wpisać Model „1823-4x4" (albo „Axor 1823-4x4") i Typ „GCBA 5/42" — karta wyjdzie dobrze. Mylą tylko nazwy pól: formularz mówi „Model" i „Typ", karta „Typ" i „Rodzaj", a podpowiedzi to „np. L200" i „np. GCBA, SLRt". Możliwa poprawka: same napisy w formularzu, jak na karcie (np. „Typ (model)", „Rodzaj (np. GCBA 5/42)"), bez zmian w danych — pole `kind` zostaje, zmiana jego nazwy zmieniłaby format danych. Powiązane z punktem wyżej: typ pożarniczy dla wyjazdu to właśnie pole „Typ" (`kind`)
+
 ### Ochrona danych i dysk współdzielony
 Analiza z 26.10.2026 (gałąź `claude/raporty-osp-analysis-1wbpj3`, na wersji
 1.7.1), poprawiona 27.10.2026 po fix/046 i fix/047. Model z Dyskiem zostaje.
