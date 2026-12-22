@@ -333,14 +333,14 @@ próby Dawida na drukarce i na scalenie; numer wersji bez zmian (1.10.1+46).
 
 #### Do decyzji: jedna wspólna karta albo osobne (Dawid, 22.12.2026, po rozmowie z kolegą)
 Zbadane na próbnych wydrukach, kod nieruszony.
-- [ ] **Ustawienie „jedna karta wyjazdu / osobna karta na wóz"** w Ustawieniach → Drukowanie; dotyczy druku, e-maila i „Wyślij". Propozycja: domyślnie jedna karta
+- [ ] **Ustawienie „jedna karta wyjazdu / osobna karta na wóz"** w Ustawieniach → Drukowanie; dotyczy druku, e-maila i „Wyślij". Domyślnie jedna karta (Dawid 22.12.2026: tak)
   - na wspólnej karcie „Podmiot" scalony osobno dla każdego wozu, „Lp." ciągłe, liczby pojazdów i ratowników z całej akcji;
   - **bez zmniejszania liter**: przy dzisiejszych wierszach (6,4 mm) mieści się 18 osób, czyli 3 pełne wozy (17 przy długim adresie); przy niższych (4,2 mm), z tą samą czcionką, 30 osób, czyli 5 pełnych wozów (29 przy długim adresie). Zwężać wiersze tylko tyle, ile trzeba;
   - gdy i to nie wystarczy: następna karta „karta 2 z 2", dzielona zawsze między wozami, nigdy w środku zastępu. Nie druga strona kartki — NETUM nie drukuje dwustronnie, a tył łatwo przeoczyć;
   - różne godziny: kolumna „Czas udziału" ma przy każdej osobie godziny jej wozu, nagłówek „w godzinach" — od pierwszego wyjazdu do ostatniego powrotu. „Uwagi" zostają wolne;
   - uważać na zastęp z jedną osobą: nazwa i numer operacyjny to dwie linie, więc jego wiersz musi być wyższy
-- [ ] **Wóz naszego dowódcy pierwszy na karcie** (na wspólnej u góry, przy osobnych — karta 1). Dziś kolejność to kolejność zaznaczania wozów w kroku 1, nigdzie niepokazana. Aplikacja sama nie rozpozna wozu: konto telefonu nie jest połączone z ratownikiem z listy. Propozycja: numer przy zaznaczonym wozie i „Przenieś na górę" w podsumowaniu. Przy okazji: odznaczenie i ponowne zaznaczenie wozu nie zmienia dziś kolejności na wydruku
-- [ ] Do ustalenia: czy dowódca ma być przed kierowcą (dziś „Lp." 1 to kierowca, 2 — dowódca)
+- [ ] **Wóz naszego dowódcy pierwszy na karcie** (na wspólnej u góry, przy osobnych — karta 1). Dziś kolejność to kolejność zaznaczania wozów w kroku 1, nigdzie niepokazana. Aplikacja sama nie rozpozna wozu: konto telefonu nie jest połączone z ratownikiem z listy. Propozycja: numer przy zaznaczonym wozie (tylko w aplikacji, nie na wydruku) i „Przenieś na górę" w podsumowaniu — wyjaśnione Dawidowi, czeka na potwierdzenie. Przy okazji: odznaczenie i ponowne zaznaczenie wozu nie zmienia dziś kolejności na wydruku
+- [ ] **Kolejność osób w zastępie na karcie**: dowódca, kierowca, potem ratownicy (Dawid 22.12.2026: tak; dziś pierwszy jest kierowca). Tylko wydruk, układ miejsc w kreatorze bez zmian
 
 #### Do sprawdzenia na drukarce (Dawid)
 - [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
