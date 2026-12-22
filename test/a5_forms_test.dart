@@ -6,8 +6,9 @@ import 'package:osp_app/services/report_pdf.dart';
 
 import 'helpers/pdf_text.dart';
 
-/// Potwierdzenie udziału i przekazanie mienia: osobna karta na wóz, liczba
-/// egzemplarzy i to, że na wydruku jest wszystko (Dawid, 22.12.2026).
+/// Potwierdzenie udziału i przekazanie mienia: wozy na jednej karcie albo na
+/// osobnych, liczba egzemplarzy i to, że na wydruku jest wszystko (Dawid,
+/// 22.12.2026).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -26,11 +27,15 @@ void main() {
   ];
   const names = ['Mercedes GCBA 5/42', 'MAN GCBA 5/42', 'MAN GBA 3/30', 'SLRt'];
 
-  UnitConfig config({int reportCopies = 1, int handoverCopies = 2}) =>
+  UnitConfig config(
+          {int reportCopies = 1,
+          int handoverCopies = 2,
+          bool separate = false}) =>
       UnitConfig(
         unitFullName: 'Ochotnicza Straż Pożarna w Kielnie',
         reportCopies: reportCopies,
         handoverCopies: handoverCopies,
+        separateCrewCards: separate,
       );
 
   CrewAssignment crew(int v, int from, int count,
@@ -65,23 +70,98 @@ void main() {
     Report r, {
     FormTarget target = FormTarget.file,
     int copies = 1,
+    bool separate = false,
   }) async =>
       pdfPages(await ReportPdf.bytes(
-          r, config(reportCopies: copies), people, vehicles,
+          r,
+          config(reportCopies: copies, separate: separate),
+          people,
+          vehicles,
           target: target));
 
   int count(String text, String part) => part.allMatches(text).length;
 
-  test('trzy wozy — trzy karty, każda z własną obsadą, godzinami i kryptonimem',
+  final threeCrews = [
+    crew(0, 0, 6),
+    // Drugi wóz zadysponowany po północy i zwolniony wcześniej.
+    crew(1, 6, 4,
+        departure: DateTime(2026, 12, 21, 0, 30),
+        returned: DateTime(2026, 12, 21, 2, 15)),
+    crew(2, 10, 1),
+  ];
+
+  test('domyślnie trzy wozy na jednej karcie, każda osoba z godzinami swojego',
       () async {
-    final pages = await print(report([
-      crew(0, 0, 6),
-      // Drugi wóz zadysponowany po północy i zwolniony wcześniej.
-      crew(1, 6, 4,
-          departure: DateTime(2026, 12, 21, 0, 30),
-          returned: DateTime(2026, 12, 21, 2, 15)),
-      crew(2, 10, 1),
-    ]));
+    final [page] = await print(report(threeCrews));
+    final text = page.text;
+    expect(text, isNot(contains('karta')));
+    expect(text, contains('w dniu 20.12.2026 w godzinach** 22:05 – 03:00'),
+        reason: 'od pierwszego wyjazdu do ostatniego powrotu');
+    expect(text, contains('1 Kowalewski-1 Krzysztof (Dowódca) 22:05 – 03:00'));
+    expect(text, contains('7 Kowalewski-7 Krzysztof (Dowódca) 00:30 – 02:15'),
+        reason: 'Lp. ciągłe');
+    expect(text, contains('11 Kowalewski-10 Krzysztof (Kierowca) 22:05'));
+    expect(text, contains('ratowniczych 3 liczba ratowników 11'));
+    for (final name in names.take(3)) {
+      expect(count(text, name), 1, reason: 'wóz raz, w scalonej komórce');
+    }
+    expect(text, contains('Mercedes GCBA 5/42 559[G]46'));
+    expect(text, contains('MAN GCBA 5/42 559[G]47'));
+  });
+
+  test('w zastępie najpierw dowódca, potem kierowca i ratownicy', () {
+    List<String> order(CrewAssignment c) => [
+          for (final row in ReportPdf.participantRows(report([c]), c, people))
+            '${row[0]} ${row[1].split('-').last}',
+        ];
+    expect(order(crew(0, 0, 4)), [
+      '1 1 Krzysztof (Dowódca)',
+      '2 0 Krzysztof (Kierowca)',
+      '3 2 Krzysztof',
+      '4 3 Krzysztof',
+    ]);
+    expect(order(crew(0, 0, 1)), ['1 0 Krzysztof (Kierowca)']);
+  });
+
+  test('pięć pełnych wozów na jednej karcie, tą samą czcionką; więcej — całe '
+      'wozy na następnej', () async {
+    List<CrewAssignment> full(int crews) => [
+          for (var v = 0; v < crews; v++)
+            crew(v % names.length, v * 6, 6)..vehicleId = 'x$v',
+        ];
+    final [one] = await print(report(full(5)));
+    for (var i = 0; i < 30; i++) {
+      expect(one.text, contains('Kowalewski-$i Krzysztof'));
+    }
+    expect(one.text, contains(signature));
+    expect(one.text, contains(footnote));
+
+    final pages = await print(report(full(7)));
+    expect(pages, hasLength(2));
+    final [first, second] = [for (final p in pages) p.text];
+    expect(first, contains('karta 1 z 2'));
+    expect(second, contains('karta 2 z 2'));
+    expect(first, contains('ratowniczych 5 liczba ratowników 30'));
+    expect(second, contains('ratowniczych 2 liczba ratowników 12'));
+    for (var i = 0; i < 42; i++) {
+      expect(i < 30 ? first : second, contains('Kowalewski-$i Krzysztof'));
+    }
+    for (final text in [first, second]) {
+      expect(text, contains('POTWIERDZENIE'));
+      expect(text, contains(signature));
+      expect(text, contains(footnote));
+    }
+  });
+
+  test('wóz bez wpisanej obsady jest na wspólnej karcie', () async {
+    final [page] = await print(report([crew(0, 0, 2), crew(2, 2, 0)]));
+    expect(page.text, contains('MAN GBA 3/30'));
+    expect(page.text, contains('ratowniczych 2 liczba ratowników 2'));
+  });
+
+  test('osobne karty: trzy wozy — trzy karty, każda z własną obsadą, '
+      'godzinami i kryptonimem', () async {
+    final pages = await print(report(threeCrews), separate: true);
     expect(pages, hasLength(3));
     for (final (i, page) in pages.indexed) {
       expect(page.text, contains('karta ${i + 1} z 3'));
@@ -103,7 +183,7 @@ void main() {
     expect(second, contains('MAN GCBA 5/42 559[G]47'));
     expect(second, contains('w dniu 21.12.2026 w godzinach** 00:30 – 02:15'));
     expect(second, contains('ratowniczych 1 liczba ratowników 4'));
-    expect(second, contains('1 Kowalewski-6 Krzysztof (Kierowca) 00:30 – 02:15'),
+    expect(second, contains('1 Kowalewski-7 Krzysztof (Dowódca) 00:30 – 02:15'),
         reason: 'Lp. na każdej karcie od 1');
 
     expect(third, isNot(contains('[G]')), reason: 'pojazd bez numeru');
@@ -157,7 +237,8 @@ void main() {
 
     test('plik do wysłania ma zawsze jeden, na stronach A5', () async {
       for (final copies in [1, 2]) {
-        final pages = await print(two, copies: copies);
+        expect(await print(two, copies: copies), hasLength(1));
+        final pages = await print(two, copies: copies, separate: true);
         expect(pages, hasLength(2));
         for (final p in pages) {
           expect(p.width, a5);
@@ -167,21 +248,26 @@ void main() {
       }
     });
 
-    test('druk, 1 egzemplarz: dwa wozy obok siebie, jeden wóz na połowie A4',
+    test('druk, 1 egzemplarz: osobne karty obok siebie, jedna na połowie A4',
         () async {
-      final [sheet] = await print(two, target: FormTarget.print);
+      final [sheet] =
+          await print(two, target: FormTarget.print, separate: true);
       expect(sheet.width, a4);
       expect(sheet.text, contains('karta 1 z 2'));
       expect(sheet.text, contains('karta 2 z 2'));
 
-      final [half] =
-          await print(report([crew(0, 0, 3)]), target: FormTarget.print);
+      final [half] = await print(two, target: FormTarget.print);
       expect(half.width, a4);
       expect(count(half.text, 'POTWIERDZENIE'), 1);
     });
 
-    test('druk, 2 egzemplarze: na kartce dwa razy ten sam wóz', () async {
-      final pages = await print(two, target: FormTarget.print, copies: 2);
+    test('druk, 2 egzemplarze: na kartce dwa razy ta sama karta', () async {
+      final [shared] = await print(two, target: FormTarget.print, copies: 2);
+      expect(count(shared.text, 'POTWIERDZENIE'), 2);
+      expect(count(shared.text, 'ratowniczych 2 liczba ratowników 5'), 2);
+
+      final pages = await print(two,
+          target: FormTarget.print, copies: 2, separate: true);
       expect(pages, hasLength(2));
       expect(count(pages[0].text, 'karta 1 z 2'), 2);
       expect(count(pages[1].text, 'karta 2 z 2'), 2);
@@ -190,11 +276,16 @@ void main() {
     test('Bluetooth: pary na A4, karta bez pary na A5 — krótszy wydruk',
         () async {
       final three = report([crew(0, 0, 3), crew(1, 3, 2), crew(2, 5, 2)]);
-      final pages = await print(three, target: FormTarget.bluetooth);
+      final [short] = await print(three, target: FormTarget.bluetooth);
+      expect(short.width, a5);
+
+      final pages = await print(three,
+          target: FormTarget.bluetooth, separate: true);
       expect(pages.map((p) => p.width), [a4, a5]);
       expect(pages[1].text, contains('karta 3 z 3'));
 
-      final both = await print(three, target: FormTarget.bluetooth, copies: 2);
+      final both = await print(three,
+          target: FormTarget.bluetooth, copies: 2, separate: true);
       expect(both.map((p) => p.width), [a4, a4, a4]);
     });
   });

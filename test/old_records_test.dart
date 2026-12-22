@@ -39,7 +39,8 @@ void main() {
             btPrinterMac: 'AA:BB',
             btPrinterName: 'NETUM',
             reportCopies: 2,
-            handoverCopies: 1));
+            handoverCopies: 1,
+            separateCrewCards: true));
     await Hive.close();
 
     Hive.registerAdapter(EquipmentAdapter(), override: true);
@@ -51,6 +52,7 @@ void main() {
     final config = db.getConfig();
     expect(config.btPrinterName, 'NETUM');
     expect([config.reportCopies, config.handoverCopies], [1, 2]);
+    expect(config.separateCrewCards, isFalse);
   });
 
   test('ponowna konfiguracja jednostki nie zeruje ustawień druku', () async {
@@ -62,7 +64,8 @@ void main() {
             btPrinterMac: 'AA:BB',
             btPrinterName: 'NETUM',
             reportCopies: 2,
-            handoverCopies: 1));
+            handoverCopies: 1,
+            separateCrewCards: true));
 
     await UnitConfigNotifier(db).completeOnboarding('OSP Kielno');
     final config = db.getConfig();
@@ -70,6 +73,7 @@ void main() {
     expect(config.onboardingCompleted, isTrue);
     expect([config.btPrinterMac, config.btPrinterName], ['AA:BB', 'NETUM']);
     expect([config.reportCopies, config.handoverCopies], [2, 1]);
+    expect(config.separateCrewCards, isTrue);
   });
 }
 
@@ -98,7 +102,7 @@ class _Equipment1101 extends EquipmentAdapter {
   }
 }
 
-/// Zapis konfiguracji w 1.10.1 — bez pól 11 i 12.
+/// Zapis konfiguracji w 1.10.1 — bez pól 11–13.
 class _UnitConfig1101 extends UnitConfigAdapter {
   @override
   void write(BinaryWriter writer, UnitConfig obj) {

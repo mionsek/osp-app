@@ -97,34 +97,66 @@ class A5Forms {
     ));
   }
 
+  static const _margin = pw.EdgeInsets.symmetric(horizontal: 18, vertical: 14);
+
+  static pw.Widget _column(A5Form form, {required bool fill}) => pw.Column(
+        mainAxisSize: fill ? pw.MainAxisSize.max : pw.MainAxisSize.min,
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          form.body(),
+          if (fill) pw.Spacer(),
+          if (form.footer != null) form.footer!(),
+        ],
+      );
+
+  static double _naturalHeight(
+          A5Form form, pw.Context context, double width) =>
+      pw.Widget.measure(_column(form, fill: false),
+              context: context,
+              constraints: pw.BoxConstraints.tightFor(width: width))
+          .y;
+
+  /// Układa formularze, sprawdzając, co zmieści się na stronie bez
+  /// pomniejszania. Wysokość zna dopiero biblioteka przy składaniu strony,
+  /// więc [choose] działa na stronie próbnej, której nikt nie drukuje.
+  static Future<T> arrange<T>(
+    pw.ThemeData theme,
+    T Function(bool Function(A5Form form) fits) choose,
+  ) async {
+    late T result;
+    final trial = pw.Document()
+      ..addPage(pw.Page(
+        pageFormat: pageFormat,
+        theme: theme,
+        margin: pw.EdgeInsets.zero,
+        build: (context) {
+          final width = pageFormat.width - _margin.horizontal;
+          final height = pageFormat.height - _margin.vertical;
+          result = choose(
+              (form) => _naturalHeight(form, context, width) <= height);
+          return pw.SizedBox();
+        },
+      ));
+    await trial.save();
+    return result;
+  }
+
   /// Formularz na całej wysokości strony, a gdy się nie mieści — pomniejszony.
   ///
   /// Bez tego biblioteka `pdf` po cichu opuszcza to, co wystaje poza stronę:
   /// do 1.10.1 przy 22 osobach z potwierdzenia znikała cała tabela nazwisk.
   static pw.Widget _fitted(A5Form form) => pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        padding: _margin,
         child: pw.LayoutBuilder(builder: (context, constraints) {
           final width = constraints!.maxWidth, height = constraints.maxHeight;
-          pw.Widget column({required bool fill}) => pw.Column(
-                mainAxisSize: fill ? pw.MainAxisSize.max : pw.MainAxisSize.min,
-                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                children: [
-                  form.body(),
-                  if (fill) pw.Spacer(),
-                  if (form.footer != null) form.footer!(),
-                ],
-              );
-          final natural = pw.Widget.measure(column(fill: false),
-                  context: context,
-                  constraints: pw.BoxConstraints.tightFor(width: width))
-              .y;
-          if (natural <= height) return column(fill: true);
+          final natural = _naturalHeight(form, context, width);
+          if (natural <= height) return _column(form, fill: true);
           // Szerszy układ pomniejszony do strony: przy tej skali każda linia
           // mieści więcej tekstu, więc wysokość na pewno wystarczy.
           return pw.FittedBox(
             alignment: pw.Alignment.topCenter,
             child: pw.SizedBox(
-                width: width * natural / height, child: column(fill: false)),
+                width: width * natural / height, child: _column(form, fill: false)),
           );
         }),
       );

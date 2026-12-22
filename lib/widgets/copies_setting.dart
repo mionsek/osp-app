@@ -9,9 +9,9 @@ import '../providers/providers.dart';
 String printTooltip(int copies) => 'Drukuj ($copies '
     '${PolishText.plural(copies, one: 'egzemplarz', few: 'egzemplarze', many: 'egzemplarzy')})';
 
-/// Ustawienia → Drukowanie: ile egzemplarzy wychodzi na papier, osobno dla
-/// wyjazdu i przekazania mienia (Dawid, 22.12.2026). Ustawienie telefonu —
-/// nie idzie na serwer.
+/// Ustawienia → Drukowanie: wozy na jednej karcie wyjazdu albo na osobnych
+/// oraz ile egzemplarzy wychodzi na papier, osobno dla wyjazdu i przekazania
+/// mienia (Dawid, 22.12.2026). Ustawienia telefonu — nie idą na serwer.
 class CopiesSetting extends ConsumerWidget {
   const CopiesSetting({super.key});
 
@@ -24,6 +24,35 @@ class CopiesSetting extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text('Kilka wozów na wyjeździe',
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(
+          config.separateCrewCards
+              ? 'Każdy wóz ma swoją kartę potwierdzenia, z własnymi godzinami '
+                  'i obsadą.'
+              : 'Wszystkie wozy na jednej karcie potwierdzenia, przy każdej '
+                  'osobie godziny jej wozu. Gdy się nie zmieszczą, powstanie '
+                  'druga karta.',
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        ),
+        const SizedBox(height: 12),
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: Text('Jedna karta')),
+            ButtonSegment(value: true, label: Text('Osobne karty')),
+          ],
+          selected: {config.separateCrewCards},
+          onSelectionChanged: (s) =>
+              save(config.copyWith(separateCrewCards: s.single)),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Dotyczy druku, e-maila i „Wyślij".',
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        ),
+        const Divider(height: 40),
         Text('Liczba egzemplarzy',
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
@@ -35,7 +64,6 @@ class CopiesSetting extends ConsumerWidget {
         const SizedBox(height: 12),
         _CopiesRow(
           title: 'Potwierdzenie udziału (wyjazd)',
-          subtitle: 'Każdy wóz ma osobną kartę',
           value: config.reportCopies,
           onChanged: (n) => save(config.copyWith(reportCopies: n)),
         ),
@@ -53,13 +81,13 @@ class CopiesSetting extends ConsumerWidget {
 
 class _CopiesRow extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final int value;
   final ValueChanged<int> onChanged;
 
   const _CopiesRow({
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
   });
@@ -72,8 +100,9 @@ class _CopiesRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title),
-                Text(subtitle,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                if (subtitle case final subtitle?)
+                  Text(subtitle,
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600])),
               ],
             ),
           ),

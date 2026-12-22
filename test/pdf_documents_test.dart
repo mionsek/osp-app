@@ -129,8 +129,8 @@ void main() {
     expect(
         pageCount(
             await ReportPdf.bytes(twoCrews, config, [ff, second], [vehicle])),
-        2,
-        reason: 'osobna karta na każdy wóz (feature/113)');
+        1,
+        reason: 'domyślnie wozy na jednej karcie (feature/113)');
   });
 
   test('przekazanie mienia', () async {

@@ -213,6 +213,26 @@ void main() {
         reason: 'ustawienie telefonu — nie idzie na serwer');
   });
 
+  testWidgets('kilka wozów: domyślnie jedna karta, można wybrać osobne',
+      (tester) async {
+    await pumpList(tester, adminInUnit);
+    await tester.tap(tile('Drukowanie'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Wszystkie wozy na jednej karcie'),
+        findsOneWidget);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Osobne karty'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Każdy wóz ma swoją kartę'), findsOneWidget);
+    final saved = DatabaseService();
+    expect(saved.getConfig().separateCrewCards, isTrue);
+    expect(saved.unitConfigEditedAt, isNull,
+        reason: 'ustawienie telefonu — nie idzie na serwer');
+  });
+
   testWidgets('strona członków bez uprawnień — tylko wyjaśnienie',
       (tester) async {
     await pumpList(tester, memberInUnit);

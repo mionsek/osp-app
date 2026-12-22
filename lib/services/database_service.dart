@@ -338,6 +338,7 @@ class DatabaseService {
       btPrinterName: config.btPrinterName,
       reportCopies: config.reportCopies,
       handoverCopies: config.handoverCopies,
+      separateCrewCards: config.separateCrewCards,
     ));
     await ensureDefaultThreats();
   }
