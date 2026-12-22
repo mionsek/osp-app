@@ -494,7 +494,7 @@ class ReportPdf {
 
     final forms = await A5Forms.arrange(pageTheme, (fits) {
       final cards = <List<CrewAssignment>>[];
-      for (final crew in report.crewAssignments) {
+      for (final crew in CrewTimes.byDeparture(report)) {
         // Liczba kart nie jest jeszcze znana — sprawdzamy z dopiskiem
         // „karta 1 z 2", bo zajmuje miejsce.
         if (cards.isNotEmpty &&

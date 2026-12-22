@@ -83,11 +83,12 @@ void main() {
 
   final threeCrews = [
     crew(0, 0, 6),
-    // Drugi wóz zadysponowany po północy i zwolniony wcześniej.
-    crew(1, 6, 4,
+    // Zadysponowany po północy i zwolniony wcześniej — zaznaczony jako drugi,
+    // na karcie ostatni.
+    crew(1, 7, 4,
         departure: DateTime(2026, 12, 21, 0, 30),
         returned: DateTime(2026, 12, 21, 2, 15)),
-    crew(2, 10, 1),
+    crew(2, 6, 1),
   ];
 
   test('domyślnie trzy wozy na jednej karcie, każda osoba z godzinami swojego',
@@ -98,9 +99,9 @@ void main() {
     expect(text, contains('w dniu 20.12.2026 w godzinach** 22:05 – 03:00'),
         reason: 'od pierwszego wyjazdu do ostatniego powrotu');
     expect(text, contains('1 Kowalewski-1 Krzysztof (Dowódca) 22:05 – 03:00'));
-    expect(text, contains('7 Kowalewski-7 Krzysztof (Dowódca) 00:30 – 02:15'),
-        reason: 'Lp. ciągłe');
-    expect(text, contains('11 Kowalewski-10 Krzysztof (Kierowca) 22:05'));
+    expect(text, contains('7 Kowalewski-6 Krzysztof (Kierowca) 22:05'),
+        reason: 'Lp. ciągłe, wozy od najwcześniejszego wyjazdu');
+    expect(text, contains('8 Kowalewski-8 Krzysztof (Dowódca) 00:30 – 02:15'));
     expect(text, contains('ratowniczych 3 liczba ratowników 11'));
     for (final name in names.take(3)) {
       expect(count(text, name), 1, reason: 'wóz raz, w scalonej komórce');
@@ -163,6 +164,8 @@ void main() {
       'godzinami i kryptonimem', () async {
     final pages = await print(report(threeCrews), separate: true);
     expect(pages, hasLength(3));
+    // Karty od najwcześniejszego wyjazdu, jak wozy na wspólnej.
+    final names = ['Mercedes GCBA 5/42', 'MAN GBA 3/30', 'MAN GCBA 5/42'];
     for (final (i, page) in pages.indexed) {
       expect(page.text, contains('karta ${i + 1} z 3'));
       expect(page.text, contains('Kielno, Różana 5; Pożar'));
@@ -171,11 +174,12 @@ void main() {
       expect(count(page.text, names[i]), 1,
           reason: 'wóz raz, w scalonej komórce');
     }
-    final [first, second, third] = [for (final p in pages) p.text];
+    final [first, third, second] = [for (final p in pages) p.text];
     for (var i = 0; i < 6; i++) {
       expect(first, contains('Kowalewski-$i Krzysztof'));
     }
     expect(first, isNot(contains('Kowalewski-6 ')));
+    expect(third, contains('1 Kowalewski-6 Krzysztof (Kierowca) 22:05'));
     expect(first, contains('Mercedes GCBA 5/42 559[G]46'));
     expect(first, contains('w dniu 20.12.2026 w godzinach** 22:05 – 03:00'));
     expect(first, contains('ratowniczych 1 liczba ratowników 6'));
@@ -183,7 +187,7 @@ void main() {
     expect(second, contains('MAN GCBA 5/42 559[G]47'));
     expect(second, contains('w dniu 21.12.2026 w godzinach** 00:30 – 02:15'));
     expect(second, contains('ratowniczych 1 liczba ratowników 4'));
-    expect(second, contains('1 Kowalewski-7 Krzysztof (Dowódca) 00:30 – 02:15'),
+    expect(second, contains('1 Kowalewski-8 Krzysztof (Dowódca) 00:30 – 02:15'),
         reason: 'Lp. na każdej karcie od 1');
 
     expect(third, isNot(contains('[G]')), reason: 'pojazd bez numeru');

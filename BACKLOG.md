@@ -325,6 +325,7 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
   - litery zawsze tej samej wielkości: przy większej obsadzie wiersze są niższe, tylko tyle, ile trzeba. Na karcie mieści się 30 osób, czyli 5 pełnych wozów (29 przy długim adresie). Dalsze wozy idą na „kartę 2 z 2", zawsze całym zastępem;
   - osobne karty: na każdej godziny i obsada jednego wozu, „Lp." od 1, liczba pojazdów 1, „karta 1 z 2" pod numerem zdarzenia
 - [x] **Kolejność osób w zastępie na karcie**: dowódca, kierowca, potem ratownicy (Dawid 22.12.2026). Tylko wydruk, układ miejsc w kreatorze bez zmian
+- [x] **Kolejność wozów na karcie: od najwcześniejszego wyjazdu** (Dawid 22.12.2026), dosłane później niżej, także po północy; przy osobnych kartach tak samo numerowane są karty. Ta sama godzina — kolejność zaznaczania wozów. Tylko karta (`CrewTimes.byDeparture`); na ekranie wyjazdu i w treści e-maila dalej kolejność zaznaczania
 - [x] **Kryptonim na potwierdzeniu** — numer operacyjny pojazdu w drugiej linii pod nazwą, z listy pojazdów przy druku; bez numeru jedna linia
 - [x] **Liczba egzemplarzy**: e-mail i „Wyślij" zawsze jeden, strony A5 (także przekazanie mienia); druk 1 / 2 w Ustawieniach → „Drukowanie" (dawniej „Drukarka Bluetooth"), osobno wyjazd (domyślnie 1) i przekazanie mienia (domyślnie 2). Ustawienie telefonu, nie idzie na serwer
   - druk systemowy: po dwie karty na A4 poziomo, ostatnia bez pary na lewej połowie; Bluetooth: tak samo, a ostatnia bez pary na stronie A5
@@ -334,7 +335,7 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
 - [x] **Drobiazgi na kartach** — karta drogowa: „Przepracowano godz.", „l/m - c", „Ogółem", „razem" i „Zużyto paliwa" bez zbędnych kratek; karta sprzętu: czas „1:30", linia cięcia między kartami, „Jednostka" zwykłą czcionką. PDF i Excel obejrzane
 - [x] **Stan licznika na karcie wozu bez przejazdów** — z ostatniego wcześniejszego przejazdu, w pierwszym wierszu pod „Odjazdy"; bez licznika po powrocie rubryka zostaje pusta. Przy wyborze miesiąca zawsze jest też poprzedni, bo kartę drukuje się po jego zakończeniu
 - [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
-- [x] Testy: 728 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
+- [x] Testy: 730 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
 #### Do sprawdzenia na drukarce (Dawid)
 - [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
@@ -358,7 +359,7 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
   - karta drogowa: na papierze w rozliczeniu paliwa jest pionowa linia między numerem pozycji a jej nazwą, w aplikacji jej nie ma
 
 #### Bez zmian
-- [x] **Kolejność wozów na karcie** — rozwiązane, na razie bez zmian (Dawid po rozmowie z kolegami, 22.12.2026): bez „Przenieś na górę" i bez numerów przy zaznaczonych wozach. Kolejność na karcie to kolejność zaznaczania wozów w kroku 1, więc wóz dowódcy zaznacza się pierwszy; odznaczenie i ponowne zaznaczenie jej nie zmienia
+- **Ręczne układanie wozów na karcie** — bez „Przenieś na górę" i bez numerów przy zaznaczonych wozach (Dawid po rozmowie z kolegami, 22.12.2026); kolejność ustala godzina wyjazdu
 - **Nr fabryczny / inwentarzowy** — zostaje w formularzu sprzętu (Dawid 22.12.2026: może się przydać). Papierowa karta nie ma tej rubryki, więc się nie drukuje
 - [x] **Rozruch kontrolny — po co?** (pytanie Dawida, wyjaśnione 21.12.2026, bez zmian). Z rozmowy z Deringiem (feature/052): urządzenie z własnym silnikiem uruchamia się okresowo na ok. 15 min, żeby sprawdzić, czy działa, i wpisuje to na karcie pracy jak pracę przy akcji. Przycisk „Rozruch kontrolny" na liście sprzętu dodaje jeden wpis od razu dla zaznaczonych urządzeń (domyślnie całego sprzętu z własnym silnikiem). Na karcie: wiersz „Rozruch kontrolny" w tabeli pracy, a paliwo z rozruchów idzie do pozycji 6 rozliczenia („zużyto na rozruchy i kontrole"), osobno od pracy przy akcjach (pozycja 5). Jednostka, która nie robi rozruchów, po prostu ich nie wpisuje
 

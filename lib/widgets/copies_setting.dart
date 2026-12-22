@@ -49,7 +49,7 @@ class CopiesSetting extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Dotyczy druku, e-maila i „Wyślij".',
+          'Wozy są w kolejności wyjazdu. Dotyczy druku, e-maila i „Wyślij".',
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         const Divider(height: 40),

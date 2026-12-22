@@ -27,6 +27,37 @@ void main() {
 
   CrewAssignment crew(String id) => CrewAssignment(vehicleId: id, vehicleName: id);
 
+  group('CrewTimes.byDeparture', () {
+    List<String> order(Report r) =>
+        [for (final c in CrewTimes.byDeparture(r)) c.vehicleId];
+
+    test('od najwcześniejszego wyjazdu, także przez północ', () {
+      final r = report([crew('po północy'), crew('drugi'), crew('pierwszy')]);
+      CrewTimes.apply(r, {
+        'po północy': (departure: at(0, 20, 11), returnTime: at(3, 0, 11)),
+        'drugi': (departure: at(23, 40), returnTime: at(3, 0, 11)),
+        'pierwszy': (departure: at(22, 5), returnTime: at(1, 0, 11)),
+      });
+      expect(order(r), ['pierwszy', 'drugi', 'po północy']);
+      expect([for (final c in r.crewAssignments) c.vehicleId],
+          ['po północy', 'drugi', 'pierwszy'],
+          reason: 'zapis wyjazdu bez zmian');
+    });
+
+    test('ta sama godzina — jak zaznaczono w kreatorze', () {
+      final ids = [for (var i = 0; i < 50; i++) 'w$i'];
+      expect(order(report([for (final id in ids) crew(id)])), ids);
+
+      final r = report([crew('b'), crew('późny'), crew('a')]);
+      CrewTimes.apply(r, {
+        'b': (departure: at(13), returnTime: at(15)),
+        'późny': (departure: at(14), returnTime: at(15)),
+        'a': (departure: at(13), returnTime: at(15)),
+      });
+      expect(order(r), ['b', 'a', 'późny']);
+    });
+  });
+
   group('CrewTimes.apply', () {
     test('przyklad Dawida: 13:00–15:00 i 16:00–19:00 — raport 13–19, kazdy '
         'zastep swoje', () {
