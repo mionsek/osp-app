@@ -337,6 +337,9 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
 - [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
 - [x] Testy: 730 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
+#### Do decyzji: czytelniejsze przyciski druku (Dawid, 22.12.2026)
+- [ ] Kolega Dawida, widząc aplikację pierwszy raz, nie wiedział, że sam „Bluetooth" to też drukowanie. Makieta pokazana Dawidowi, kod nieruszony: drugi przycisk to drukarka ze znaczkiem Bluetooth i podpis „Drukuj Bluetooth" w dwóch liniach, a pierwszy — „Drukuj Wi-Fi" ze znaczkiem (A, polecane) albo samo „Drukuj" (B). Pasek wyższy o 14 (58 → 72), mieści się też na wąskim telefonie (360). Dotyczy wszystkich ekranów z paskiem druku, tekstów w „O aplikacji" i w Ustawieniach
+
 #### Do sprawdzenia na drukarce (Dawid)
 - [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
 - [ ] NETUM: wyjazd dwoma wozami na jednej karcie, 1 i 2 egzemplarze (czytelność, godziny przy osobach); to samo z „Osobne karty"; przekazanie mienia, 2 egzemplarze
