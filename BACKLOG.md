@@ -314,9 +314,9 @@ narzędzia, a nie jako zadanie w tle. Do odczytu ekranów i tak lepszy jest
 ### Wydruki, karty i dane pojazdów oraz sprzętu (Dawid, notatki 21.12.2026, decyzje 22.12.2026)
 Notatki po publikacji 1.10, porównane 22.12.2026 ze zdjęciami papierowych kart
 z Kielna (3 wozy, 3 urządzenia) i z wydrukami z aplikacji. Układ, kolumny
-i kolejność kart się zgadzają. Zrobione w feature/113 (22.12.2026), wygląd
-kart przyjęty przez Dawida i kolegów; czeka na próby na drukarce i na
-scalenie. Numer wersji bez zmian (1.10.1+46).
+i kolejność kart się zgadzają. Zrobione w feature/113, wydruki sprawdzone przez
+Dawida („Druk wygląda dobrze… reszta druków wygląda super”), w `master`
+i w wydaniu 1.10.2 (22.12.2026).
 
 #### Zrobione (feature/113)
 - [x] **Błąd: przy dużej obsadzie z potwierdzenia znikała tabela** (jest też w 1.10.1 w Sklepie). Pakiet `pdf` opuszcza bez ostrzeżenia to, co nie mieści się na stronie: z nazwą pojazdu w jednej linii brakowało dołu strony od 19 osób, a całej tabeli od 22, z nazwą w dwóch liniach — od 13 i 15. Teraz przy większej obsadzie wiersze są niższe, dalsze wozy idą na kolejną kartę, a formularz, który i tak się nie mieści, jest pomniejszany do strony (`A5Forms`). Dotyczy też przekazania mienia. Sprawdzone testem dla 1–40 osób i długich opisów
@@ -338,15 +338,11 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
 - [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
 - [x] Testy: 732 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
-#### Do sprawdzenia na drukarce (Dawid)
-- [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
-- [ ] NETUM: wyjazd dwoma wozami na jednej karcie, 1 i 2 egzemplarze (czytelność, godziny przy osobach); to samo z „Osobne karty"; przekazanie mienia, 2 egzemplarze
-- [ ] Zwykła drukarka: wyjazd jednym wozem, 1 egzemplarz — karta na lewej połowie A4
-- [ ] Karta pracy sprzętu dwustronnie — czy linia cięcia wypada między kartami
+#### Po wydaniu
+- [x] Próby na drukarce — Dawid, 22.12.2026
 - [ ] Po wydaniu: wszyscy w jednostce powinni zaktualizować aplikację. Wersja 1.10.1 i starsze przy edycji urządzenia zgubią jego „Rodzaj", bo zapisują cały rekord
 
 #### Zostawione na później
-- [ ] **Zrzuty ekranu w Sklepie** (`store/zrzuty*`) pokazują jeszcze stare przyciski „Drukuj" i „Bluetooth" — wymienić przy najbliższym wydaniu
 - [ ] **Przerwa między egzemplarzami przy druku dwóch przez Bluetooth** (pomysł Dawida) — 1–2 s po pierwszym, żeby zdążyć urwać kartkę. Do zrobienia: dwa egzemplarze to dziś jedna strona i jedno zadanie druku, trzeba by je wysłać jako dwie strony; przerwa między stronami już istnieje (`_pauseBetweenPages`, 0,8 s), wystarczy ją wydłużyć. Uwaga: dwa oddzielne egzemplarze nie mają już wspólnej kartki do rozcięcia
 - [ ] **Jedno miejsce dla gospodarza** — wszystkie karty za miesiąc da się już wydrukować (Ewidencja przejazdów → Drukuj → „Wszystkie karty — miesiąc", Dawid sprawdził 22.12.2026), tylko trudno to znaleźć. Pomysły:
   - mały krok: „Drukuj karty za miesiąc" na liście sprzętu (`equipmentCards` przyjmuje już listę urządzeń);
@@ -1506,6 +1502,17 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     pokazuje już nowe ścieżki Ustawień, a w Sklepie jest jeszcze 1.10 —
     do wydania 1.10.1
 
+## Wydanie 1.10.2 (chore/114, 22.12.2026)
+Dawid 22.12.2026: „scal wszystko i wydaj 1.10.2 na produkcję”. Zawiera
+feature/113. Numer **1.10.2+47**, zasady serwera i uprawnienia bez zmian.
+- [x] Scalone do `master`: feature/113 z chore/109, 110 i 112
+- [x] Paczka `Pobrane\Raporty-OSP-1.10.2-47.aab`, podpis ten sam co 1.10.1;
+  732 testy, aktualizacja na emulatorze z zachowaniem danych
+- [x] Nowe zrzuty w Sklepie (telefon, tablet 7" i 10") — `play.mjs
+  production --wydaj --zrzuty`, w tej samej recenzji
+- [x] Test wewnętrzny i produkcja: wysłane 22.12.2026, w recenzji Google
+- [ ] Po publikacji: sprawdzić `node tool/play/play.mjs status`
+
 ## Wydanie 1.10.1 (chore/109, 18.12.2026)
 Dawid 18.12.2026: „przygotuj 1.10.1 i paczkę AAB do Sklepu”. Zawiera
 fix/102–feature/108 (wyżej). Numer **1.10.1+46** (w Sklepie 1.10.0 (45)).
@@ -1539,8 +1546,7 @@ pocztowego. Zasady serwera już na produkcji (feature/108).
 - [x] **Produkcja: 1.10.1 (46) wysłane 19.12.2026** („Tak, wydaj na
   produkcję”), pełne wdrożenie po zatwierdzeniu; w Play „w recenzji”,
   do tego czasu w Sklepie jest 1.10.0
-- [ ] Po publikacji: sprawdzić `node tool/play/play.mjs status`, scalić
-  chore/109 i chore/110 do `master` (na „scal”)
+- [x] Opublikowane; chore/109 i chore/110 w `master` od 22.12.2026
 - [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
   do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
   `tool/play/play.mjs` (`status`, `internal <aab>`, `production --wydaj`),

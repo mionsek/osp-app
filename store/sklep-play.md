@@ -367,6 +367,28 @@ cały tekst (494 znaki z 500):
 All features work without signing in: on the welcome screen tap "Utwórz nową jednostkę" (Create a new unit), then "Kontynuuj bez logowania (tryb offline)" (Continue without signing in) and enter any unit name and locality. To test unit sync, sign in with the account above and create a unit - the app asks to accept the data processing agreement: enter any address and name (KRS is optional) and tick the statement. Account deletion: Settings -> "Konto Google i synchronizacja" -> "Usuń konto".
 ```
 
+### Wersja 1.10.2 (chore/114)
+
+Karty i wydruki (feature/113). Zasady serwera, uprawnienia, „Bezpieczeństwo
+danych” i „Dane logowania” bez zmian (tekst dla recenzenta — sekcja 1.10.1).
+
+**Paczka** `Pobrane\Raporty-OSP-1.10.2-47.aab`. Kolejność:
+`node tool/play/play.mjs internal <paczka.aab>`, potem
+`node tool/play/play.mjs production --wydaj --zrzuty` (`--zrzuty` podmienia
+w tej samej recenzji zrzuty ekranu na te ze `store/zrzuty*`).
+
+**Informacje o wersji 1.10.2** (pl-PL, 471 znaków z 500):
+
+```
+<pl-PL>
+Potwierdzenie udziału: kilka wozów na jednej karcie (lub na osobnych), w kolejności wyjazdu, z numerem operacyjnym. Duża obsada drukuje się w całości.
+Ustawienia → Drukowanie: liczba egzemplarzy i układ kart.
+Czytelniejsze przyciski „Drukuj Wi-Fi” i „Drukuj Bluetooth”.
+Karty: norma autopompy na minutę, „Rodzaj” sprzętu, stan licznika także bez przejazdów.
+Zaktualizujcie aplikację na wszystkich telefonach jednostki, bo starsza wersja gubi „Rodzaj” przy edycji sprzętu.
+</pl-PL>
+```
+
 ## 4. Test zamknięty
 
 - Testowanie → Test zamknięty → ścieżka „Closed testing - Alpha” (domyślna).

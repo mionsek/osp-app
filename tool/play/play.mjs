@@ -3,12 +3,13 @@
 //   node tool/play/play.mjs status
 //   node tool/play/play.mjs internal <paczka.aab>   test wewnętrzny
 //   node tool/play/play.mjs production --wydaj      ta sama paczka na produkcję
+//     --zrzuty   przy okazji podmienia zrzuty ekranu na store/zrzuty*
 //
 // Klucz konta usługi: ~/.keys/play-wydania.json (poza repozytorium, nigdy
 // nie wypisywać) albo ścieżka w PLAY_KEY. Biblioteka logowania jest
 // z firebase/test (`npm install` tam, jeśli jej brak).
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -89,7 +90,32 @@ const put = (edit, track, body) =>
 const has = (list, track, code) => list.find((t) => t.track === track)
   ?.releases?.some((r) => r.versionCodes?.includes(String(code)));
 
-const [command, arg] = process.argv.slice(2);
+// Zrzuty idą w tej samej edycji co wersja — osobna trafiłaby na trwającą
+// recenzję.
+async function replaceScreenshots(edit) {
+  for (const [type, dir] of [
+    ['phoneScreenshots', 'zrzuty'],
+    ['sevenInchScreenshots', 'zrzuty-tablet-7'],
+    ['tenInchScreenshots', 'zrzuty-tablet-10'],
+  ]) {
+    const folder = new URL(`store/${dir}/`, root);
+    const files = readdirSync(folder).filter((f) => f.endsWith('.png')).sort();
+    if (files.length < 2 || files.length > 8) throw new Error(`${dir}: ${files.length} zrzutów`);
+    const path = `${edit}/listings/pl-PL/${type}`;
+    await call('DELETE', path);
+    for (const f of files) {
+      await call('POST', `${path}?uploadType=media`, {
+        upload: true, data: readFileSync(new URL(f, folder)),
+        headers: { 'Content-Type': 'image/png' },
+      });
+    }
+    const { images = [] } = await call('GET', path);
+    if (images.length !== files.length) throw new Error(`${dir}: w Play ${images.length}`);
+    console.log(`${type}: ${images.length}`);
+  }
+}
+
+const [command, arg, option] = process.argv.slice(2);
 if (command === 'status') {
   print(await withEdit(tracks));
   // Edycja nie mówi, czy wersja jest jeszcze w recenzji.
@@ -113,16 +139,18 @@ if (command === 'status') {
     await put(edit, 'internal', body);
   }, { commit: true });
   print(await withEdit(tracks));
-} else if (command === 'production' && arg === '--wydaj') {
+} else if (command === 'production' && arg === '--wydaj'
+    && [undefined, '--zrzuty'].includes(option)) {
   const { version, body } = release();
   await withEdit(async (edit) => {
     if (!has(await tracks(edit), 'internal', version.code)) {
       throw new Error(`Wersji ${version.code} nie ma w teście wewnętrznym`);
     }
+    if (option) await replaceScreenshots(edit);
     await put(edit, 'production', body);
   }, { commit: true });
   print(await withEdit(tracks));
 } else {
-  console.error('Użycie: status | internal <paczka.aab> | production --wydaj');
+  console.error('Użycie: status | internal <paczka.aab> | production --wydaj [--zrzuty]');
   process.exitCode = 2;
 }
