@@ -334,11 +334,9 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
 - [x] **Te same napisy w formularzach co na kartach** — „Marka", „Typ / model", „Rodzaj" przy pojeździe i sprzęcie (odwraca nazwy pól pojazdu z feature/053). Skrócone napisy, które na telefonie były ucięte: „Nr operacyjny", „Norma na godzinę pracy (litry)"
 - [x] **Drobiazgi na kartach** — karta drogowa: „Przepracowano godz.", „l/m - c", „Ogółem", „razem" i „Zużyto paliwa" bez zbędnych kratek; karta sprzętu: czas „1:30", linia cięcia między kartami, „Jednostka" zwykłą czcionką. PDF i Excel obejrzane
 - [x] **Stan licznika na karcie wozu bez przejazdów** — z ostatniego wcześniejszego przejazdu, w pierwszym wierszu pod „Odjazdy"; bez licznika po powrocie rubryka zostaje pusta. Przy wyborze miesiąca zawsze jest też poprzedni, bo kartę drukuje się po jego zakończeniu
+- [x] **Przyciski „Drukuj Wi-Fi" i „Drukuj Bluetooth"** (Dawid 22.12.2026, wariant A z makiety) — kolega, widząc aplikację pierwszy raz, nie wiedział, że sam „Bluetooth" to też drukowanie. Oba mają ikonę drukarki ze znaczkiem i podpis w dwóch liniach, na wszystkich ekranach z drukiem; pasek z nimi wyższy (58 → 72). Przy powiększonej czcionce telefonu podpis się zmniejsza, zamiast ucinać. „Drukuj Wi-Fi" to nadal okno druku Androida, więc pokaże też np. drukarkę na kablu. Opisy w „O aplikacji" i Ustawieniach poprawione
 - [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
-- [x] Testy: 730 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
-
-#### Do decyzji: czytelniejsze przyciski druku (Dawid, 22.12.2026)
-- [ ] Kolega Dawida, widząc aplikację pierwszy raz, nie wiedział, że sam „Bluetooth" to też drukowanie. Makieta pokazana Dawidowi, kod nieruszony: drugi przycisk to drukarka ze znaczkiem Bluetooth i podpis „Drukuj Bluetooth" w dwóch liniach, a pierwszy — „Drukuj Wi-Fi" ze znaczkiem (A, polecane) albo samo „Drukuj" (B). Pasek wyższy o 14 (58 → 72), mieści się też na wąskim telefonie (360). Dotyczy wszystkich ekranów z paskiem druku, tekstów w „O aplikacji" i w Ustawieniach
+- [x] Testy: 732 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
 #### Do sprawdzenia na drukarce (Dawid)
 - [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
@@ -348,6 +346,7 @@ scalenie. Numer wersji bez zmian (1.10.1+46).
 - [ ] Po wydaniu: wszyscy w jednostce powinni zaktualizować aplikację. Wersja 1.10.1 i starsze przy edycji urządzenia zgubią jego „Rodzaj", bo zapisują cały rekord
 
 #### Zostawione na później
+- [ ] **Zrzuty ekranu w Sklepie** (`store/zrzuty*`) pokazują jeszcze stare przyciski „Drukuj" i „Bluetooth" — wymienić przy najbliższym wydaniu
 - [ ] **Przerwa między egzemplarzami przy druku dwóch przez Bluetooth** (pomysł Dawida) — 1–2 s po pierwszym, żeby zdążyć urwać kartkę. Do zrobienia: dwa egzemplarze to dziś jedna strona i jedno zadanie druku, trzeba by je wysłać jako dwie strony; przerwa między stronami już istnieje (`_pauseBetweenPages`, 0,8 s), wystarczy ją wydłużyć. Uwaga: dwa oddzielne egzemplarze nie mają już wspólnej kartki do rozcięcia
 - [ ] **Jedno miejsce dla gospodarza** — wszystkie karty za miesiąc da się już wydrukować (Ewidencja przejazdów → Drukuj → „Wszystkie karty — miesiąc", Dawid sprawdził 22.12.2026), tylko trudno to znaleźć. Pomysły:
   - mały krok: „Drukuj karty za miesiąc" na liście sprzętu (`equipmentCards` przyjmuje już listę urządzeń);

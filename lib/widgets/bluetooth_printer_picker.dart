@@ -134,7 +134,7 @@ Future<PrinterPickResult> pickBluetoothPrinter(
   return const PrinterPickResult.ok();
 }
 
-/// Podpis przycisku „Bluetooth" po przytrzymaniu: nazwa wybranej drukarki
+/// Podpis przycisku „Drukuj Bluetooth" po przytrzymaniu: nazwa wybranej drukarki
 /// albo zapowiedź, że najpierw będzie wybór.
 String bluetoothTooltip(UnitConfig config) {
   final mac = config.btPrinterMac;
@@ -146,7 +146,7 @@ String bluetoothTooltip(UnitConfig config) {
 /// drukarki na miejscu, gdy żadnej jeszcze nie wybrano.
 ///
 /// [choosePrinter] — najpierw lista drukarek, także gdy jakaś jest już
-/// zapamiętana (przytrzymanie „Bluetooth" albo „Wybierz inną" po nieudanym
+/// zapamiętana (przytrzymanie „Drukuj Bluetooth" albo „Wybierz inną" po nieudanym
 /// połączeniu). Wybrana zostaje zapamiętana na następne wydruki. Prośba
 /// Dawida z 15.11.2026: przy dwóch drukarkach (np. w dwóch wozach) albo
 /// wyłączonej zapamiętanej trzeba było iść do Ustawień.

@@ -80,15 +80,11 @@ class _EquipmentCardScreenState extends ConsumerState<EquipmentCardScreen> {
         title: Text(device.name),
         actions: const [HomeButton()],
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
+          StripAction.print(
             tooltip: 'Drukuj kartę pracy',
             onPressed: () => _output(device, rows, CardOutput.system),
           ),
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: 'Drukuj na drukarce Bluetooth',
             onPressed: () => _output(device, rows, CardOutput.bluetooth),
             onLongPress: () =>

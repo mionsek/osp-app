@@ -291,8 +291,9 @@ class InfoScreen extends StatelessWidget {
                 title: 'Drukuj lub wyślij',
                 description:
                     'Przyciski są zawsze w tym samym miejscu — na jasnym '
-                    'pasku pod tytułem dokumentu: „Drukuj" (drukarki '
-                    'widoczne w systemie Android), „Bluetooth" i „Wyślij" '
+                    'pasku pod tytułem dokumentu: „Drukuj Wi-Fi" (każda '
+                    'drukarka widoczna w systemie Android, także na kablu), '
+                    '„Drukuj Bluetooth" (przenośna drukarka) i „Wyślij" '
                     '— PDF-em mailem lub komunikatorem. Tam też „Edytuj" '
                     'i „Usuń".',
               ),
@@ -350,10 +351,10 @@ class InfoScreen extends StatelessWidget {
                 title: 'Druk na drukarce Bluetooth',
                 description:
                     'Dokument możesz wysłać wprost na przenośną drukarkę '
-                    'termiczną — przycisk „Bluetooth" jest na pasku pod '
+                    'termiczną — przycisk „Drukuj Bluetooth" jest na pasku pod '
                     'tytułem każdego dokumentu. Drukarkę wybiera się raz, '
                     'a nową można wyszukać i sparować wprost z aplikacji. '
-                    'Przytrzymaj „Bluetooth", żeby wydrukować na innej '
+                    'Przytrzymaj „Drukuj Bluetooth", żeby wydrukować na innej '
                     'drukarce, np. w drugim wozie — będzie odtąd domyślna.',
               ),
               const SizedBox(height: 16),
@@ -382,7 +383,7 @@ class InfoScreen extends StatelessWidget {
                         'sposób komunikacji. Przed zakupem innej drukarki '
                         'najlepiej dopytaj autora aplikacji.\n\n'
                         'Niezależnie od tego zawsze działa zwykły przycisk '
-                        '„Drukuj" (drukarki widoczne w systemie Android) '
+                        '„Drukuj Wi-Fi" (drukarki widoczne w systemie Android) '
                         'oraz „Wyślij".',
                         style: TextStyle(
                             fontSize: 12, color: Colors.orange[900]),

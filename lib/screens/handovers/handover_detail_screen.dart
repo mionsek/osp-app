@@ -56,18 +56,14 @@ class HandoverDetailScreen extends ConsumerWidget {
         title: const Text('Przekazanie mienia'),
         actions: const [HomeButton()],
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
+          StripAction.print(
             tooltip: printTooltip(config.handoverCopies),
             onPressed: () =>
                 HandoverPdf.generateAndPrint(handover, config, handoverFF),
           ),
           // Także bez wybranej drukarki — wybór odbywa się wtedy od razu,
           // zamiast odsyłać do Ustawień.
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: bluetoothTooltip(config),
             onPressed: () => printOnBluetoothPrinter(context, ref, bluetoothPdf),
             onLongPress: () => printOnBluetoothPrinter(

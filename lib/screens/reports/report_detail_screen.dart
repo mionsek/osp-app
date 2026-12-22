@@ -60,17 +60,13 @@ class ReportDetailScreen extends ConsumerWidget {
         title: Text('Wyjazd ${report.reportNumber}'),
         actions: const [HomeButton()],
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
+          StripAction.print(
             tooltip: printTooltip(config.reportCopies),
             onPressed: () =>
                 ReportPdf.generateAndPrint(
                     report, config, firefighters, vehicles),
           ),
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: bluetoothTooltip(config),
             onPressed: () => printOnBluetoothPrinter(context, ref, bluetoothPdf),
             onLongPress: () => printOnBluetoothPrinter(

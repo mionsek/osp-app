@@ -24,7 +24,7 @@ enum CardOutput {
   system,
   bluetooth,
 
-  /// Bluetooth z wyborem drukarki — przytrzymanie przycisku „Bluetooth".
+  /// Bluetooth z wyborem drukarki — przytrzymanie „Drukuj Bluetooth".
   bluetoothOtherPrinter,
   share,
   excel;

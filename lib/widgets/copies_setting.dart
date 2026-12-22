@@ -5,7 +5,7 @@ import '../core/utils/polish_text.dart';
 import '../models/models.dart';
 import '../providers/providers.dart';
 
-/// Opis przycisku „Drukuj" po przytrzymaniu — z liczbą egzemplarzy.
+/// Opis przycisku „Drukuj Wi-Fi" po przytrzymaniu — z liczbą egzemplarzy.
 String printTooltip(int copies) => 'Drukuj ($copies '
     '${PolishText.plural(copies, one: 'egzemplarz', few: 'egzemplarze', many: 'egzemplarzy')})';
 
