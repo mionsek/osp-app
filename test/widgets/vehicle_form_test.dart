@@ -59,7 +59,7 @@ void main() {
     await tester.enterText(field('Marka'), 'MITSUBISHI');
     await tester.enterText(field('Typ / model'), 'L200');
     await tester.enterText(field('Rodzaj'), 'SLRt');
-    await tester.enterText(field('Numer operacyjny'), '559[G]46');
+    await tester.enterText(field('Nr operacyjny'), '559[G]46');
     await tester.enterText(field('Autopompa — na minutę (litry)'), '0,26');
     await tester.pumpAndSettle();
 

@@ -210,7 +210,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      labelText: 'Norma zużycia paliwa (litry na godzinę)',
+                      labelText: 'Norma na godzinę pracy (litry)',
                       hintText: 'np. 1,2',
                       prefixIcon: Icon(Icons.speed),
                     ),

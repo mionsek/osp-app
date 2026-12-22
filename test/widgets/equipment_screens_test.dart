@@ -106,7 +106,7 @@ void main() {
     await tester.tap(find.text('Napędzany silnikiem wozu'));
     await tester.pumpAndSettle();
     expect(find.text('Rodzaj paliwa'), findsNothing);
-    expect(find.text('Norma zużycia paliwa (litry na godzinę)'), findsNothing);
+    expect(find.text('Norma na godzinę pracy (litry)'), findsNothing);
     expect(find.text('Rodzaj (opcjonalnie)'), findsNothing,
         reason: 'nie ma karty pracy');
   });
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.widgetWithText(
-            TextFormField, 'Norma zużycia paliwa (litry na godzinę)'),
+            TextFormField, 'Norma na godzinę pracy (litry)'),
         '1,5');
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Marka (opcjonalnie)'), 'Honda');

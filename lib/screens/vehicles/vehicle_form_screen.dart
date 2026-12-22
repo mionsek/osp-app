@@ -261,7 +261,9 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _text(_operationalCtrl, 'Numer operacyjny', 'np. 559[G]46')),
+            Expanded(
+                child: _text(
+                    _operationalCtrl, 'Nr operacyjny', 'np. 559[G]46')),
             const SizedBox(width: 12),
             Expanded(child: _text(_fuelTypeCtrl, 'Rodzaj paliwa', 'ON / ET')),
           ]),
@@ -277,9 +279,12 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Z nich aplikacja wyliczy rozliczenie na dole karty.',
-            style: TextStyle(fontSize: 12.5),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Z nich aplikacja wyliczy rozliczenie na dole karty.',
+              style: TextStyle(fontSize: 12.5),
+            ),
           ),
           const SizedBox(height: 12),
           _text(_fuelPer100Ctrl, 'Na 100 km przebiegu (litry)', 'np. 9,5',
