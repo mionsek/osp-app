@@ -73,8 +73,12 @@ Future<void> _settle(WidgetTester tester, {int seconds = 2}) async {
   }
 }
 
+/// Ewidencja i karta pracy otwierają się na bieżącym miesiącu, a dane kończą
+/// się w listopadzie — przesunięcie do miesiąca robienia zrzutów (tu grudzień).
+const _monthShift = 1;
+
 DateTime _at(int month, int day, int hour, int minute) =>
-    DateTime(2026, month, day, hour, minute);
+    DateTime(2026, month + _monthShift, day, hour, minute);
 
 Future<void> _seed(DatabaseService db) async {
   await db.saveConfig(UnitConfig(
