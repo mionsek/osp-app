@@ -18,8 +18,8 @@ import 'trip_labels.dart';
 /// strony wewnętrzne.
 ///
 /// **Zasada wypełniania:** wpisujemy tylko to, co aplikacja naprawdę wie.
-/// Pobrane paliwo, stany z poprzedniego miesiąca i dodatek zimowy zostają
-/// puste do wpisania ręcznie.
+/// Pobrane paliwo, stany paliwa i autopompy z poprzedniego miesiąca oraz
+/// dodatek zimowy zostają puste do wpisania ręcznie.
 class TripCard {
   TripCard._();
 
@@ -42,6 +42,10 @@ class TripCard {
   static bool _petrol(Vehicle v) =>
       RegExp(r'ET|PB|BENZ').hasMatch(v.fuelType.toUpperCase());
 
+  /// [openingOdometer] — stan licznika na początek miesiąca
+  /// (`TripOdometer.openingReading`). Na karcie bez przejazdów trafia do
+  /// pierwszego wiersza, pod „Odjazdy — Stan licznika", jak na papierowej
+  /// karcie Kielna z 12.2026; przy przejazdach ma go już pierwszy z nich.
   static List<CardPage> pages({
     required List<VehicleTrip> trips,
     required Vehicle vehicle,
@@ -50,6 +54,7 @@ class TripCard {
     required int month,
     List<Equipment> equipment = const [],
     Report? Function(String reportId)? reportOf,
+    int? openingOdometer,
   }) {
     final outer = CardPage('Okładka ${vehicle.name}');
     _settlement(outer, trips, vehicle, equipment);
@@ -63,6 +68,11 @@ class TripCard {
           stationAddress: config.stationAddress,
           report: t.reportId == null ? null : reportOf?.call(t.reportId!),
         ),
+      if (trips.isEmpty && openingOdometer != null)
+        [
+          for (var c = 0; c < _columns.length; c++)
+            c == _departureOdometer ? '$openingOdometer' : '',
+        ],
     ];
     final inner = <CardPage>[];
     for (var i = 0; i == 0 || i < rows.length; i += rowsPerPage) {
@@ -95,6 +105,10 @@ class TripCard {
 
     String n(double? value, String unit) =>
         value == null ? '' : '${PdfOutput.number(value)}$unit';
+    // Na papierze zawsze dwa miejsca: „0,30L/MIN", nie „0,3L/MIN".
+    String perMinute(double? value) => value == null
+        ? ''
+        : '${value.toStringAsFixed(2).replaceAll('.', ',')}L/MIN';
     const value = CardText(size: 10, bold: true, align: CardAlign.center);
     const label = CardText(size: 9.5);
     const y = 62.0;
@@ -117,12 +131,9 @@ class TripCard {
           style: CardText(size: 9, align: CardAlign.center)),
       Cell(3, 2, n(v.fuelPer100Km, 'L'), cs: 2, style: value),
       const Cell(4, 0, 'Norma zużycia paliwa autopompy', cs: 2),
-      // Na karcie norma autopompy jest na minutę, w aplikacji — na godzinę.
-      Cell(4, 2,
-          n(v.pumpFuelPerHour == null ? null : v.pumpFuelPerHour! / 60, 'L/MIN'),
-          cs: 2, style: value),
+      Cell(4, 2, perMinute(v.pumpFuelPerMinute), cs: 2, style: value),
       const Cell(5, 0, 'Zużycie -praca na postoju silnika l/min', cs: 2),
-      Cell(5, 2, n(v.idleFuelPerMinute, 'L/MIN'), cs: 2, style: value),
+      Cell(5, 2, perMinute(v.idleFuelPerMinute), cs: 2, style: value),
       const Cell(6, 0, '', cs: 2),
       Cell(6, 2, n(v.startupFuelPerMonth, '/M-C'), cs: 2, style: value),
       const Cell(7, 0, 'Stan licznika autopompy', cs: 2,
@@ -134,7 +145,7 @@ class TripCard {
         const CardText(size: 9, align: CardAlign.center));
     p.text(x, y + 24, 25, 4.5, 'ON/ET',
         const CardText(size: 9, bold: true, align: CardAlign.center));
-    p.text(x + 6, y + 41.5, 57, 6.5, 'Rozruch silnika 1/m - c', label);
+    p.text(x + 6, y + 41.5, 57, 6.5, 'Rozruch silnika l/m - c', label);
     p.text(x + 64, y + 48.5, 30, 8, 'Na początku\nmiesiąca',
         const CardText(size: 9));
     p.text(x + 96, y + 48.5, 30, 8, 'Koniec\nmiesiąca', const CardText(size: 9));
@@ -160,7 +171,7 @@ class TripCard {
 
     const center = CardText(size: 9, align: CardAlign.center);
     p.table(x, 21, const [14, 27, 21, 21, 21.5, 21.5],
-        const [6, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 6], const [
+        const [6, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5], const [
       Cell(0, 0, 'Pobrano (w litrach)', cs: 4, style: CardText(size: 9.5, align: CardAlign.center)),
       Cell(0, 4, 'Podpis\nkierowcy', rs: 2, style: center),
       Cell(0, 5, 'Podpis\nmagazyniera', rs: 2, style: center),
@@ -168,9 +179,11 @@ class TripCard {
       Cell(1, 1, 'Stan licznika', style: center),
       Cell(1, 2, 'ON', style: CardText(size: 9.5, bold: true, align: CardAlign.center)),
       Cell(1, 3, 'ET', style: center),
-      Cell(7, 0, 'Ogółem', cs: 2,
+    ]);
+    // „Ogółem" tylko pod kolumnami litrów, bez rubryk podpisów.
+    p.table(x, 60, const [14 + 27, 21, 21], const [6], const [
+      Cell(0, 0, 'Ogółem',
           style: CardText(size: 10, bold: true, align: CardAlign.center)),
-      Cell(7, 4, '', cs: 2),
     ]);
 
     // Sumy z przejazdów i zużycie z norm pojazdu — każda pozycja tylko
@@ -197,8 +210,10 @@ class TripCard {
     const data = CardText(size: 9.5, align: CardAlign.center);
     final fuelCol = _petrol(v) ? 6 : 5;
     Cell no(int r, int n) => Cell(r, 0, '$n', open: 'r', style: center);
-    List<Cell> wide(int r, int n, String label) =>
-        [no(r, n), Cell(r, 1, label, cs: 3, open: 'l')];
+    // „razem" i „Zużyto paliwa" zajmują też kolumnę „Litry" — na papierze
+    // litry wpisuje się w nich od razu pod ON albo ET.
+    List<Cell> wide(int r, int n, String label, {bool litres = true}) =>
+        [no(r, n), Cell(r, 1, label, cs: litres ? 3 : 4, open: 'l')];
     List<Cell> used(int r, int n, String label, String amount, String litres) => [
           no(r, n),
           Cell(r, 1, label, open: 'l'),
@@ -216,16 +231,16 @@ class TripCard {
       const Cell(0, 6, 'ET', style: CardText(size: 9.5, align: CardAlign.center)),
       ...wide(1, 1, 'Pozostało z ubiegłego miesiąca'),
       ...wide(2, 2, 'Pobrano w ciągu miesiąca bieżącego'),
-      ...wide(3, 3, 'razem'),
+      ...wide(3, 3, 'razem', litres: false),
       const Cell(4, 0, '', cs: 2),
       const Cell(4, 2, 'km/min', style: CardText(size: 9.5, bold: true, align: CardAlign.center)),
       const Cell(4, 4, 'Ilość\nlitrów', style: CardText(size: 9.5, bold: true, align: CardAlign.center)),
       ...used(5, 4, 'Przebyto km', n(km), n(kmFuel)),
-      ...used(6, 5, 'Przepracowano\no godz.', n(hours), n(pumpFuel)),
+      ...used(6, 5, 'Przepracowano\ngodz.', n(hours), n(pumpFuel)),
       ...used(7, 6, 'Dodatek zimowy', '', ''),
       ...used(8, 7, 'Praca na postoju', n(idle), n(idleFuel)),
       ...used(9, 8, 'Wyk. rozruch.', '', n(startupFuel)),
-      ...wide(10, 9, 'Zużyto paliwa w ciągu miesiąca razem:'),
+      ...wide(10, 9, 'Zużyto paliwa w ciągu miesiąca razem:', litres: false),
       Cell(10, fuelCol, n(total), style: data, fit: true),
       ...wide(11, 10, 'Przysługuje wg norm wraz z dodat.'),
       ...wide(12, 11, 'Pozostało na miesiąc następny'),
@@ -270,6 +285,14 @@ class TripCard {
   /// do lewej.
   static const _left = {1, 2, 4};
 
+  /// Szerokości kolumn tabeli przejazdów (mm).
+  static const List<double> _columns = [
+    13.5, 24, 38, 23, 26, 16, 19, 18, 19.5, 23, 14.5, 19.5, 19, //
+  ];
+
+  /// Kolumna „Odjazdy — Stan licznika".
+  static const _departureOdometer = 6;
+
   static void _tripTable(CardPage p, List<List<String>> rows) {
     const head = CardText(
         size: 9, font: CardFont.serif, align: CardAlign.center, top: true);
@@ -277,7 +300,7 @@ class TripCard {
     p.table(
       12,
       14,
-      const [13.5, 24, 38, 23, 26, 16, 19, 18, 19.5, 23, 14.5, 19.5, 19],
+      _columns,
       [6, 7, for (var i = 0; i < rowsPerPage; i++) 7],
       [
         const Cell(0, 0, 'Data', rs: 2, style: head),

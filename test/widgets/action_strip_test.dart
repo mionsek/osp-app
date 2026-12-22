@@ -139,9 +139,9 @@ void main() {
         expect(inBar(label), findsOneWidget, reason: label);
       }
       expect(barIconButtons(tester), 1, reason: 'na czerwonym pasku sam domek');
-      expect(find.text('Drukuj (2 egzemplarze)'), findsNothing,
+      expect(find.text('Drukuj (1 egzemplarz)'), findsNothing,
           reason: 'druk nie dubluje się na dole treści');
-      expect(find.byTooltip('Drukuj (2 egzemplarze)'), findsOneWidget);
+      expect(find.byTooltip('Drukuj (1 egzemplarz)'), findsOneWidget);
       expectBluetoothLongPressOnly(
           tester, ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']);
     });
@@ -167,6 +167,7 @@ void main() {
       expect(inBar(label), findsOneWidget, reason: label);
     }
     expect(barIconButtons(tester), 1);
+    expect(find.byTooltip('Drukuj (2 egzemplarze)'), findsOneWidget);
     expect(find.text('Udostępnij / Wyślij'), findsNothing);
     expectBluetoothLongPressOnly(
         tester, ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']);

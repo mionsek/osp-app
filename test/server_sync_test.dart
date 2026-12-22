@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -281,6 +282,76 @@ void main() {
       expect(a.state.lastSyncSent, 0);
       expect(a.state.lastSyncReceived, 0);
       expect(a.state.status, SyncStatus.idle);
+    });
+
+    test('„Rodzaj" sprzętu dociera też na telefon, który pobrał sprzęt '
+        'aplikacją bez tego pola (feature/113)', () async {
+      await unitWithMember();
+      final a = await phone('a');
+      await db.addEquipment(Equipment(
+        id: 'e1',
+        name: 'Pilarka 1',
+        kind: 'Piła łańcuchowa',
+        updatedAt: DateTime(2026, 12, 22),
+      ));
+      await a.syncAll();
+      var b = await phone('b');
+      await b.syncAll();
+      expect(db.getEquipment('e1')!.kind, 'Piła łańcuchowa');
+
+      // Tak zostawiłaby telefon wersja 1.10.1: bez pola i bez znacznika.
+      await db.equipmentBox
+          .put('e1', db.getEquipment('e1')!..kind = '');
+      final cache = jsonDecode(db.settingsBox.get('serverCache') as String)
+          as Map<String, dynamic>;
+      expect(cache.remove('equipmentKind'), isTrue);
+      // Ostatnie pobranie dawno po tej zmianie — zwykłe pytanie o nowe
+      // wpisy już jej nie obejmie.
+      (cache['since'] as Map)['equipment'] = DateTime.now()
+          .add(const Duration(days: 1))
+          .millisecondsSinceEpoch;
+      await db.settingsBox.put('serverCache', jsonEncode(cache));
+
+      b = await phone('b');
+      await b.syncAll();
+      expect(db.getEquipment('e1')!.kind, 'Piła łańcuchowa');
+      expect(db.getAllFirefighters(), isNotEmpty);
+      await b.syncAll();
+      expect(b.state.lastSyncReceived, 0, reason: 'tylko raz');
+      expect(b.state.lastSyncSent, 0);
+    });
+
+    test('ponowne pobranie sprzętu nie kasuje tego, którego serwer jeszcze '
+        'nie ma, ani nowszej zmiany z telefonu (feature/113)', () async {
+      await unitWithMember();
+      var a = await phone('a');
+      await db.addEquipment(Equipment(
+          id: 'e1', name: 'Pilarka 1', updatedAt: DateTime(2026, 12, 20)));
+      await a.syncAll();
+
+      // Bez zasięgu: nowe urządzenie i poprawiona nazwa, potem aktualizacja.
+      await db.addEquipment(Equipment(
+          id: 'e2', name: 'Agregat', updatedAt: DateTime(2026, 12, 21)));
+      await db.updateEquipment(Equipment(
+          id: 'e1',
+          name: 'Pilarka duża',
+          kind: 'Piła łańcuchowa',
+          updatedAt: DateTime(2026, 12, 21)));
+      final cache = jsonDecode(db.settingsBox.get('serverCache') as String)
+          as Map<String, dynamic>;
+      cache.remove('equipmentKind');
+      await db.settingsBox.put('serverCache', jsonEncode(cache));
+
+      a = await phone('a');
+      await a.syncAll();
+      expect(db.getAllEquipment().map((e) => e.name),
+          ['Agregat', 'Pilarka duża']);
+      final b = await phone('b');
+      await b.syncAll();
+      expect(db.getAllEquipment().map((e) => [e.name, e.kind]), [
+        ['Agregat', ''],
+        ['Pilarka duża', 'Piła łańcuchowa'],
+      ]);
     });
 
     test('usunięty wpis na serwerze: sam znacznik, bez treści', () async {

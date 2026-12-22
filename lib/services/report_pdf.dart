@@ -5,14 +5,17 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
 import '../core/utils/file_names.dart';
 import '../models/models.dart';
+import 'a5_forms.dart';
 import 'pdf_output.dart';
 import '../core/utils/time_format.dart';
 
 /// „Potwierdzenie udziału sił i środków podmiotu ratowniczego w działaniu
-/// ratowniczym" — formularz KP PSP.
+/// ratowniczym" — formularz KP PSP w formacie A5.
 ///
-/// Dwa egzemplarze A5 obok siebie na jednej kartce A4 poziomo, z przerywaną
-/// linią cięcia pośrodku; kartkę przecina się po wydruku.
+/// Osobna karta dla każdego wozu (Dawid, 22.12.2026): z godzinami i obsadą
+/// tylko tego zastępu, więc zawsze mieści się na stronie, a wóz zwolniony
+/// wcześniej może mieć ją podpisaną przed końcem akcji. Suma kart zgadza się
+/// z całą akcją, bo każda liczy jeden pojazd i swoich ratowników.
 class ReportPdf {
   ReportPdf._();
 
@@ -20,8 +23,10 @@ class ReportPdf {
     Report report,
     UnitConfig config,
     List<Firefighter> allFirefighters,
+    List<Vehicle> vehicles,
   ) async {
-    final pdf = await _build(report, config, allFirefighters);
+    final pdf = await _build(
+        report, config, allFirefighters, vehicles, FormTarget.print);
     await PdfOutput.layoutPdf(pdf, fileName(report), format: PdfPageFormat.a4.landscape);
   }
 
@@ -29,20 +34,25 @@ class ReportPdf {
     Report report,
     UnitConfig config,
     List<Firefighter> allFirefighters,
+    List<Vehicle> vehicles,
   ) async {
-    final pdf = await _build(report, config, allFirefighters);
+    final pdf = await _build(
+        report, config, allFirefighters, vehicles, FormTarget.file);
     await PdfOutput.sharePdf(pdf, fileName(report));
   }
 
-  /// Surowe bajty PDF potwierdzenia udziału w działaniu ratowniczym —
-  /// jak `HandoverPdf.bytes`, na potrzeby druku przez Bluetooth, gdzie stronę
-  /// renderujemy do bitmapy zamiast oddawać ją systemowemu oknu drukowania.
+  /// Surowe bajty PDF: załącznik e-maila ([FormTarget.file]) albo druk przez
+  /// Bluetooth, gdzie stronę renderujemy do bitmapy zamiast oddawać ją
+  /// systemowemu oknu drukowania.
   static Future<Uint8List> bytes(
     Report report,
     UnitConfig config,
     List<Firefighter> allFirefighters,
-  ) async {
-    final pdf = await _build(report, config, allFirefighters);
+    List<Vehicle> vehicles, {
+    FormTarget target = FormTarget.file,
+  }) async {
+    final pdf =
+        await _build(report, config, allFirefighters, vehicles, target);
     return Uint8List.fromList(await pdf.save());
   }
 
@@ -60,35 +70,44 @@ class ReportPdf {
     return all.where((f) => f.id == id).firstOrNull;
   }
 
-  /// Wiersze tabeli osób: Lp., podmiot (pojazd), osoba z funkcją, czas
+  /// Podmiot na karcie wozu: nazwa z wyjazdu, a pod nią kryptonim — „Numer
+  /// operacyjny" z listy pojazdów (Dawid, 22.12.2026). Pojazd bez numeru albo
+  /// usunięty z listy — sama nazwa.
+  static String subject(CrewAssignment crew, List<Vehicle> vehicles) {
+    final number = vehicles
+        .where((v) => v.id == crew.vehicleId)
+        .map((v) => v.operationalNumber.trim())
+        .firstOrNull;
+    return [
+      crew.vehicleName,
+      if (number != null && number.isNotEmpty) number,
+    ].join('\n');
+  }
+
+  /// Wiersze tabeli osób na karcie zastępu [crew]: Lp., osoba z funkcją, czas
   /// udziału, uwagi.
   ///
   /// Czas udziału każdej osoby to godziny jej zastępu (feature/090) — z niego
-  /// liczy się ekwiwalent. Nagłówek „w godzinach" to cała akcja.
+  /// liczy się ekwiwalent.
   static List<List<String>> participantRows(
-      Report report, List<Firefighter> allFirefighters) {
+      Report report, CrewAssignment crew, List<Firefighter> allFirefighters) {
+    final time =
+        TimeFormat.range(report.departureOf(crew), report.returnOf(crew));
     final rows = <List<String>>[];
-    var lp = 1;
-    for (final crew in report.crewAssignments) {
-      final crewTime = TimeFormat.range(
-          report.departureOf(crew), report.returnOf(crew));
-      for (final id in crew.allAssignedIds) {
-        final ff = _findFF(id, allFirefighters);
-        if (ff == null) continue;
+    for (final id in crew.allAssignedIds) {
+      final ff = _findFF(id, allFirefighters);
+      if (ff == null) continue;
 
-        String role = '';
-        if (id == crew.driverId) role = 'Kierowca';
-        if (id == crew.commanderId) role = 'Dowódca';
+      String role = '';
+      if (id == crew.driverId) role = 'Kierowca';
+      if (id == crew.commanderId) role = 'Dowódca';
 
-        rows.add([
-          '$lp',
-          crew.vehicleName,
-          '${ff.lastNameFirst}${role.isNotEmpty ? " ($role)" : ""}',
-          crewTime,
-          '',
-        ]);
-        lp++;
-      }
+      rows.add([
+        '${rows.length + 1}',
+        '${ff.lastNameFirst}${role.isNotEmpty ? " ($role)" : ""}',
+        time,
+        '',
+      ]);
     }
     return rows;
   }
@@ -97,6 +116,8 @@ class ReportPdf {
     Report report,
     UnitConfig config,
     List<Firefighter> allFirefighters,
+    List<Vehicle> vehicles,
+    FormTarget target,
   ) async {
     // Fonts with full Polish character support
     final pageTheme = await PdfOutput.theme();
@@ -105,14 +126,6 @@ class ReportPdf {
       title: 'Potwierdzenie udziału ${report.reportNumber}',
       author: config.fullName,
     );
-
-    final dateStr = TimeFormat.date(report.date);
-    final depTime =
-        TimeFormat.hhmm(report.departureTime);
-    final retTime = report.returnTime != null
-        ? TimeFormat.hhmm(report.returnTime!)
-        : '—';
-
 
     // Address + threat on one line: "Miejscowość, ul. X; Kategoria: rodzaj"
     final addressParts = <String>[
@@ -129,13 +142,6 @@ class ReportPdf {
       addressParts.join(', '),
       if (threatParts.isNotEmpty) threatParts.join(': '),
     ].join(';  ');
-
-    final tableRows = participantRows(report, allFirefighters);
-
-    // Puste wiersze dopełniające tabelę — jak na papierowym formularzu
-    while (tableRows.length < 10) {
-      tableRows.add(List.filled(5, ''));
-    }
 
     // Local helper — text over a dotted line (jak wykropkowane pole formularza)
     pw.Widget underlined(String text, {bool bold = false, double size = 8}) {
@@ -195,11 +201,22 @@ class ReportPdf {
       ],
     );
 
-    // Pojedynczy egzemplarz formularza (zawartość w formacie A5)
-    pw.Widget buildCopy() {
-      return pw.Padding(
-        padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 14),
-        child: pw.Column(
+    // Karta jednego zastępu; [crew] null — wyjazd bez pojazdów, karta
+    // z pustą tabelą i godzinami całej akcji.
+    A5Form card(CrewAssignment? crew, int number, int count) {
+      // Data wyjazdu wozu: zastęp zadysponowany po północy — następny dzień.
+      final departure = crew == null
+          ? report.departureTime
+          : report.departureOf(crew);
+      final returned =
+          crew == null ? report.returnTime : report.returnOf(crew);
+      final dateStr = TimeFormat.date(
+          crew?.departureTime == null ? report.date : departure);
+      final depTime = TimeFormat.hhmm(departure);
+      final retTime = returned == null ? '—' : TimeFormat.hhmm(returned);
+      final people = crew?.allAssignedIds.toSet().length ?? 0;
+
+      pw.Widget body() => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
             // ---- HEADER (jak na szkicu: kratki numeru u góry po prawej,
@@ -236,11 +253,21 @@ class ReportPdf {
                         fontStyle: pw.FontStyle.italic,
                       ),
                     ),
+                    // Żeby karta drugiego wozu nie wyglądała na drugi
+                    // egzemplarz tej samej (Dawid, 22.12.2026).
+                    if (count > 1)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(top: 3),
+                        child: pw.Text(
+                          'karta $number z $count',
+                          style: const pw.TextStyle(fontSize: 7),
+                        ),
+                      ),
                   ],
                 ),
               ],
             ),
-            pw.SizedBox(height: 14),
+            pw.SizedBox(height: count > 1 ? 5 : 14),
 
             // ---- TITLE ----
             pw.Center(
@@ -302,36 +329,11 @@ class ReportPdf {
             pw.SizedBox(height: 8),
 
             // ---- TABLE ----
-            pw.TableHelper.fromTextArray(
-              headerStyle: pw.TextStyle(
-                fontSize: 7,
-                fontWeight: pw.FontWeight.bold,
-              ),
-              cellStyle: const pw.TextStyle(fontSize: 7),
-              headerAlignment: pw.Alignment.center,
-              cellHeight: 18,
-              cellAlignments: {
-                0: pw.Alignment.center,
-                1: pw.Alignment.centerLeft,
-                2: pw.Alignment.centerLeft,
-                3: pw.Alignment.center,
-                4: pw.Alignment.centerLeft,
-              },
-              columnWidths: {
-                0: const pw.FixedColumnWidth(18),
-                1: const pw.FlexColumnWidth(2),
-                2: const pw.FlexColumnWidth(3),
-                3: const pw.FlexColumnWidth(2),
-                4: const pw.FlexColumnWidth(1.5),
-              },
-              headers: [
-                'Lp.',
-                'Podmiot',
-                'Osoby uczestniczące',
-                'Czas udziału\nw działaniach\nratowniczych**',
-                'Uwagi',
-              ],
-              data: tableRows,
+            _table(
+              crew == null ? '' : subject(crew, vehicles),
+              crew == null
+                  ? const []
+                  : participantRows(report, crew, allFirefighters),
             ),
             pw.SizedBox(height: 8),
 
@@ -350,7 +352,7 @@ class ReportPdf {
                   ),
                   alignment: pw.Alignment.center,
                   child: pw.Text(
-                    '${report.vehicleCount}',
+                    '${crew == null ? 0 : 1}',
                     style: pw.TextStyle(
                       fontSize: 7,
                       fontWeight: pw.FontWeight.bold,
@@ -370,7 +372,7 @@ class ReportPdf {
                   ),
                   alignment: pw.Alignment.center,
                   child: pw.Text(
-                    '${report.totalFirefighters}',
+                    '$people',
                     style: pw.TextStyle(
                       fontSize: 7,
                       fontWeight: pw.FontWeight.bold,
@@ -379,8 +381,12 @@ class ReportPdf {
                 ),
               ],
             ),
-            pw.Spacer(),
+          ],
+        );
 
+      pw.Widget footer() => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
             // ---- SIGNATURE ----
             pw.Align(
               alignment: pw.Alignment.centerRight,
@@ -459,35 +465,142 @@ class ReportPdf {
               ],
             ),
           ],
-        ),
-      );
+        );
+
+      return A5Form(body: body, footer: footer);
     }
 
-    // Dwa egzemplarze obok siebie na A4 poziomo, rozcinane wzdłuż
-    // przerywanej linii pośrodku kartki.
-    pdf.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4.landscape,
-        theme: pageTheme,
-        margin: pw.EdgeInsets.zero,
-        build: (context) => pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-          children: [
-            pw.Expanded(child: buildCopy()),
-            pw.Container(
-              width: 0,
-              decoration: const pw.BoxDecoration(
-                border: pw.Border(
-                  left: pw.BorderSide(width: 0.5, style: pw.BorderStyle.dashed),
-                ),
-              ),
-            ),
-            pw.Expanded(child: buildCopy()),
-          ],
-        ),
-      ),
+    final crews = report.crewAssignments;
+    A5Forms.addPages(
+      pdf,
+      pageTheme,
+      crews.isEmpty
+          ? [card(null, 1, 1)]
+          : [
+              for (var i = 0; i < crews.length; i++)
+                card(crews[i], i + 1, crews.length),
+            ],
+      target: target,
+      copies: config.reportCopies,
     );
 
     return pdf;
+  }
+
+  /// Tabela osób. „Podmiot" to jedna komórka na całą wysokość tabeli — na
+  /// karcie jest tylko jeden wóz, więc jego nazwa nie powtarza się przy
+  /// każdej osobie.
+  static pw.Widget _table(String subject, List<List<String>> people) {
+    pw.Widget cell(String text,
+            {pw.Alignment align = pw.Alignment.centerLeft,
+            bool head = false}) =>
+        pw.Container(
+          constraints: const pw.BoxConstraints(minHeight: 18),
+          alignment: align,
+          // „Lp." z odstępami z boku łamało się na dwie linie.
+          padding: text == 'Lp.' ? null : const pw.EdgeInsets.all(5),
+          child: pw.Text(
+            text,
+            textAlign: head ? pw.TextAlign.center : null,
+            style: pw.TextStyle(
+              fontSize: 7,
+              fontWeight: head ? pw.FontWeight.bold : null,
+            ),
+          ),
+        );
+    const center = pw.Alignment.center;
+    return pw.Table(
+      border: _MergedSubjectBorder(pw.Text(
+        subject,
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 8),
+      )),
+      columnWidths: const {
+        0: pw.FixedColumnWidth(18),
+        1: pw.FlexColumnWidth(2),
+        2: pw.FlexColumnWidth(3),
+        3: pw.FlexColumnWidth(2),
+        4: pw.FlexColumnWidth(1.5),
+      },
+      defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+      children: [
+        pw.TableRow(children: [
+          for (final title in [
+            'Lp.',
+            'Podmiot',
+            'Osoby uczestniczące',
+            'Czas udziału\nw działaniach\nratowniczych**',
+            'Uwagi',
+          ])
+            cell(title, align: center, head: true),
+        ]),
+        for (final row in [
+          ...people,
+          // Puste wiersze dopełniające tabelę — jak na papierowym formularzu.
+          for (var i = people.length; i < 10; i++) const ['', '', '', ''],
+        ])
+          pw.TableRow(children: [
+            cell(row[0], align: center),
+            pw.SizedBox(),
+            cell(row[1]),
+            cell(row[2], align: center),
+            cell(row[3]),
+          ]),
+      ],
+    );
+  }
+}
+
+/// Linie tabeli osób z jedną komórką „Podmiot" na wszystkie wiersze.
+///
+/// Biblioteka `pdf` nie scala komórek w pionie: linie między osobami omijają
+/// drugą kolumnę, a [subject] rysujemy na jej środku.
+class _MergedSubjectBorder extends pw.TableBorder {
+  final pw.Widget subject;
+
+  const _MergedSubjectBorder(this.subject)
+      : super(
+          left: const pw.BorderSide(),
+          top: const pw.BorderSide(),
+          right: const pw.BorderSide(),
+          bottom: const pw.BorderSide(),
+          verticalInside: const pw.BorderSide(),
+        );
+
+  @override
+  void paintTable(
+    pw.Context context,
+    PdfRect box, [
+    List<double?>? widths,
+    List<double>? heights,
+  ]) {
+    super.paintTable(context, box, widths, heights);
+    final left = box.left + widths![0]!;
+    final right = left + widths[1]!;
+    final underHeader = box.top - heights!.first;
+    final canvas = context.canvas
+      ..moveTo(box.left, underHeader)
+      ..lineTo(box.right, underHeader);
+    var y = underHeader;
+    for (final height in heights.sublist(1, heights.length - 1)) {
+      y -= height;
+      canvas
+        ..moveTo(box.left, y)
+        ..lineTo(left, y)
+        ..moveTo(right, y)
+        ..lineTo(box.right, y);
+    }
+    canvas
+      ..setStrokeColor(PdfColors.black)
+      ..setLineWidth(1)
+      ..strokePath();
+
+    pw.Widget.draw(
+      subject,
+      context: context,
+      constraints: pw.BoxConstraints(maxWidth: right - left - 6),
+      offset: PdfPoint((left + right) / 2, (underHeader + box.bottom) / 2),
+      alignment: pw.Alignment.center,
+    );
   }
 }

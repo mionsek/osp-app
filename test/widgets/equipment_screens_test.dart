@@ -107,6 +107,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Rodzaj paliwa'), findsNothing);
     expect(find.text('Norma zużycia paliwa (litry na godzinę)'), findsNothing);
+    expect(find.text('Rodzaj (opcjonalnie)'), findsNothing,
+        reason: 'nie ma karty pracy');
   });
 
   testWidgets('nowy sprzęt z wozem, paliwem i normą', (tester) async {
@@ -146,7 +148,11 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Marka (opcjonalnie)'), 'Honda');
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Model (opcjonalnie)'), 'EU22i');
+        find.widgetWithText(TextFormField, 'Typ / model (opcjonalnie)'),
+        'EU22i');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Rodzaj (opcjonalnie)'),
+        'Agregat prądotwórczy');
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Dodaj sprzęt'));
@@ -163,6 +169,7 @@ void main() {
     expect(saved.fuelPerHour, 1.5);
     expect(saved.poweredByVehicle, isFalse);
     expect(saved.brand, 'Honda');
-    expect(saved.model, 'EU22i', reason: 'pole „Model" — dawniej „Typ"');
+    expect(saved.model, 'EU22i', reason: 'na karcie rubryka „Typ"');
+    expect(saved.kind, 'Agregat prądotwórczy');
   });
 }

@@ -8,6 +8,8 @@ import 'package:osp_app/models/models.dart';
 import 'package:osp_app/services/database_service.dart';
 import 'package:osp_app/services/report_mail.dart';
 
+import 'helpers/pdf_text.dart';
+
 /// Raport z wyjazdu e-mailem do stanowiska kierowania (feature/108).
 ///
 /// Dawid 18.12.2026: „Stanowisko Kierowania (PSK) — albo jakkolwiek to się
@@ -165,8 +167,11 @@ void main() {
 
     final ok = await ReportMail.send(
         report,
-        config(psk: 'skkp@psp.gda.pl', extra: 'gmina@kielno.pl'),
-        firefighters);
+        // Dwa egzemplarze dotyczą druku — w e-mailu zawsze jeden.
+        config(psk: 'skkp@psp.gda.pl', extra: 'gmina@kielno.pl')
+          ..reportCopies = 2,
+        firefighters,
+        const []);
 
     expect(ok, isTrue);
     expect(sent!.method, 'compose');
@@ -178,6 +183,7 @@ void main() {
     expect(args['fileName'], '12_2026_2026-12-18_1405_Kielno.pdf');
     final pdf = args['pdf'] as Uint8List;
     expect(ascii.decode(pdf.sublist(0, 4)), '%PDF');
+    expect('POTWIERDZENIE'.allMatches(pdfPageTexts(pdf).join(' ')), hasLength(1));
   });
 
   test('brak programu pocztowego — false, bez wyjątku', () async {
@@ -189,7 +195,7 @@ void main() {
         .setMockMethodCallHandler(channel, null));
     expect(
         await ReportMail.send(
-            report, config(psk: 'skkp@psp.gda.pl'), firefighters),
+            report, config(psk: 'skkp@psp.gda.pl'), firefighters, const []),
         isFalse);
   });
 

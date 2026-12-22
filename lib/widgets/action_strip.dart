@@ -7,7 +7,7 @@ class StripAction {
   final IconData icon;
   final String label;
 
-  /// Dłuższy opis po przytrzymaniu, np. „Drukuj (2 egzemplarze)".
+  /// Dłuższy opis po przytrzymaniu, np. „Drukuj (1 egzemplarz)".
   final String? tooltip;
 
   /// `null` — przycisk wyszarzony (np. statystyki pustego roku).

@@ -99,7 +99,7 @@ void main() {
         'ON/ET',
         'Norma zużycia paliwa autopompy',
         'Zużycie -praca na postoju silnika l/min',
-        'Rozruch silnika 1/m - c',
+        'Rozruch silnika l/m - c',
         'Stan licznika autopompy',
         'ZAPISY DOTYCZĄCE OBSŁUG TECHNICZNYCH I TP.\n'
             'Remontu , zakupu, wymiany podzespołów',
@@ -120,6 +120,29 @@ void main() {
       expect(texts(p), containsAll(['26L', '0,26L/MIN', '0,13L/MIN', '2,5/M-C']));
     });
 
+    test('normy na minutę zawsze z dwoma miejscami — „0,30L/MIN" (12.2026)', () {
+      final v = Vehicle(
+          id: 'v', name: 'M', seats: 6, pumpFuelPerHour: 18, idleFuelPerMinute: 0.1);
+      expect(texts(card(v: v).first), containsAll(['0,30L/MIN', '0,10L/MIN']));
+    });
+
+    test('„Ogółem", „razem" i „Zużyto paliwa" bez rubryk, których nie ma na '
+        'papierze (12.2026)', () {
+      final p = card().first;
+      final ogolem = box(p, 'Ogółem');
+      final row = p.boxes
+          .where((b) => b.hasBorder && b.y == ogolem.y && b.x < CardPage.width / 2);
+      expect(row, hasLength(3), reason: 'Ogółem, ON, ET — bez podpisów');
+      expect(ogolem.y, closeTo(21 + 6 + 6 * 5.5, 0.01),
+          reason: 'zaraz pod ostatnim wierszem');
+
+      final wide = box(p, 'razem').w;
+      expect(wide, box(p, 'Zużyto paliwa w ciągu miesiąca razem:').w);
+      expect(wide,
+          closeTo(box(p, 'Pozostało z ubiegłego miesiąca').w + 23, 0.01),
+          reason: 'razem z kolumną „Litry"');
+    });
+
     test('rozliczenie: 12 pozycji, km, godziny, minuty i litry z norm', () {
       final p = card().first;
       for (final t in [
@@ -127,7 +150,7 @@ void main() {
         'Pobrano (w litrach)',
         'Ogółem',
         'Pozostało z ubiegłego miesiąca',
-        'Przepracowano\no godz.',
+        'Przepracowano\ngodz.',
         'Zużyto paliwa w ciągu miesiąca razem:',
         'Oszczędzono- przechowano',
         'Obliczył',
@@ -176,6 +199,35 @@ void main() {
         expect(texts(p), contains(t), reason: t);
       }
       expect(box(p, 'Cel jazdy').style.font, CardFont.serif);
+    });
+
+    test('miesiąc bez przejazdów: stan licznika pod „Odjazdy", jak wpisany '
+        'długopisem na karcie z 12.2026', () {
+      List<CardPage> empty(int? odometer) => TripCard.pages(
+          trips: const [],
+          vehicle: man,
+          config: config,
+          year: 2026,
+          month: 12,
+          openingOdometer: odometer);
+      final p = empty(15755)[1];
+      final reading = box(p, '15755');
+      final columns =
+          p.boxes.where((b) => b.text == 'Stan licznika').map((b) => b.x);
+      expect(reading.x, columns.first, reason: 'odjazdy, nie przyjazdy');
+      expect(reading.y, closeTo(14 + 13, 0.01), reason: 'pierwszy wiersz');
+      expect(texts(p), hasLength(texts(empty(null)[1]).length + 1),
+          reason: 'poza stanem licznika nic nie dopisujemy');
+
+      // Z przejazdami stan ma już pierwszy z nich.
+      final trips = TripCard.pages(
+          trips: [trip('t1', 4310, 4330)],
+          vehicle: man,
+          config: config,
+          year: 2026,
+          month: 11,
+          openingOdometer: 1);
+      expect(texts(trips[1]), isNot(contains('1')));
     });
 
     test('24 wiersze, dwa na przejazd; cel „Ćwiczenia" na środku', () {
@@ -244,6 +296,30 @@ void main() {
       expect(texts(front), containsAll(['04.11', 'Nowak J.', '90', 'MZ, Kielno']));
     });
 
+    test('„Rodzaj" z własnej rubryki, bez niej nazwa z listy (12.2026)', () {
+      final front = EquipmentCardSheet.pages(cards: [
+        (
+          Equipment(id: 'a', name: 'Pilarka 1', kind: 'PIŁA ŁAŃCUCHOWA'),
+          const []
+        ),
+        (honda, const []),
+      ], config: config, year: 2026, month: 12)
+          .first;
+      expect(texts(front), contains('PIŁA ŁAŃCUCHOWA'));
+      expect(texts(front), isNot(contains('Pilarka 1')));
+      expect(texts(front), contains('AGREGAT PRĄDOTWÓRCZY'));
+    });
+
+    test('linia rozcięcia między kartami, „Jednostka" niepogrubiona', () {
+      final front = sheets().first;
+      final line = front.boxes.singleWhere((b) => b.x == CardPage.width / 2);
+      expect(line.left, greaterThan(0));
+      expect([line.top, line.right, line.bottom], [0, 0, 0]);
+      expect(line.h, greaterThan(150));
+      expect(box(front, 'Jednostka').style.bold, isFalse);
+      expect(box(front, 'OSP Kielno').style.bold, isTrue);
+    });
+
     test('tył: karty w odwrotnej kolejności, rozliczenie z litrami w ET', () {
       final back = sheets()[1];
       // Druga karta z przodu (Honda) jest z tyłu po lewej.
@@ -251,7 +327,7 @@ void main() {
           .where((b) => b.text == 'ROZLICZANIE MATERIAŁÓW PĘDNYCH')
           .toList();
       expect(rozliczenia, hasLength(2));
-      expect(texts(back), containsAll(['1 godz. 30 min', '3', '1', '4']));
+      expect(texts(back), containsAll(['1:30', '3', '1', '4']));
       // Litry tylko po stronie Niagary (prawa połowa).
       expect(box(back, '3').x, greaterThan(CardPage.width / 2));
     });
@@ -298,7 +374,7 @@ void main() {
       // Pozycje 4 i 5 w jednym wierszu: czas pracy w okienku, litry obok.
       final four = at('4. Przepracowano godz. i min.');
       expect(at('5.  zużyto').y, four.y);
-      expect(at('1 godz. 30 min').y, four.y);
+      expect(at('1:30').y, four.y);
       expect(at('3').y, four.y);
       // Czasu rozruchów papier nie ma — tylko litry w pozycji 6.
       expect(right(), isNot(contains('30 min')));

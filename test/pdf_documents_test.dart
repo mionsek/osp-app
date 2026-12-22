@@ -81,7 +81,7 @@ void main() {
       );
 
   test('potwierdzenie udzialu', () async {
-    final bytes = await ReportPdf.bytes(report, config, [ff]);
+    final bytes = await ReportPdf.bytes(report, config, [ff], [vehicle]);
     expect(pageCount(bytes), 1);
   });
 
@@ -118,12 +118,19 @@ void main() {
       updatedAt: DateTime(2026, 8, 10),
     );
 
-    final rows = ReportPdf.participantRows(twoCrews, [ff, second]);
-    expect(rows[0].sublist(1, 4),
-        ['GBA 2.5/16', 'Żółkiewski Łukasz (Kierowca)', '13:00 – 15:00']);
-    expect(rows[1].sublist(1, 4),
-        ['GLM 8', 'Nowak Jan (Kierowca)', '16:00 – 19:00']);
-    expect(pageCount(await ReportPdf.bytes(twoCrews, config, [ff, second])), 1);
+    final rows = [
+      for (final crew in twoCrews.crewAssignments)
+        ...ReportPdf.participantRows(twoCrews, crew, [ff, second]),
+    ];
+    expect(rows, [
+      ['1', 'Żółkiewski Łukasz (Kierowca)', '13:00 – 15:00', ''],
+      ['1', 'Nowak Jan (Kierowca)', '16:00 – 19:00', ''],
+    ]);
+    expect(
+        pageCount(
+            await ReportPdf.bytes(twoCrews, config, [ff, second], [vehicle])),
+        2,
+        reason: 'osobna karta na każdy wóz (feature/113)');
   });
 
   test('przekazanie mienia', () async {

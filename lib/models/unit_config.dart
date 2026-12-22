@@ -60,6 +60,17 @@ class UnitConfig extends HiveObject {
   @HiveField(10, defaultValue: '')
   String extraEmails;
 
+  /// Ile egzemplarzy potwierdzenia udziału drukować (1 albo 2) — ustawienie
+  /// telefonu, jak drukarka; nie idzie na serwer. Plik do wysłania ma zawsze
+  /// jeden egzemplarz (Dawid, 22.12.2026).
+  @HiveField(11, defaultValue: 1)
+  int reportCopies;
+
+  /// Ile egzemplarzy przekazania mienia drukować — domyślnie 2: papier
+  /// dostają i odbiorca mienia, i straż.
+  @HiveField(12, defaultValue: 2)
+  int handoverCopies;
+
   UnitConfig({
     this.namePrefix = 'Ochotnicza Straż Pożarna',
     this.locality = '',
@@ -72,6 +83,8 @@ class UnitConfig extends HiveObject {
     this.unitStreet = '',
     this.pskEmail = '',
     this.extraEmails = '',
+    this.reportCopies = 1,
+    this.handoverCopies = 2,
   });
 
   String get fullName {
@@ -105,6 +118,8 @@ class UnitConfig extends HiveObject {
     String? unitStreet,
     String? pskEmail,
     String? extraEmails,
+    int? reportCopies,
+    int? handoverCopies,
   }) {
     return UnitConfig(
       namePrefix: namePrefix ?? this.namePrefix,
@@ -118,6 +133,8 @@ class UnitConfig extends HiveObject {
       unitStreet: unitStreet ?? this.unitStreet,
       pskEmail: pskEmail ?? this.pskEmail,
       extraEmails: extraEmails ?? this.extraEmails,
+      reportCopies: reportCopies ?? this.reportCopies,
+      handoverCopies: handoverCopies ?? this.handoverCopies,
     );
   }
 }

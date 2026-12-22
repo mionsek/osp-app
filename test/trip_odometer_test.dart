@@ -196,6 +196,38 @@ void main() {
     });
   });
 
+  group('TripOdometer.openingReading — karta bez przejazdów', () {
+    int? opening(List<VehicleTrip> trips, {int month = 9}) =>
+        TripOdometer.openingReading(trips,
+            vehicleId: 'v1', year: 2026, month: month);
+    final july = trip(
+        id: 'a', departure: DateTime(2026, 7, 9, 8), start: 900, end: 1000);
+    final august = trip(
+        id: 'b', departure: DateTime(2026, 8, 31, 23), start: 1000, end: 1050);
+
+    test('po ostatnim przejeździe przed miesiącem, tylko tego wozu', () {
+      final other = trip(
+          id: 'c',
+          vehicleId: 'v2',
+          departure: DateTime(2026, 8, 31, 23, 30),
+          start: 1,
+          end: 5);
+      final september = trip(
+          id: 'd', departure: DateTime(2026, 9, 1), start: 1050, end: 1100);
+      final all = [september, other, august, july];
+      expect(opening(all), 1050);
+      expect(opening(all, month: 8), 1000);
+      expect(opening(all, month: 7), isNull, reason: 'nie ma skąd wziąć');
+    });
+
+    test('ostatni przejazd bez licznika po powrocie — rubryka zostaje pusta',
+        () {
+      final open = trip(
+          id: 'e', departure: DateTime(2026, 8, 31, 23, 50), start: 1050);
+      expect(opening([july, august, open]), isNull);
+    });
+  });
+
   group('TripOdometer.distanceInMonth', () {
     test('sumuje tylko domkniete przejazdy danego pojazdu i miesiaca', () {
       final trips = [

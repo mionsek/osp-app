@@ -318,7 +318,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 10),
                 Text(
                   'Drukują się w układzie zgodnym z papierowymi formularzami '
-                  '— dwa egzemplarze A5 na kartce A4, do rozcięcia. '
+                  '— w formacie A5, po dwa na kartce A4 do rozcięcia. '
                   'Aplikacja prowadzi też ewidencję ratowników i pojazdów '
                   'oraz roczne statystyki.',
                   style: TextStyle(height: 1.5, color: Colors.grey[700]),

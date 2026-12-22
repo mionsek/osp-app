@@ -182,10 +182,12 @@ class InfoScreen extends StatelessWidget {
               const SizedBox(height: 12),
               const Text(
                 'Dokumenty powstają w układzie zgodnym z papierowymi '
-                'formularzami. Potwierdzenia drukują się po dwa identyczne '
-                'egzemplarze A5 obok siebie na kartce A4, do rozcięcia wzdłuż '
-                'przerywanej linii: jeden zostaje w jednostce, drugi trafia '
-                'do drugiej strony. Karty drogowe i karty pracy sprzętu '
+                'formularzami. Potwierdzenia mają format A5 i drukują się po '
+                'dwa na kartce A4, do rozcięcia wzdłuż przerywanej linii. '
+                'Potwierdzenie udziału to osobna karta dla każdego wozu, '
+                'a przekazanie mienia wychodzi w dwóch egzemplarzach: dla '
+                'odbiorcy i dla straży. Liczbę egzemplarzy zmienisz '
+                'w Ustawieniach → Drukowanie. Karty drogowe i karty pracy sprzętu '
                 'wyglądają jak papierowe karty gminy: karta drogowa to kartka '
                 'A4 składana na pół (druk dwustronny, obracanie wzdłuż '
                 'krótszej krawędzi), karty pracy — po dwie A5 na kartce. '
@@ -230,7 +232,7 @@ class InfoScreen extends StatelessWidget {
                 icon: Icons.fire_truck,
                 title: 'Dodaj pojazdy',
                 description:
-                    'Wprowadź pojazdy swojej jednostki (marka, model, typ, '
+                    'Wprowadź pojazdy swojej jednostki (marka, typ, rodzaj, '
                     'numer operacyjny, rejestracja). Normy zużycia paliwa '
                     'z „Danych do karty drogowej" wypełnią rozliczenie '
                     'paliwa na karcie.',

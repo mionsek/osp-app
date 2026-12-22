@@ -178,8 +178,12 @@ class EquipmentCard {
     ];
   }
 
-  /// „1 godz. 35 min", „45 min", „2 godz." — rubryka „Przepracowano godz.
-  /// i min.".
+  /// „1:35", „0:45" — okienko „Przepracowano godz. i min." na karcie ma
+  /// 16 mm, dłuższy zapis zmniejszałby się do drobnego druku.
+  static String clock(int minutes) =>
+      '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
+
+  /// „1 godz. 35 min", „45 min", „2 godz." — podsumowanie na ekranie.
   static String hoursAndMinutes(int minutes) {
     final h = minutes ~/ 60;
     final m = minutes % 60;

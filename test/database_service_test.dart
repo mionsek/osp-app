@@ -656,6 +656,8 @@ void main() {
         onboardingCompleted: true,
         btPrinterMac: 'AA:BB:CC:DD:EE:FF',
         btPrinterName: 'NETUM XL-P801',
+        reportCopies: 2,
+        handoverCopies: 1,
       ));
     }
 
@@ -687,6 +689,7 @@ void main() {
       expect(config.ownerEmail, '');
       expect(config.btPrinterMac, 'AA:BB:CC:DD:EE:FF');
       expect(config.btPrinterName, 'NETUM XL-P801');
+      expect([config.reportCopies, config.handoverCopies], [2, 1]);
       expect(db.isGettingStartedDismissed, isTrue);
 
       expect(db.getAllThreats().map((t) => t.category),
