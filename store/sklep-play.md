@@ -319,6 +319,54 @@ w gałęzi wydania (chore/100: docs/086 i docs/095) — scalić do `master`
 (czyli opublikować na stronie) w tym samym dniu, w którym paczka 1.10 idzie
 do recenzji. Adres polityki w Play bez zmian.
 
+### Wersja 1.10.1 (chore/109, 18.12.2026)
+
+Poprawki zgłoszone po 1.10, nowe Ustawienia i raport e-mailem do
+stanowiska kierowania (fix/102–feature/108). Zasady serwera wdrożone
+18.12.2026 (feature/108) — starsza 1.10 działa z nimi bez zmian.
+
+**Paczka** `Pobrane\Raporty-OSP-1.10.1-46.aab` (65,3 MB): podpis kluczem
+wydań jak 1.10.0, `pl.osp.osp_app` 1.10.1 (46), uprawnienia bez zmian.
+
+**Skryptem zamiast klikania** (chore/110): krok 1 to
+`node tool/play/play.mjs internal <paczka.aab>` (zrobione 19.12.2026),
+krok 3 to `node tool/play/play.mjs production --wydaj` (zrobione
+19.12.2026, w recenzji). Krok 2 ręcznie.
+
+**Kolejność:**
+
+1. Test wewnętrzny → Utwórz wersję → paczka `Raporty-OSP-1.10.1-46.aab`
+   (bez recenzji, po kilku minutach). Na telefonie z 1.10.0 ze Sklepu:
+   aktualizacja, dane zostają, logowanie, synchronizacja, „Wyślij” →
+   e-mail z PDF.
+2. „Zawartość aplikacji” → „Dane logowania” → pole „Inne informacje”:
+   tekst niżej (zmieniona tylko ścieżka „Usuń konto”).
+3. Produkcja → Utwórz wersję → „Dodaj z biblioteki” (ta sama paczka 46),
+   informacje o wersji (niżej) → wysłać do recenzji.
+
+„Bezpieczeństwo danych” bez zmian: adresy PSK i dodatkowych odbiorców to
+typ „Adres e-mail” (już zadeklarowany, cel „Funkcje aplikacji”); e-mail
+wysyła użytkownik ze swojego programu pocztowego.
+
+**Informacje o wersji 1.10.1** (pl-PL, 459 znaków z 500):
+
+```
+<pl-PL>
+Raport e-mailem: w Ustawieniach → Jednostka administrator wpisuje adres stanowiska kierowania (PSK/MSK) i do 5 dodatkowych odbiorców, a „Wyślij” w raporcie przygotuje e-mail z PDF.
+Ustawienia podzielone na kategorie.
+Klawiatura chowa się po wybraniu osoby z listy.
+Bez logowania można usunąć dane z telefonu i zacząć od nowa.
+Poprawki: nazwa jednostki po dołączeniu, pole „Wspólne urządzenie” przy dołączaniu, usuwanie konta obejmuje wszystkie jego jednostki.
+</pl-PL>
+```
+
+**Dane logowania (dla recenzenta)** — pole „Inne informacje”, zastępuje
+cały tekst (494 znaki z 500):
+
+```
+All features work without signing in: on the welcome screen tap "Utwórz nową jednostkę" (Create a new unit), then "Kontynuuj bez logowania (tryb offline)" (Continue without signing in) and enter any unit name and locality. To test unit sync, sign in with the account above and create a unit - the app asks to accept the data processing agreement: enter any address and name (KRS is optional) and tick the statement. Account deletion: Settings -> "Konto Google i synchronizacja" -> "Usuń konto".
+```
+
 ## 4. Test zamknięty
 
 - Testowanie → Test zamknięty → ścieżka „Closed testing - Alpha” (domyślna).

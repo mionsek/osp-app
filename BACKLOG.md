@@ -1495,6 +1495,51 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     pokazuje już nowe ścieżki Ustawień, a w Sklepie jest jeszcze 1.10 —
     do wydania 1.10.1
 
+## Wydanie 1.10.1 (chore/109, 18.12.2026)
+Dawid 18.12.2026: „przygotuj 1.10.1 i paczkę AAB do Sklepu”. Zawiera
+fix/102–feature/108 (wyżej). Numer **1.10.1+46** (w Sklepie 1.10.0 (45)).
+Kroki w Play Console, notatki o wersji i nowy tekst „Dane logowania”
+(ścieżka „Usuń konto” po feature/107) — `store/sklep-play.md`, sekcja
+„Wersja 1.10.1”. „Bezpieczeństwo danych” bez zmian: adresy PSK
+i dodatkowych odbiorców to „Adres e-mail” (już zadeklarowany, cel
+„Funkcje aplikacji”), e-mail wysyła użytkownik ze swojego programu
+pocztowego. Zasady serwera już na produkcji (feature/108).
+- [x] **Paczka `Pobrane\Raporty-OSP-1.10.1-46.aab`** (65,3 MB):
+  `pl.osp.osp_app` 1.10.1 (46), podpis kluczem wydań (SHA-256
+  `7A:BD:…:EF:09`, ten sam co w 1.10.0), `jarsigner` — zweryfikowany.
+  Uprawnienia bez zmian względem 1.10.0 (24); nowe w manifeście tylko
+  zapytanie o programy `mailto:` i `MailFileProvider` (feature/108)
+- testy: **697** (nowy: paczka w notatkach ma numer z `pubspec.yaml`,
+  notatki i tekst dla recenzenta do 500 znaków, ścieżka „Usuń konto” jak
+  w Ustawieniach — zły numer w `pubspec.yaml` test wykrywa), analiza bez
+  uwag
+- [x] **Test wewnętrzny: 1.10.1 (46) wgrane 19.12.2026** przez API (niżej)
+- [x] **Aktualizacja 1.10.0 → 1.10.1 na emulatorze (19.12.2026)** — Dawid
+  nie widział aktualizacji z testu wewnętrznego, a OSP TEST jej nie
+  sprawdza (osobne dane). Na APK 1.10.0 (45) jednostka offline, pojazd,
+  2 ratowników i wyjazd 0001/2026; na to APK 1.10.1 (46) z tego samego kodu
+  i z tym samym kluczem co AAB: wszystko zostało, nowe Ustawienia działają,
+  adres PSK zapisany na starych danych jest po ponownym uruchomieniu
+  w oknie „Wyślij”, zero awarii. Bez konta Google — logowania
+  i synchronizacji po aktualizacji emulator nie sprawdził. Instalacja APK
+  arm64 na emulatorze x86 wymaga `adb install --abi arm64-v8a`
+- [ ] Dawid: w Play Console „Dane logowania” (tekst w
+  `store/sklep-play.md`)
+- [x] **Produkcja: 1.10.1 (46) wysłane 19.12.2026** („Tak, wydaj na
+  produkcję”), pełne wdrożenie po zatwierdzeniu; w Play „w recenzji”,
+  do tego czasu w Sklepie jest 1.10.0
+- [ ] Po publikacji: sprawdzić `node tool/play/play.mjs status`, scalić
+  chore/109 i chore/110 do `master` (na „scal”)
+- [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
+  do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
+  `tool/play/play.mjs` (`status`, `internal <aab>`, `production --wydaj`),
+  konto usługi tylko z uprawnieniami do Raportów OSP, klucz poza
+  repozytorium (`~/.keys`). Numer z `pubspec.yaml`, notatki ze
+  `store/sklep-play.md`; na produkcję idzie tylko paczka, która jest już
+  w teście wewnętrznym; trwającej recenzji skrypt nie anuluje. Testy:
+  `node --test tool/play/notes.test.mjs` (4). „Dane logowania” i pozostałe
+  deklaracje nadal ręcznie — w dokumentacji API nie ma do nich dostępu
+
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane
 (osoba niebędąca przedsiębiorcą — Dawid nie prowadzi działalności; publiczny
