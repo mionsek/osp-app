@@ -318,10 +318,14 @@ i kolejność kart się zgadzają. Zrobione w feature/113 (22.12.2026), czeka na
 próby Dawida na drukarce i na scalenie; numer wersji bez zmian (1.10.1+46).
 
 #### Zrobione (feature/113)
-- [x] **Błąd: przy dużej obsadzie z potwierdzenia znikała tabela** (jest też w 1.10.1 w Sklepie). Pakiet `pdf` opuszcza bez ostrzeżenia to, co nie mieści się na stronie: z nazwą pojazdu w jednej linii brakowało dołu strony od 19 osób, a całej tabeli od 22, z nazwą w dwóch liniach — od 13 i 15. Teraz każdy wóz ma swoją kartę, a formularz, który i tak się nie mieści, jest pomniejszany do strony (`A5Forms`). Dotyczy też przekazania mienia. Sprawdzone testem dla 1–40 osób i długich opisów
-- [x] **Osobne potwierdzenie dla każdego wozu** (Dawid 22.12.2026: tak, PSP przyjmie dwie karty) — na każdej godziny i obsada tego wozu, „Lp." od 1, liczba pojazdów 1; przy dwóch i więcej wozach „karta 1 z 2" pod numerem zdarzenia. Komórka „Podmiot" scalona na całą wysokość tabeli, bo na karcie jest jeden podmiot. W aplikacji, statystykach i na serwerze dalej jeden wyjazd
+- [x] **Błąd: przy dużej obsadzie z potwierdzenia znikała tabela** (jest też w 1.10.1 w Sklepie). Pakiet `pdf` opuszcza bez ostrzeżenia to, co nie mieści się na stronie: z nazwą pojazdu w jednej linii brakowało dołu strony od 19 osób, a całej tabeli od 22, z nazwą w dwóch liniach — od 13 i 15. Teraz przy większej obsadzie wiersze są niższe, dalsze wozy idą na kolejną kartę, a formularz, który i tak się nie mieści, jest pomniejszany do strony (`A5Forms`). Dotyczy też przekazania mienia. Sprawdzone testem dla 1–40 osób i długich opisów
+- [x] **Wyjazd kilkoma wozami: jedna wspólna karta albo osobna na wóz** — wybór w Ustawieniach → „Drukowanie", domyślnie jedna karta (Dawid 22.12.2026, po rozmowie z kolegą). Dotyczy druku, e-maila i „Wyślij"; ustawienie telefonu, nie idzie na serwer. W aplikacji, statystykach i na serwerze dalej jeden wyjazd
+  - wspólna karta: „Podmiot" scalony osobno dla każdego wozu, „Lp." ciągłe, liczby pojazdów i ratowników z całej karty; w „Czasie udziału" przy każdej osobie godziny jej wozu, w nagłówku od pierwszego wyjazdu do ostatniego powrotu;
+  - litery zawsze tej samej wielkości: przy większej obsadzie wiersze są niższe, tylko tyle, ile trzeba. Na karcie mieści się 30 osób, czyli 5 pełnych wozów (29 przy długim adresie). Dalsze wozy idą na „kartę 2 z 2", zawsze całym zastępem;
+  - osobne karty: na każdej godziny i obsada jednego wozu, „Lp." od 1, liczba pojazdów 1, „karta 1 z 2" pod numerem zdarzenia
+- [x] **Kolejność osób w zastępie na karcie**: dowódca, kierowca, potem ratownicy (Dawid 22.12.2026). Tylko wydruk, układ miejsc w kreatorze bez zmian
 - [x] **Kryptonim na potwierdzeniu** — numer operacyjny pojazdu w drugiej linii pod nazwą, z listy pojazdów przy druku; bez numeru jedna linia
-- [x] **Liczba egzemplarzy**: e-mail i „Wyślij" zawsze jeden, strona A5 na wóz (także przekazanie mienia); druk 1 / 2 w Ustawieniach → „Drukowanie" (dawniej „Drukarka Bluetooth"), osobno wyjazd (domyślnie 1) i przekazanie mienia (domyślnie 2). Ustawienie telefonu, nie idzie na serwer
+- [x] **Liczba egzemplarzy**: e-mail i „Wyślij" zawsze jeden, strony A5 (także przekazanie mienia); druk 1 / 2 w Ustawieniach → „Drukowanie" (dawniej „Drukarka Bluetooth"), osobno wyjazd (domyślnie 1) i przekazanie mienia (domyślnie 2). Ustawienie telefonu, nie idzie na serwer
   - druk systemowy: po dwie karty na A4 poziomo, ostatnia bez pary na lewej połowie; Bluetooth: tak samo, a ostatnia bez pary na stronie A5
 - [x] **Norma autopompy w litrach na minutę** w formularzu pojazdu; w bazie dalej na godzinę, przeliczana tylko po zmianie pola. Na karcie zawsze dwa miejsca po przecinku („0,30L/MIN")
 - [x] **Sprzęt: osobne pole „Rodzaj"** na kartę pracy, nazwa zostaje do rozróżniania w aplikacji; puste — karta wpisuje nazwę jak dotąd. Telefon, który pobrał sprzęt starszą wersją, po aktualizacji pobiera listę sprzętu jeszcze raz, żeby pole do niego dotarło
@@ -329,22 +333,14 @@ próby Dawida na drukarce i na scalenie; numer wersji bez zmian (1.10.1+46).
 - [x] **Drobiazgi na kartach** — karta drogowa: „Przepracowano godz.", „l/m - c", „Ogółem", „razem" i „Zużyto paliwa" bez zbędnych kratek; karta sprzętu: czas „1:30", linia cięcia między kartami, „Jednostka" zwykłą czcionką. PDF i Excel obejrzane
 - [x] **Stan licznika na karcie wozu bez przejazdów** — z ostatniego wcześniejszego przejazdu, w pierwszym wierszu pod „Odjazdy"; bez licznika po powrocie rubryka zostaje pusta. Przy wyborze miesiąca zawsze jest też poprzedni, bo kartę drukuje się po jego zakończeniu
 - [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
-- [x] Testy: 723 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
+- [x] Testy: 728 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
-#### Do decyzji: jedna wspólna karta albo osobne (Dawid, 22.12.2026, po rozmowie z kolegą)
-Zbadane na próbnych wydrukach, kod nieruszony.
-- [ ] **Ustawienie „jedna karta wyjazdu / osobna karta na wóz"** w Ustawieniach → Drukowanie; dotyczy druku, e-maila i „Wyślij". Domyślnie jedna karta (Dawid 22.12.2026: tak)
-  - na wspólnej karcie „Podmiot" scalony osobno dla każdego wozu, „Lp." ciągłe, liczby pojazdów i ratowników z całej akcji;
-  - **bez zmniejszania liter**: przy dzisiejszych wierszach (6,4 mm) mieści się 18 osób, czyli 3 pełne wozy (17 przy długim adresie); przy niższych (4,2 mm), z tą samą czcionką, 30 osób, czyli 5 pełnych wozów (29 przy długim adresie). Zwężać wiersze tylko tyle, ile trzeba;
-  - gdy i to nie wystarczy: następna karta „karta 2 z 2", dzielona zawsze między wozami, nigdy w środku zastępu. Nie druga strona kartki — NETUM nie drukuje dwustronnie, a tył łatwo przeoczyć;
-  - różne godziny: kolumna „Czas udziału" ma przy każdej osobie godziny jej wozu, nagłówek „w godzinach" — od pierwszego wyjazdu do ostatniego powrotu. „Uwagi" zostają wolne;
-  - uważać na zastęp z jedną osobą: nazwa i numer operacyjny to dwie linie, więc jego wiersz musi być wyższy
-- [ ] **Wóz naszego dowódcy pierwszy na karcie** (na wspólnej u góry, przy osobnych — karta 1). Dziś kolejność to kolejność zaznaczania wozów w kroku 1, nigdzie niepokazana. Aplikacja sama nie rozpozna wozu: konto telefonu nie jest połączone z ratownikiem z listy. Propozycja: numer przy zaznaczonym wozie (tylko w aplikacji, nie na wydruku) i „Przenieś na górę" w podsumowaniu — wyjaśnione Dawidowi, czeka na potwierdzenie. Przy okazji: odznaczenie i ponowne zaznaczenie wozu nie zmienia dziś kolejności na wydruku
-- [ ] **Kolejność osób w zastępie na karcie**: dowódca, kierowca, potem ratownicy (Dawid 22.12.2026: tak; dziś pierwszy jest kierowca). Tylko wydruk, układ miejsc w kreatorze bez zmian
+#### Do decyzji: kolejność wozów na karcie (Dawid pyta kolegów, 22.12.2026)
+- [ ] **Wóz naszego dowódcy pierwszy na karcie** (na wspólnej u góry, przy osobnych — karta 1). **Nie wdrażać przed odpowiedzią kolegów.** Dziś kolejność to kolejność zaznaczania wozów w kroku 1, nigdzie niepokazana. Aplikacja sama nie rozpozna wozu: konto telefonu nie jest połączone z ratownikiem z listy. Propozycja: numer przy zaznaczonym wozie (tylko w aplikacji, nie na wydruku) i „Przenieś na górę" w podsumowaniu. Przy okazji: odznaczenie i ponowne zaznaczenie wozu nie zmienia dziś kolejności na wydruku
 
 #### Do sprawdzenia na drukarce (Dawid)
 - [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
-- [ ] NETUM: wyjazd dwoma wozami, 1 i 2 egzemplarze; przekazanie mienia, 2 egzemplarze
+- [ ] NETUM: wyjazd dwoma wozami na jednej karcie, 1 i 2 egzemplarze (czytelność, godziny przy osobach); to samo z „Osobne karty"; przekazanie mienia, 2 egzemplarze
 - [ ] Zwykła drukarka: wyjazd jednym wozem, 1 egzemplarz — karta na lewej połowie A4
 - [ ] Karta pracy sprzętu dwustronnie — czy linia cięcia wypada między kartami
 - [ ] Po wydaniu: wszyscy w jednostce powinni zaktualizować aplikację. Wersja 1.10.1 i starsze przy edycji urządzenia zgubią jego „Rodzaj", bo zapisują cały rekord
