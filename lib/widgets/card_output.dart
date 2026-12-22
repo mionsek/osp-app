@@ -13,6 +13,7 @@ import '../services/equipment_card.dart';
 import '../services/equipment_card_sheet.dart';
 import '../services/file_share.dart';
 import '../services/trip_card.dart';
+import '../services/trip_odometer.dart';
 import '../services/xlsx_writer.dart';
 import 'bluetooth_printer_picker.dart';
 
@@ -23,7 +24,7 @@ enum CardOutput {
   system,
   bluetooth,
 
-  /// Bluetooth z wyborem drukarki — przytrzymanie przycisku „Bluetooth".
+  /// Bluetooth z wyborem drukarki — przytrzymanie „Drukuj Bluetooth".
   bluetoothOtherPrinter,
   share,
   excel;
@@ -43,6 +44,12 @@ List<CardPage> vehicleCard(WidgetRef ref, Vehicle vehicle, int year, int month) 
       month: month,
       equipment: ref.read(equipmentProvider),
       reportOf: ref.read(databaseServiceProvider).getReport,
+      openingOdometer: TripOdometer.openingReading(
+        ref.read(vehicleTripsProvider),
+        vehicleId: vehicle.id,
+        year: year,
+        month: month,
+      ),
     );
 
 /// Karty pracy urządzeń za miesiąc — po dwie na kartce.

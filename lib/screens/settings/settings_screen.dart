@@ -14,6 +14,7 @@ import '../../services/sync_service.dart'
 import '../../widgets/app_update_banner.dart';
 import '../../widgets/admin_only_notice.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
+import '../../widgets/copies_setting.dart';
 import '../../widgets/delete_account_dialog.dart';
 import '../../widgets/dpa_dialog.dart';
 import '../../widgets/shared_account_guide.dart';
@@ -41,9 +42,9 @@ class SettingsScreen extends ConsumerWidget {
     final email = s.userEmail ?? '';
     final name = config.fullName.trim();
     final printer = (config.btPrinterMac ?? '').isEmpty
-        ? 'Nie wybrano'
+        ? 'nie wybrano'
         : (config.btPrinterName ?? '').isEmpty
-            ? 'Wybrana'
+            ? 'wybrana'
             : config.btPrinterName!;
     // Z uprawnień jednostki, a nie z pola zapisanego przy pierwszym
     // uruchomieniu — inaczej osoba, której administrator nadał uprawnienia,
@@ -105,8 +106,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             _CategoryTile(
               icon: Icons.print_outlined,
-              title: 'Drukarka Bluetooth',
-              subtitle: printer,
+              title: 'Drukowanie',
+              subtitle: 'Liczba egzemplarzy, drukarka Bluetooth: $printer',
               location: '/settings/printer',
             ),
             FutureBuilder<PackageInfo>(
@@ -200,13 +201,22 @@ class MembersSettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Ustawienia → Drukarka Bluetooth.
+/// Ustawienia → Drukowanie: liczba egzemplarzy i drukarka Bluetooth.
 class PrinterSettingsScreen extends StatelessWidget {
   const PrinterSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) => _SettingsPage(
-      title: 'Drukarka Bluetooth', child: _BluetoothPrinterSection());
+        title: 'Drukowanie',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CopiesSetting(),
+            const Divider(height: 40),
+            _BluetoothPrinterSection(),
+          ],
+        ),
+      );
 }
 
 /// Ustawienia → Jednostka: nazwa i adres na wydruki, kod zaproszenia
@@ -1246,8 +1256,12 @@ class _BluetoothPrinterSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            Text('Drukarka Bluetooth',
+                style: Theme.of(context).textTheme.titleMedium),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
@@ -1264,7 +1278,7 @@ class _BluetoothPrinterSectionState
           'Dla drukarek termicznych (np. NETUM), których Android nie widzi '
           'jako zwykłej drukarki. Nową drukarkę sparujesz tutaj: '
           '„Wybierz drukarkę" → „Wyszukaj i sparuj nową drukarkę". '
-          'Przy samym druku przytrzymaj „Bluetooth", żeby wybrać inną.',
+          'Przy samym druku przytrzymaj „Drukuj Bluetooth", żeby wybrać inną.',
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         const SizedBox(height: 12),

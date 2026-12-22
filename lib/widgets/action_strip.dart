@@ -5,15 +5,20 @@ import '../core/theme/osp_theme.dart';
 /// Przycisk paska akcji: ikona z podpisem.
 class StripAction {
   final IconData icon;
+
+  /// Mały znaczek w rogu ikony — czym się drukuje.
+  final IconData? badge;
+
+  /// Podpis; „\n" dzieli go na dwie linie.
   final String label;
 
-  /// Dłuższy opis po przytrzymaniu, np. „Drukuj (2 egzemplarze)".
+  /// Dłuższy opis po przytrzymaniu, np. „Drukuj (1 egzemplarz)".
   final String? tooltip;
 
   /// `null` — przycisk wyszarzony (np. statystyki pustego roku).
   final VoidCallback? onPressed;
 
-  /// Przytrzymanie — np. „Bluetooth" otwiera wtedy wybór drukarki. Bez tego
+  /// Przytrzymanie — „Drukuj Bluetooth" otwiera wtedy wybór drukarki. Bez tego
   /// przytrzymanie pokazuje [tooltip].
   final VoidCallback? onLongPress;
 
@@ -27,7 +32,27 @@ class StripAction {
     required this.onPressed,
     this.onLongPress,
     this.danger = false,
-  });
+  }) : badge = null;
+
+  /// Okno druku Androida. „Wi-Fi", bo tak łączą się domowe drukarki —
+  /// Android pokaże też inne, np. na kablu.
+  const StripAction.print({this.tooltip, required this.onPressed})
+      : icon = Icons.print,
+        badge = Icons.wifi,
+        label = 'Drukuj\nWi-Fi',
+        onLongPress = null,
+        danger = false;
+
+  /// Przenośna drukarka Bluetooth. Sam napis „Bluetooth" nie mówił, że to
+  /// też drukowanie (Dawid, 22.12.2026).
+  const StripAction.printBluetooth({
+    this.tooltip,
+    required this.onPressed,
+    required this.onLongPress,
+  })  : icon = Icons.print,
+        badge = Icons.bluetooth,
+        label = 'Drukuj\nBluetooth',
+        danger = false;
 }
 
 /// Jasny pasek akcji pod czerwonym paskiem tytułu — `AppBar.bottom`.
@@ -39,16 +64,17 @@ class StripAction {
 /// tutaj, w tym samym miejscu na każdym ekranie, z podpisem pod ikoną
 /// i bez przewijania.
 ///
-/// Kolejność stała: Drukuj, Bluetooth, Wyślij (na kartach: Wyślij PDF
+/// Kolejność stała: Drukuj Wi-Fi, Drukuj Bluetooth, Wyślij (na kartach: Wyślij PDF
 /// i Wyślij Excel — Dawid, 18.11.2026: ma być jednolicie), potem Edytuj i Usuń.
 class ActionStrip extends StatelessWidget implements PreferredSizeWidget {
   final List<StripAction> actions;
   const ActionStrip(this.actions, {super.key});
 
-  static const double height = 58;
+  /// Wyższy, gdy któryś podpis ma dwie linie.
+  double get height => actions.any((a) => a.label.contains('\n')) ? 72 : 58;
 
   @override
-  Size get preferredSize => const Size.fromHeight(height);
+  Size get preferredSize => Size.fromHeight(height);
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +88,7 @@ class ActionStrip extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Limit szerokości tylko przy kilku przyciskach — samotny
             // „Rozruch kontrolny" ucinał się do „Rozruch kontr…".
@@ -126,21 +153,42 @@ class _StripButton extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 60),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(action.icon, size: 24, color: color),
-              const SizedBox(height: 3),
-              Text(
-                action.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: color,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(action.icon, size: 24, color: color),
+                  if (action.badge != null)
+                    Positioned(
+                      right: -9,
+                      bottom: -5,
+                      child: _Badge(action.badge!,
+                          color: enabled ? OspTheme.info : color),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              // Przy powiększonej czcionce telefonu podpis się zmniejsza,
+              // zamiast ucinać.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  widthFactor: 1,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      action.label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.15,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -157,4 +205,22 @@ class _StripButton extends StatelessWidget {
       child: button,
     );
   }
+}
+
+class _Badge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _Badge(this.icon, {required this.color});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 17,
+        height: 17,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: OspTheme.surface, width: 1.5),
+        ),
+        child: Icon(icon, size: 11, color: Colors.white),
+      );
 }

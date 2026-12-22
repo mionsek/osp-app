@@ -157,6 +157,10 @@ void main() {
     expect(EquipmentCard.hoursAndMinutes(45), '45 min');
     expect(EquipmentCard.hoursAndMinutes(120), '2 godz.');
     expect(EquipmentCard.hoursAndMinutes(95), '1 godz. 35 min');
+    // Na karcie krócej — okienko ma 16 mm.
+    expect(EquipmentCard.clock(95), '1:35');
+    expect(EquipmentCard.clock(45), '0:45');
+    expect(EquipmentCard.clock(605), '10:05');
   });
 
   test('kolumna rozliczenia: benzyna i mieszanka — ET, olej napędowy — ON',

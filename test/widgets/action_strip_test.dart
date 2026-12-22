@@ -12,6 +12,7 @@ import 'package:osp_app/screens/statistics/statistics_screen.dart';
 import 'package:osp_app/screens/trips/trip_form_screen.dart';
 import 'package:osp_app/screens/trips/trips_list_screen.dart';
 import 'package:osp_app/services/database_service.dart';
+import 'package:osp_app/widgets/action_strip.dart';
 
 import '../helpers/test_app.dart';
 
@@ -26,6 +27,8 @@ void main() {
   late Directory tempDir;
   late DatabaseService db;
   final year = DateTime.now().year;
+
+  const wifi = 'Drukuj\nWi-Fi', bluetooth = 'Drukuj\nBluetooth';
 
   setUp(() async {
     tempDir = await setUpTestHive();
@@ -95,10 +98,10 @@ void main() {
           of: inBar(label), matching: find.byType(InkWell)))
       .onLongPress != null;
 
-  /// Tylko „Bluetooth" ma przytrzymanie — reszta pokazuje opis przycisku.
+  /// Tylko „Drukuj Bluetooth" ma przytrzymanie — reszta pokazuje opis przycisku.
   void expectBluetoothLongPressOnly(WidgetTester tester, List<String> labels) {
     for (final label in labels) {
-      expect(longPress(tester, label), label == 'Bluetooth', reason: label);
+      expect(longPress(tester, label), label == bluetooth, reason: label);
     }
   }
 
@@ -129,21 +132,91 @@ void main() {
         createdBy: 'wojtek@gmail.com',
       );
 
+  group('przyciski druku (Dawid, 22.12.2026)', () {
+    Future<void> strip(WidgetTester tester,
+        {double textScale = 1, VoidCallback? onPressed}) async {
+      tester.view.physicalSize = const Size(360, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+              size: const Size(360, 700),
+              textScaler: TextScaler.linear(textScale)),
+          child: Scaffold(
+            appBar: AppBar(
+              bottom: ActionStrip([
+                StripAction.print(onPressed: onPressed),
+                StripAction.printBluetooth(
+                    onPressed: onPressed, onLongPress: onPressed),
+                StripAction(
+                    icon: Icons.share, label: 'Wyślij', onPressed: onPressed),
+                StripAction(
+                    icon: Icons.edit, label: 'Edytuj', onPressed: onPressed),
+                StripAction(
+                    icon: Icons.delete, label: 'Usuń', onPressed: onPressed),
+              ]),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    testWidgets('oba to drukarka: ze znaczkiem Wi-Fi i ze znaczkiem Bluetooth',
+        (tester) async {
+      await strip(tester, onPressed: () {});
+      for (final (label, badge) in [
+        (wifi, Icons.wifi),
+        (bluetooth, Icons.bluetooth),
+      ]) {
+        final button =
+            find.ancestor(of: find.text(label), matching: find.byType(InkWell));
+        for (final icon in [Icons.print, badge]) {
+          expect(find.descendant(of: button, matching: find.byIcon(icon)),
+              findsOneWidget,
+              reason: '$label: $icon');
+        }
+      }
+    });
+
+    testWidgets('mieszczą się na wąskim telefonie, także z dużą czcionką, '
+        'a ikony są w jednej linii', (tester) async {
+      for (final textScale in [1.0, 1.3, 2.0]) {
+        await strip(tester, textScale: textScale, onPressed: () {});
+        expect(tester.takeException(), isNull, reason: 'czcionka $textScale');
+        final bar = tester.getRect(find.byType(ActionStrip));
+        for (final label in [wifi, bluetooth, 'Wyślij', 'Edytuj', 'Usuń']) {
+          final button = tester.getRect(find.ancestor(
+              of: find.text(label), matching: find.byType(InkWell)));
+          final text = tester.getRect(find.text(label));
+          expect(button.expandToInclude(text), button,
+              reason: '$label, czcionka $textScale');
+          expect(bar.expandToInclude(button), bar, reason: label);
+        }
+        final tops = {
+          for (final icon in [Icons.print, Icons.share, Icons.delete])
+            tester.getTopLeft(find.byIcon(icon).first).dy,
+        };
+        expect(tops, hasLength(1));
+      }
+    });
+  });
+
   group('wyjazd', () {
-    testWidgets('autor: Drukuj, Bluetooth, Wyślij, Edytuj, Usuń — pod '
+    testWidgets('autor: Drukuj Wi-Fi, Drukuj Bluetooth, Wyślij, Edytuj, Usuń — pod '
         'tytułem, z podpisami', (tester) async {
       await pump(tester, const ReportDetailScreen(reportId: 'r1'),
           seed: () => db.reportsBox.put('r1', report()));
 
-      for (final label in ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']) {
+      for (final label in [wifi, bluetooth, 'Wyślij', 'Edytuj', 'Usuń']) {
         expect(inBar(label), findsOneWidget, reason: label);
       }
       expect(barIconButtons(tester), 1, reason: 'na czerwonym pasku sam domek');
-      expect(find.text('Drukuj (2 egzemplarze)'), findsNothing,
+      expect(find.text('Drukuj (1 egzemplarz)'), findsNothing,
           reason: 'druk nie dubluje się na dole treści');
-      expect(find.byTooltip('Drukuj (2 egzemplarze)'), findsOneWidget);
+      expect(find.byTooltip('Drukuj (1 egzemplarz)'), findsOneWidget);
       expectBluetoothLongPressOnly(
-          tester, ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']);
+          tester, [wifi, bluetooth, 'Wyślij', 'Edytuj', 'Usuń']);
     });
 
     testWidgets('kolega: drukuje i wysyła, ale bez Edytuj i Usuń',
@@ -151,7 +224,7 @@ void main() {
       await pump(tester, const ReportDetailScreen(reportId: 'r1'),
           state: colleague, seed: () => db.reportsBox.put('r1', report()));
 
-      expect(inBar('Drukuj'), findsOneWidget);
+      expect(inBar(wifi), findsOneWidget);
       expect(inBar('Wyślij'), findsOneWidget);
       expect(inBar('Edytuj'), findsNothing);
       expect(inBar('Usuń'), findsNothing);
@@ -163,20 +236,21 @@ void main() {
         seed: () => db.addHandover(handover()));
 
     expect(inBar('Przekazanie mienia'), findsOneWidget);
-    for (final label in ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']) {
+    for (final label in [wifi, bluetooth, 'Wyślij', 'Edytuj', 'Usuń']) {
       expect(inBar(label), findsOneWidget, reason: label);
     }
     expect(barIconButtons(tester), 1);
+    expect(find.byTooltip('Drukuj (2 egzemplarze)'), findsOneWidget);
     expect(find.text('Udostępnij / Wyślij'), findsNothing);
     expectBluetoothLongPressOnly(
-        tester, ['Drukuj', 'Bluetooth', 'Wyślij', 'Edytuj', 'Usuń']);
+        tester, [wifi, bluetooth, 'Wyślij', 'Edytuj', 'Usuń']);
   });
 
   testWidgets('statystyki pustego roku: przyciski na miejscu, wyszarzone — '
       'i jest Bluetooth', (tester) async {
     await pump(tester, const StatisticsScreen());
 
-    for (final label in ['Drukuj', 'Bluetooth', 'Wyślij']) {
+    for (final label in [wifi, bluetooth, 'Wyślij']) {
       expect(inBar(label), findsOneWidget, reason: label);
       expect(enabled(tester, label), isFalse, reason: label);
       expect(longPress(tester, label), isFalse, reason: label);
@@ -188,9 +262,9 @@ void main() {
     await pump(tester, const StatisticsScreen(),
         seed: () => db.reportsBox.put('r1', report()));
 
-    expect(enabled(tester, 'Drukuj'), isTrue);
-    expect(enabled(tester, 'Bluetooth'), isTrue);
-    expectBluetoothLongPressOnly(tester, ['Drukuj', 'Bluetooth', 'Wyślij']);
+    expect(enabled(tester, wifi), isTrue);
+    expect(enabled(tester, bluetooth), isTrue);
+    expectBluetoothLongPressOnly(tester, [wifi, bluetooth, 'Wyślij']);
   });
 
   group('ewidencja przejazdów', () {
@@ -204,14 +278,14 @@ void main() {
       await pump(tester, const TripsListScreen());
 
       expect(inBar('Ewidencja przejazdów'), findsOneWidget);
-      for (final label in ['Drukuj', 'Bluetooth', 'Wyślij PDF', 'Wyślij Excel']) {
+      for (final label in [wifi, bluetooth, 'Wyślij PDF', 'Wyślij Excel']) {
         expect(inBar(label), findsOneWidget, reason: label);
       }
       expect(barIconButtons(tester), 1);
       expect(find.byTooltip('Wyślij karty w Excelu — do poprawienia '
           'na komputerze'), findsOneWidget);
       expectBluetoothLongPressOnly(
-          tester, ['Drukuj', 'Bluetooth', 'Wyślij PDF', 'Wyślij Excel']);
+          tester, [wifi, bluetooth, 'Wyślij PDF', 'Wyślij Excel']);
     });
 
     testWidgets('druk pyta: wszystkie karty miesiąca (domyślnie) czy jedna',
@@ -226,7 +300,7 @@ void main() {
       });
       await pump(tester, const TripsListScreen());
 
-      await tester.tap(inBar('Drukuj'));
+      await tester.tap(inBar(wifi));
       await tester.pumpAndSettle();
       expect(find.textContaining('Wszystkie karty'), findsOneWidget);
       expect(find.text('Karty drogowe: 1, karty pracy sprzętu: 2'),

@@ -7,19 +7,15 @@ typedef CardMonth = ({int year, int month});
 
 /// Wybór miesiąca karty z listy miesięcy, w których coś jest wpisane.
 ///
-/// Bieżący miesiąc jest na liście zawsze, nawet gdy jeszcze pusty — bez
-/// tego nie dałoby się wrócić do „teraz" po zajrzeniu do archiwum.
+/// Bieżący i poprzedni miesiąc są na liście zawsze, nawet puste: do „teraz"
+/// trzeba móc wrócić z archiwum, a kartę drukuje się zwykle po zakończeniu
+/// miesiąca — także tę bez przejazdów (feature/113).
 Future<CardMonth?> pickCardMonth(
   BuildContext context, {
   required List<CardMonth> months,
   required CardMonth selected,
 }) {
-  final now = DateTime.now();
-  final options = <CardMonth>[
-    if (!months.any((m) => m.year == now.year && m.month == now.month))
-      (year: now.year, month: now.month),
-    ...months,
-  ];
+  final options = monthOptions(months, DateTime.now());
 
   return showModalBottomSheet<CardMonth>(
     context: context,
@@ -42,4 +38,16 @@ Future<CardMonth?> pickCardMonth(
       ),
     ),
   );
+}
+
+/// Miesiące do wyboru, od najnowszego.
+@visibleForTesting
+List<CardMonth> monthOptions(List<CardMonth> months, DateTime now) {
+  final previous = DateTime(now.year, now.month - 1);
+  return {
+    ...months,
+    (year: now.year, month: now.month),
+    (year: previous.year, month: previous.month),
+  }.toList()
+    ..sort((a, b) => (b.year * 12 + b.month).compareTo(a.year * 12 + a.month));
 }

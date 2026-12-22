@@ -26,17 +26,13 @@ class StatisticsScreen extends ConsumerWidget {
         actions: const [HomeButton()],
         // Rok bez wyjazdów — przyciski zostają na miejscu, tylko wyszarzone.
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
+          StripAction.print(
             tooltip: 'Drukuj statystyki',
             onPressed: empty
                 ? null
                 : () => StatsPdf.generateAndPrint(stats, config),
           ),
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: bluetoothTooltip(config),
             // Statystyki są w pionie, jak karta pracy — bez obrotu.
             onPressed: empty

@@ -26,6 +26,20 @@ class CrewTimes {
           ),
       };
 
+  /// Zastępy [report] od najwcześniejszego wyjazdu — tak idą na kartę
+  /// (Dawid, 22.12.2026). Przy tej samej godzinie zostaje kolejność
+  /// zaznaczania wozów w kreatorze.
+  static List<CrewAssignment> byDeparture(Report report) {
+    final crews = report.crewAssignments.indexed.toList()
+      ..sort((a, b) {
+        final time =
+            report.departureOf(a.$2).compareTo(report.departureOf(b.$2));
+        // List.sort nie gwarantuje kolejności równych elementów.
+        return time != 0 ? time : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, crew) in crews) crew];
+  }
+
   /// Zapisuje w [report] godziny zastępów [times] (klucz — pojazd).
   ///
   /// Raport dostaje wyjazd pierwszego i powrót ostatniego zastępu, a zastęp

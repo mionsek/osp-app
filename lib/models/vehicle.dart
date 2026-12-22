@@ -23,12 +23,12 @@ class Vehicle extends HiveObject {
   @HiveField(3, defaultValue: '')
   String make;
 
-  /// Model, np. „L200" (na starych drukach rubryka „Typ").
+  /// Model, np. „TGM 320" — na karcie drogowej rubryka „Typ".
   @HiveField(4, defaultValue: '')
   String model;
 
-  /// Typ pojazdu w nomenklaturze pożarniczej, np. „GCBA", „SLRt" (na starych
-  /// drukach rubryka „Rodzaj"). Pole nazywa się `kind` od pierwszej wersji —
+  /// Typ pojazdu w nomenklaturze pożarniczej, np. „GCBA 5/42" — na karcie
+  /// drogowej rubryka „Rodzaj". Pole nazywa się `kind` od pierwszej wersji —
   /// zmiana nazwy zmieniłaby format danych jednostki.
   @HiveField(5, defaultValue: '')
   String kind;
@@ -37,7 +37,8 @@ class Vehicle extends HiveObject {
   @HiveField(6, defaultValue: '')
   String plate;
 
-  /// Numer operacyjny nadany przez KP PSP.
+  /// Numer operacyjny (kryptonim) nadany przez KP PSP, np. „559[G]46" — na
+  /// karcie drogowej i na potwierdzeniu udziału pod nazwą pojazdu.
   @HiveField(7, defaultValue: '')
   String operationalNumber;
 
@@ -86,6 +87,18 @@ class Vehicle extends HiveObject {
 
   @override
   String toString() => '$name ($seats miejsc)';
+
+  /// Norma autopompy tak, jak zapisuje ją karta drogowa: w litrach na
+  /// minutę. W bazie zostaje [pumpFuelPerHour] — starsze wersje aplikacji
+  /// czytają to samo pole.
+  double? get pumpFuelPerMinute =>
+      pumpFuelPerHour == null ? null : pumpFuelPerHour! / 60;
+
+  /// Litry na minutę (0,38) na litry na godzinę (22,8), bez ogona z dzielenia
+  /// binarnego (0,26 × 60 = 15,600000000000001).
+  static double? perHour(double? perMinute) => perMinute == null
+      ? null
+      : double.parse((perMinute * 60).toStringAsFixed(4));
 
   /// Czy pojazd ma uzupełnione dane potrzebne w nagłówku karty drogowej.
   ///

@@ -1535,6 +1535,11 @@ class SyncService {
       for (final e in (json['since'] as Map).entries) {
         _since[e.key as String] = (e.value as num).toInt();
       }
+      // Pamięć z wersji, która nie znała „Rodzaju" sprzętu, mogła go pominąć
+      // przy pobieraniu — raz czytamy cały sprzęt od nowa (feature/113).
+      if (json['equipmentKind'] != true) {
+        _since.remove(_collections[SyncKind.equipment]!);
+      }
     } catch (e) {
       debugPrint('Pamięć serwera pominięta: $e');
       _onServer.clear();
@@ -1552,6 +1557,7 @@ class SyncService {
         },
         'refused': _refused,
         'since': _since,
+        'equipmentKind': true,
       }));
 
   /// Skrót niezależny od kolejności kluczy — serwer nie musi oddać pól
@@ -1891,9 +1897,19 @@ class SyncService {
       return canonical; // usunięcie tutaj jest nowsze
     }
 
+    // Ta sama wersja, ale pobrana kiedyś aplikacją bez „Rodzaju" sprzętu.
+    final kindMissedHere = kind == SyncKind.equipment &&
+        exists &&
+        remoteAt != null &&
+        localAt != null &&
+        remoteAt.isAtSameMomentAs(localAt) &&
+        canonical['kind'] != null &&
+        _db.getEquipment(id)!.kind.isEmpty;
+
     // Wpis bez stempla po obu stronach: bierzemy serwer. Ze stemplem
     // wygrywa nowszy.
     final takeRemote = !exists ||
+        kindMissedHere ||
         (remoteAt == null && localAt == null) ||
         (remoteAt != null && (localAt == null || remoteAt.isAfter(localAt)));
     if (takeRemote) {

@@ -145,7 +145,7 @@ void main() {
     expect(find.text('Brak pracy w tym miesiącu'), findsOneWidget);
   });
 
-  testWidgets('„Bluetooth" na karcie urządzenia: przytrzymanie wybiera '
+  testWidgets('„Drukuj Bluetooth" na karcie urządzenia: przytrzymanie wybiera '
       'drukarkę (feature/060)', (tester) async {
     await seed(tester, equipment: [saw()]);
     await tester.pumpWidget(app(const EquipmentCardScreen(equipmentId: 'e-saw')));
@@ -153,7 +153,8 @@ void main() {
 
     final button = tester.widget<InkWell>(find.ancestor(
         of: find.descendant(
-            of: find.byType(AppBar), matching: find.text('Bluetooth')),
+            of: find.byType(AppBar),
+            matching: find.text('Drukuj\nBluetooth')),
         matching: find.byType(InkWell)));
     expect(button.onLongPress, isNotNull);
   });

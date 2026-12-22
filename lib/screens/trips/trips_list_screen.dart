@@ -61,15 +61,11 @@ class _TripsListScreenState extends ConsumerState<TripsListScreen> {
         bottom: vehicles.isEmpty
             ? null
             : ActionStrip([
-                StripAction(
-                  icon: Icons.print,
-                  label: 'Drukuj',
+                StripAction.print(
                   tooltip: 'Drukuj karty',
                   onPressed: () => _printCard(vehicles, CardOutput.system),
                 ),
-                StripAction(
-                  icon: Icons.bluetooth,
-                  label: 'Bluetooth',
+                StripAction.printBluetooth(
                   tooltip: 'Drukuj na drukarce Bluetooth',
                   onPressed: () => _printCard(vehicles, CardOutput.bluetooth),
                   onLongPress: () =>

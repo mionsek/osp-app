@@ -236,6 +236,37 @@ void main() {
     expect(pages['en'], isNot(contains('name and role of')));
   });
 
+  test('wydanie 1.10.1 w Play: paczka z numerem z pubspec, teksty w limicie '
+      '500 znaków, „Usuń konto” pod nową ścieżką Ustawień (chore/109)', () {
+    final version = RegExp(r'^version: (\S+)\+(\d+)', multiLine: true)
+        .firstMatch(read('pubspec.yaml'))!;
+    final store = read('store/sklep-play.md');
+    final start = store.indexOf('### Wersja 1.10.1');
+    expect(start, greaterThan(0));
+    final section = store.substring(start, store.indexOf('## 4.', start));
+    expect(section,
+        contains('Raporty-OSP-${version[1]}-${version[2]}.aab'),
+        reason: 'notatki opisują paczkę o numerze z pubspec.yaml');
+
+    final blocks = RegExp(r'```\r?\n([\s\S]*?)\r?\n```')
+        .allMatches(section)
+        .map((m) => m[1]!)
+        .toList();
+    expect(blocks, hasLength(2));
+    final notes = blocks[0]
+        .replaceAll(RegExp(r'</?pl-PL>'), '')
+        .trim();
+    expect(notes.length, lessThanOrEqualTo(500), reason: 'limit Play');
+    expect(notes, contains('PSK'));
+    final reviewer = blocks[1].trim();
+    expect(reviewer.length, lessThanOrEqualTo(500), reason: 'limit Play');
+    expect(reviewer,
+        contains('Settings -> "Konto Google i synchronizacja" -> "Usuń konto"'));
+    expect(read('lib/screens/settings/settings_screen.dart'),
+        contains("title: 'Konto Google i synchronizacja'"),
+        reason: 'recenzent szuka tej pozycji w Ustawieniach');
+  });
+
   test('strona główna prowadzi do Sklepu Play — ten sam adres co przycisk '
       '„Zaktualizuj” w aplikacji (chore/101)', () {
     expect(pages['index'], contains('href="$kPlayStoreUrl"'));

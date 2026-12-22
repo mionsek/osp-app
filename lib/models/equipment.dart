@@ -70,6 +70,12 @@ class Equipment extends HiveObject {
   @HiveField(9, defaultValue: '')
   String brand;
 
+  /// Rubryka „Rodzaj" karty pracy, np. „Piła łańcuchowa". [name] służy tylko
+  /// do odróżniania urządzeń na listach („Pilarka 1", „Pilarka z GBA") —
+  /// Dawid, 22.12.2026. Aplikacja 1.10.1 i starsza gubi to pole przy edycji.
+  @HiveField(10, defaultValue: '')
+  String kind;
+
   Equipment({
     required this.id,
     required this.name,
@@ -81,11 +87,16 @@ class Equipment extends HiveObject {
     this.serialNumber = '',
     this.updatedAt,
     this.brand = '',
+    this.kind = '',
   });
 
   /// Czy sprzęt ma własną miesięczną kartę pracy — każde urządzenie
   /// z własnym silnikiem (Dering, listopad 2026).
   bool get hasWorkCard => !poweredByVehicle;
+
+  /// „Rodzaj" na karcie pracy — bez wpisanego rodzaju nazwa z listy, jak
+  /// przed wprowadzeniem [kind].
+  String get cardKind => kind.trim().isEmpty ? name : kind.trim();
 
   /// Kolumna rozliczenia karty pracy: „ET" (benzyna, mieszanka) albo „ON";
   /// `null`, gdy rodzaj paliwa nie jest wpisany.

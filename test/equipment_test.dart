@@ -108,11 +108,21 @@ void main() {
         fuelPerHour: 1.2,
         model: 'Honda EU 22i',
         serialNumber: 'ABC-123',
+        kind: 'Agregat prądotwórczy',
         updatedAt: DateTime(2026, 11, 5, 12),
       );
       final back = SyncJson.equipmentFromJson(SyncJson.equipmentToJson(e));
       expect(SyncJson.equipmentToJson(back), SyncJson.equipmentToJson(e));
       expect(back.updatedAt, DateTime(2026, 11, 5, 12));
+      expect(back.kind, 'Agregat prądotwórczy');
+    });
+
+    test('sprzęt bez „Rodzaju" ma tę samą treść co dawniej — nie jest '
+        'wysyłany ponownie; na kartę idzie nazwa', () {
+      expect(SyncJson.equipmentToJson(saw).containsKey('kind'), isFalse);
+      expect(saw.cardKind, 'Pilarka Stihl');
+      expect(Equipment(id: 'x', name: 'Pilarka 1', kind: ' Piła ').cardKind,
+          'Piła');
     });
 
     test('przejazd zapamiętuje urządzenie, a wpis bez niego ma tę samą '

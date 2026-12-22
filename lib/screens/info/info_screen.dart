@@ -182,10 +182,12 @@ class InfoScreen extends StatelessWidget {
               const SizedBox(height: 12),
               const Text(
                 'Dokumenty powstają w układzie zgodnym z papierowymi '
-                'formularzami. Potwierdzenia drukują się po dwa identyczne '
-                'egzemplarze A5 obok siebie na kartce A4, do rozcięcia wzdłuż '
-                'przerywanej linii: jeden zostaje w jednostce, drugi trafia '
-                'do drugiej strony. Karty drogowe i karty pracy sprzętu '
+                'formularzami. Potwierdzenia mają format A5 i drukują się po '
+                'dwa na kartce A4, do rozcięcia wzdłuż przerywanej linii. '
+                'Przekazanie mienia wychodzi w dwóch egzemplarzach: dla '
+                'odbiorcy i dla straży. W Ustawieniach → Drukowanie zmienisz '
+                'liczbę egzemplarzy i wybierzesz, czy kilka wozów ma być na '
+                'jednej karcie wyjazdu, czy na osobnych. Karty drogowe i karty pracy sprzętu '
                 'wyglądają jak papierowe karty gminy: karta drogowa to kartka '
                 'A4 składana na pół (druk dwustronny, obracanie wzdłuż '
                 'krótszej krawędzi), karty pracy — po dwie A5 na kartce. '
@@ -230,7 +232,7 @@ class InfoScreen extends StatelessWidget {
                 icon: Icons.fire_truck,
                 title: 'Dodaj pojazdy',
                 description:
-                    'Wprowadź pojazdy swojej jednostki (marka, model, typ, '
+                    'Wprowadź pojazdy swojej jednostki (marka, typ, rodzaj, '
                     'numer operacyjny, rejestracja). Normy zużycia paliwa '
                     'z „Danych do karty drogowej" wypełnią rozliczenie '
                     'paliwa na karcie.',
@@ -289,8 +291,9 @@ class InfoScreen extends StatelessWidget {
                 title: 'Drukuj lub wyślij',
                 description:
                     'Przyciski są zawsze w tym samym miejscu — na jasnym '
-                    'pasku pod tytułem dokumentu: „Drukuj" (drukarki '
-                    'widoczne w systemie Android), „Bluetooth" i „Wyślij" '
+                    'pasku pod tytułem dokumentu: „Drukuj Wi-Fi" (każda '
+                    'drukarka widoczna w systemie Android, także na kablu), '
+                    '„Drukuj Bluetooth" (przenośna drukarka) i „Wyślij" '
                     '— PDF-em mailem lub komunikatorem. Tam też „Edytuj" '
                     'i „Usuń".',
               ),
@@ -348,10 +351,10 @@ class InfoScreen extends StatelessWidget {
                 title: 'Druk na drukarce Bluetooth',
                 description:
                     'Dokument możesz wysłać wprost na przenośną drukarkę '
-                    'termiczną — przycisk „Bluetooth" jest na pasku pod '
+                    'termiczną — przycisk „Drukuj Bluetooth" jest na pasku pod '
                     'tytułem każdego dokumentu. Drukarkę wybiera się raz, '
                     'a nową można wyszukać i sparować wprost z aplikacji. '
-                    'Przytrzymaj „Bluetooth", żeby wydrukować na innej '
+                    'Przytrzymaj „Drukuj Bluetooth", żeby wydrukować na innej '
                     'drukarce, np. w drugim wozie — będzie odtąd domyślna.',
               ),
               const SizedBox(height: 16),
@@ -380,7 +383,7 @@ class InfoScreen extends StatelessWidget {
                         'sposób komunikacji. Przed zakupem innej drukarki '
                         'najlepiej dopytaj autora aplikacji.\n\n'
                         'Niezależnie od tego zawsze działa zwykły przycisk '
-                        '„Drukuj" (drukarki widoczne w systemie Android) '
+                        '„Drukuj Wi-Fi" (drukarki widoczne w systemie Android) '
                         'oraz „Wyślij".',
                         style: TextStyle(
                             fontSize: 12, color: Colors.orange[900]),

@@ -111,15 +111,15 @@ class ReportMail {
   }
 
   /// `false` — w telefonie nie ma programu pocztowego.
-  static Future<bool> send(
-      Report report, UnitConfig config, List<Firefighter> firefighters) async {
+  static Future<bool> send(Report report, UnitConfig config,
+      List<Firefighter> firefighters, List<Vehicle> vehicles) async {
     final recipients = ReportRecipients.of(config);
     final ok = await _channel.invokeMethod<bool>('compose', {
       'to': recipients.to,
       'cc': recipients.cc,
       'subject': subject(report, config),
       'body': body(report, config, firefighters),
-      'pdf': await ReportPdf.bytes(report, config, firefighters),
+      'pdf': await ReportPdf.bytes(report, config, firefighters, vehicles),
       'fileName': ReportPdf.fileName(report),
     });
     return ok ?? false;

@@ -245,7 +245,14 @@ class UnitConfigNotifier extends StateNotifier<UnitConfig> {
     String locality = '',
     String street = '',
   }) async {
+    // Drukarka i ustawienia wydruków należą do telefonu — zostają.
+    final phone = _db.getConfig();
     final config = UnitConfig(
+      btPrinterMac: phone.btPrinterMac,
+      btPrinterName: phone.btPrinterName,
+      reportCopies: phone.reportCopies,
+      handoverCopies: phone.handoverCopies,
+      separateCrewCards: phone.separateCrewCards,
       unitFullName: fullName,
       locality: locality.trim(),
       unitStreet: street.trim(),

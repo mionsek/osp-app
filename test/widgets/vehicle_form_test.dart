@@ -49,18 +49,18 @@ void main() {
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
-  testWidgets('nowy pojazd: Marka, Model i Typ trafiają do swoich pól',
+  testWidgets('nowy pojazd: Marka, Typ i Rodzaj jak na karcie, autopompa w l/min',
       (tester) async {
     await pump(tester, '/add');
     await tester.enterText(field('Nazwa pojazdu'), 'GCBA 5/32');
     await tester.tap(find.text('Dane do karty drogowej'));
     await tester.pumpAndSettle();
 
-    expect(field('Rodzaj'), findsNothing,
-        reason: '„Rodzaj" został tylko przy paliwie');
     await tester.enterText(field('Marka'), 'MITSUBISHI');
-    await tester.enterText(field('Model'), 'L200');
-    await tester.enterText(field('Typ'), 'SLRt');
+    await tester.enterText(field('Typ / model'), 'L200');
+    await tester.enterText(field('Rodzaj'), 'SLRt');
+    await tester.enterText(field('Nr operacyjny'), '559[G]46');
+    await tester.enterText(field('Autopompa — na minutę (litry)'), '0,26');
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Dodaj pojazd'));
@@ -74,10 +74,13 @@ void main() {
     expect(saved.make, 'MITSUBISHI');
     expect(saved.model, 'L200');
     expect(saved.kind, 'SLRt');
+    expect(saved.operationalNumber, '559[G]46');
+    expect(saved.pumpFuelPerHour, 15.6, reason: 'w bazie dalej na godzinę');
     expect(find.text('LISTA'), findsOneWidget);
   });
 
-  testWidgets('pojazd wpisany wcześniej — model pod „Model", typ pod „Typ"',
+  testWidgets('pojazd wpisany wcześniej — dane pod nowymi podpisami, a norma '
+      'autopompy nie zmienia się od samego zapisania',
       (tester) async {
     await tester.runAsync(() => db.addVehicle(Vehicle(
           id: 'v1',
@@ -86,6 +89,8 @@ void main() {
           make: 'MAN',
           model: 'TGM 13.290',
           kind: 'GBA',
+          // 18,5 / 60 = 0,30833… — na ekranie zaokrąglone.
+          pumpFuelPerHour: 18.5,
         )));
     await pump(tester, '/edit/v1');
 
@@ -94,7 +99,16 @@ void main() {
         .controller!
         .text;
     expect(text('Marka'), 'MAN');
-    expect(text('Model'), 'TGM 13.290');
-    expect(text('Typ'), 'GBA');
+    expect(text('Typ / model'), 'TGM 13.290');
+    expect(text('Rodzaj'), 'GBA');
+    expect(text('Autopompa — na minutę (litry)'), '0,3083');
+
+    await tester.ensureVisible(find.text('Zapisz zmiany'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Zapisz zmiany'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(db.getVehicle('v1')!.pumpFuelPerHour, 18.5);
   });
 }

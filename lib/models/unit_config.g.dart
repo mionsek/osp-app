@@ -28,13 +28,16 @@ class UnitConfigAdapter extends TypeAdapter<UnitConfig> {
       unitStreet: fields[8] == null ? '' : fields[8] as String,
       pskEmail: fields[9] == null ? '' : fields[9] as String,
       extraEmails: fields[10] == null ? '' : fields[10] as String,
+      reportCopies: fields[11] == null ? 1 : fields[11] as int,
+      handoverCopies: fields[12] == null ? 2 : fields[12] as int,
+      separateCrewCards: fields[13] == null ? false : fields[13] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, UnitConfig obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.namePrefix)
       ..writeByte(1)
@@ -56,7 +59,13 @@ class UnitConfigAdapter extends TypeAdapter<UnitConfig> {
       ..writeByte(9)
       ..write(obj.pskEmail)
       ..writeByte(10)
-      ..write(obj.extraEmails);
+      ..write(obj.extraEmails)
+      ..writeByte(11)
+      ..write(obj.reportCopies)
+      ..writeByte(12)
+      ..write(obj.handoverCopies)
+      ..writeByte(13)
+      ..write(obj.separateCrewCards);
   }
 
   @override

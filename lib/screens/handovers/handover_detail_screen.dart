@@ -1,12 +1,16 @@
 import '../../core/utils/bottom_inset.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
+import '../../services/a5_forms.dart';
 import '../../services/handover_pdf.dart';
 import '../../widgets/action_strip.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
+import '../../widgets/copies_setting.dart';
 import '../../widgets/upload_status.dart';
 import '../../core/theme/osp_theme.dart';
 import '../../core/utils/time_format.dart';
@@ -43,27 +47,27 @@ class HandoverDetailScreen extends ConsumerWidget {
     final canEdit =
         ref.watch(syncStateProvider).canEditDocument(handover.createdBy);
 
+    Future<Uint8List> bluetoothPdf() => HandoverPdf.bytes(
+        handover, config, handoverFF,
+        target: FormTarget.bluetooth);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Przekazanie mienia'),
         actions: const [HomeButton()],
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
+          StripAction.print(
+            tooltip: printTooltip(config.handoverCopies),
             onPressed: () =>
                 HandoverPdf.generateAndPrint(handover, config, handoverFF),
           ),
           // Także bez wybranej drukarki — wybór odbywa się wtedy od razu,
           // zamiast odsyłać do Ustawień.
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: bluetoothTooltip(config),
-            onPressed: () => printOnBluetoothPrinter(context, ref,
-                () => HandoverPdf.bytes(handover, config, handoverFF)),
-            onLongPress: () => printOnBluetoothPrinter(context, ref,
-                () => HandoverPdf.bytes(handover, config, handoverFF),
+            onPressed: () => printOnBluetoothPrinter(context, ref, bluetoothPdf),
+            onLongPress: () => printOnBluetoothPrinter(
+                context, ref, bluetoothPdf,
                 choosePrinter: true),
           ),
           StripAction(

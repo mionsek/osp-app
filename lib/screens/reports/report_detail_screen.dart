@@ -1,14 +1,18 @@
 import '../../core/utils/bottom_inset.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
+import '../../services/a5_forms.dart';
 import '../../services/report_numbers.dart';
 import '../../services/report_mail.dart';
 import '../../services/report_pdf.dart';
 import '../../widgets/action_strip.dart';
 import '../../widgets/bluetooth_printer_picker.dart';
+import '../../widgets/copies_setting.dart';
 import '../../widgets/report_send.dart';
 import '../../widgets/upload_status.dart';
 import '../../core/theme/osp_theme.dart';
@@ -26,6 +30,7 @@ class ReportDetailScreen extends ConsumerWidget {
     ref.watch(reportsProvider);
     final report = db.getReport(reportId);
     final firefighters = ref.watch(firefightersProvider);
+    final vehicles = ref.watch(vehiclesProvider);
     final config = ref.watch(unitConfigProvider);
 
     if (report == null) {
@@ -46,26 +51,26 @@ class ReportDetailScreen extends ConsumerWidget {
     final canEdit =
         ref.watch(syncStateProvider).canEditDocument(report.createdBy);
 
+    Future<Uint8List> bluetoothPdf() => ReportPdf.bytes(
+        report, config, firefighters, vehicles,
+        target: FormTarget.bluetooth);
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Wyjazd ${report.reportNumber}'),
         actions: const [HomeButton()],
         bottom: ActionStrip([
-          StripAction(
-            icon: Icons.print,
-            label: 'Drukuj',
-            tooltip: 'Drukuj (2 egzemplarze)',
+          StripAction.print(
+            tooltip: printTooltip(config.reportCopies),
             onPressed: () =>
-                ReportPdf.generateAndPrint(report, config, firefighters),
+                ReportPdf.generateAndPrint(
+                    report, config, firefighters, vehicles),
           ),
-          StripAction(
-            icon: Icons.bluetooth,
-            label: 'Bluetooth',
+          StripAction.printBluetooth(
             tooltip: bluetoothTooltip(config),
-            onPressed: () => printOnBluetoothPrinter(context, ref,
-                () => ReportPdf.bytes(report, config, firefighters)),
-            onLongPress: () => printOnBluetoothPrinter(context, ref,
-                () => ReportPdf.bytes(report, config, firefighters),
+            onPressed: () => printOnBluetoothPrinter(context, ref, bluetoothPdf),
+            onLongPress: () => printOnBluetoothPrinter(
+                context, ref, bluetoothPdf,
                 choosePrinter: true),
           ),
           StripAction(
@@ -75,9 +80,10 @@ class ReportDetailScreen extends ConsumerWidget {
             onPressed: () => sendReport(
               context,
               config: config,
-              email: () => ReportMail.send(report, config, firefighters),
-              share: () =>
-                  ReportPdf.generateAndShare(report, config, firefighters),
+              email: () =>
+                  ReportMail.send(report, config, firefighters, vehicles),
+              share: () => ReportPdf.generateAndShare(
+                  report, config, firefighters, vehicles),
             ),
           ),
           if (canEdit) ...[

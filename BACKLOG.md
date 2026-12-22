@@ -311,32 +311,59 @@ narzędzia, a nie jako zadanie w tle. Do odczytu ekranów i tak lepszy jest
 
 ## Do zrobienia — Kolejne branche
 
-### Wydruk wyjazdu i dane pojazdu (Dawid, 21.12.2026)
-Zgłoszone po publikacji 1.10. Część trzeba jeszcze przemyśleć — przed kodem
-rozpisać warianty i podjąć decyzję.
+### Wydruki, karty i dane pojazdów oraz sprzętu (Dawid, notatki 21.12.2026, decyzje 22.12.2026)
+Notatki po publikacji 1.10, porównane 22.12.2026 ze zdjęciami papierowych kart
+z Kielna (3 wozy, 3 urządzenia) i z wydrukami z aplikacji. Układ, kolumny
+i kolejność kart się zgadzają. Zrobione w feature/113 (22.12.2026), wygląd
+kart przyjęty przez Dawida i kolegów; czeka na próby na drukarce i na
+scalenie. Numer wersji bez zmian (1.10.1+46).
 
-- [ ] **Wydruk wyjazdu w jednym egzemplarzu zamiast dwóch** — raczej tylko potwierdzenie udziału (wyjazd); przekazanie mienia bez zmian. **Do przemyślenia, jak to zrobić.** Dziś `ReportPdf` zawsze składa dwa egzemplarze A5 obok siebie na A4 poziomo z linią cięcia (feature/013) — tak samo przy druku systemowym, przez Bluetooth (strona obracana o 90°), w „Wyślij" i w e-mailu do PSK/MSK (feature/108, `report_mail.dart`). Pytania:
-  - gdzie wybór: domyślna liczba egzemplarzy w Ustawieniach czy wybór przy każdym druku („1 egz. / 2 egz.");
-  - jak wygląda jeden egzemplarz: A5 na połowie kartki A4 (druga połowa pusta), osobna strona A5 czy formularz powiększony na całą kartkę A4 w pionie;
-  - Bluetooth (NETUM, papier termiczny): jeden egzemplarz to krótszy wydruk — sprawdzić skalę i obrót;
-  - czy plik wysyłany („Wyślij", e-mail do PSK) nie powinien mieć zawsze jednego egzemplarza — dwa mają sens tylko na papierze
-- [ ] **Norma zużycia autopompy w litrach na minutę** — na karcie drogowej norma autopompy jest w l/min (`trip_card.dart` dzieli przez 60), a w formularzu pojazdu wpisuje się ją na godzinę („Autopompa — na godzinę pracy (litry)"), więc trzeba przeliczać w głowie. Pomysł: pole w formularzu w l/min (jak „Praca na postoju — na minutę"), a w bazie dalej `pumpFuelPerHour` w l/godz. — przeliczenie przy zapisie i wyświetlaniu, bez zmiany formatu danych jednostki i bez migracji (starsze wersje czytają to samo pole). Sprawdzić zaokrąglenia (np. 0,33 l/min ↔ 19,8 l/godz.) i dać podpowiedź z przykładem. Normy sprzętu (karta pracy sprzętu) zostają na godzinę — tak jest na tamtej karcie
-- [ ] **Pojazd w wyjeździe: nazwa (marka i model) czy typ / kryptonim** — wyjazd zapisuje i drukuje nazwę pojazdu z listy (`CrewAssignment.vehicleName`, kopia z chwili zapisu), a formularz pojazdu podpowiada nazwę „np. Mercedes Axor", czyli markę i model. Sprawdzić, czego oczekuje KP PSP na potwierdzeniu udziału — typ pożarniczy („GCBA 5/42") albo kryptonim (numer operacyjny nadany przez KP PSP) mówi więcej niż marka. Możliwe kroki, od najmniejszego: inna podpowiedź nazwy (np. „GCBA 5/42"), nazwa z numerem operacyjnym na wydruku, wybór, co drukować. Stare wyjazdy mają kopię nazwy, więc zmiana nazwy na liście pojazdów ich nie zmieni
-- [ ] **Marka, typ, rodzaj na karcie drogowej — do przemyślenia, może bez zmian.** Rubryki karty biorą dane tak (`trip_card.dart`): Marka ← „Marka", Typ ← „Model", Rodzaj ← „Typ" (gdy pusty — nazwa pojazdu), Nr rej. ← „Nr rej.". Na przykładzie Mercedesa Axora: Typ na karcie to „1823-4x4", Rodzaj „GCBA 5/42". Przy obecnym przypisaniu wystarczy wpisać Model „1823-4x4" (albo „Axor 1823-4x4") i Typ „GCBA 5/42" — karta wyjdzie dobrze. Mylą tylko nazwy pól: formularz mówi „Model" i „Typ", karta „Typ" i „Rodzaj", a podpowiedzi to „np. L200" i „np. GCBA, SLRt". Możliwa poprawka: same napisy w formularzu, jak na karcie (np. „Typ (model)", „Rodzaj (np. GCBA 5/42)"), bez zmian w danych — pole `kind` zostaje, zmiana jego nazwy zmieniłaby format danych. Powiązane z punktem wyżej: typ pożarniczy dla wyjazdu to właśnie pole „Typ" (`kind`)
+#### Zrobione (feature/113)
+- [x] **Błąd: przy dużej obsadzie z potwierdzenia znikała tabela** (jest też w 1.10.1 w Sklepie). Pakiet `pdf` opuszcza bez ostrzeżenia to, co nie mieści się na stronie: z nazwą pojazdu w jednej linii brakowało dołu strony od 19 osób, a całej tabeli od 22, z nazwą w dwóch liniach — od 13 i 15. Teraz przy większej obsadzie wiersze są niższe, dalsze wozy idą na kolejną kartę, a formularz, który i tak się nie mieści, jest pomniejszany do strony (`A5Forms`). Dotyczy też przekazania mienia. Sprawdzone testem dla 1–40 osób i długich opisów
+- [x] **Wyjazd kilkoma wozami: jedna wspólna karta albo osobna na wóz** — wybór w Ustawieniach → „Drukowanie", domyślnie jedna karta (Dawid 22.12.2026, po rozmowie z kolegą). Dotyczy druku, e-maila i „Wyślij"; ustawienie telefonu, nie idzie na serwer. W aplikacji, statystykach i na serwerze dalej jeden wyjazd
+  - wspólna karta: „Podmiot" scalony osobno dla każdego wozu, „Lp." ciągłe, liczby pojazdów i ratowników z całej karty; w „Czasie udziału" przy każdej osobie godziny jej wozu, w nagłówku od pierwszego wyjazdu do ostatniego powrotu;
+  - litery zawsze tej samej wielkości: przy większej obsadzie wiersze są niższe, tylko tyle, ile trzeba. Na karcie mieści się 30 osób, czyli 5 pełnych wozów (29 przy długim adresie). Dalsze wozy idą na „kartę 2 z 2", zawsze całym zastępem;
+  - osobne karty: na każdej godziny i obsada jednego wozu, „Lp." od 1, liczba pojazdów 1, „karta 1 z 2" pod numerem zdarzenia
+- [x] **Kolejność osób w zastępie na karcie**: dowódca, kierowca, potem ratownicy (Dawid 22.12.2026). Tylko wydruk, układ miejsc w kreatorze bez zmian
+- [x] **Kolejność wozów na karcie: od najwcześniejszego wyjazdu** (Dawid 22.12.2026), dosłane później niżej, także po północy; przy osobnych kartach tak samo numerowane są karty. Ta sama godzina — kolejność zaznaczania wozów. Tylko karta (`CrewTimes.byDeparture`); na ekranie wyjazdu i w treści e-maila dalej kolejność zaznaczania
+- [x] **Kryptonim na potwierdzeniu** — numer operacyjny pojazdu w drugiej linii pod nazwą, z listy pojazdów przy druku; bez numeru jedna linia
+- [x] **Liczba egzemplarzy**: e-mail i „Wyślij" zawsze jeden, strony A5 (także przekazanie mienia); druk 1 / 2 w Ustawieniach → „Drukowanie" (dawniej „Drukarka Bluetooth"), osobno wyjazd (domyślnie 1) i przekazanie mienia (domyślnie 2). Ustawienie telefonu, nie idzie na serwer
+  - druk systemowy: po dwie karty na A4 poziomo, ostatnia bez pary na lewej połowie; Bluetooth: tak samo, a ostatnia bez pary na stronie A5
+- [x] **Norma autopompy w litrach na minutę** w formularzu pojazdu; w bazie dalej na godzinę, przeliczana tylko po zmianie pola. Na karcie zawsze dwa miejsca po przecinku („0,30L/MIN")
+- [x] **Sprzęt: osobne pole „Rodzaj"** na kartę pracy, nazwa zostaje do rozróżniania w aplikacji; puste — karta wpisuje nazwę jak dotąd. Telefon, który pobrał sprzęt starszą wersją, po aktualizacji pobiera listę sprzętu jeszcze raz, żeby pole do niego dotarło
+- [x] **Te same napisy w formularzach co na kartach** — „Marka", „Typ / model", „Rodzaj" przy pojeździe i sprzęcie (odwraca nazwy pól pojazdu z feature/053). Skrócone napisy, które na telefonie były ucięte: „Nr operacyjny", „Norma na godzinę pracy (litry)"
+- [x] **Drobiazgi na kartach** — karta drogowa: „Przepracowano godz.", „l/m - c", „Ogółem", „razem" i „Zużyto paliwa" bez zbędnych kratek; karta sprzętu: czas „1:30", linia cięcia między kartami, „Jednostka" zwykłą czcionką. PDF i Excel obejrzane
+- [x] **Stan licznika na karcie wozu bez przejazdów** — z ostatniego wcześniejszego przejazdu, w pierwszym wierszu pod „Odjazdy"; bez licznika po powrocie rubryka zostaje pusta. Przy wyborze miesiąca zawsze jest też poprzedni, bo kartę drukuje się po jego zakończeniu
+- [x] **Przyciski „Drukuj Wi-Fi" i „Drukuj Bluetooth"** (Dawid 22.12.2026, wariant A z makiety) — kolega, widząc aplikację pierwszy raz, nie wiedział, że sam „Bluetooth" to też drukowanie. Oba mają ikonę drukarki ze znaczkiem i podpis w dwóch liniach, na wszystkich ekranach z drukiem; pasek z nimi wyższy (58 → 72). Przy powiększonej czcionce telefonu podpis się zmniejsza, zamiast ucinać. „Drukuj Wi-Fi" to nadal okno druku Androida, więc pokaże też np. drukarkę na kablu. Opisy w „O aplikacji" i Ustawieniach poprawione
+- [x] Przy okazji: ponowna konfiguracja jednostki nie gubi już wybranej drukarki
+- [x] Testy: 732 (w tym nowe do każdego punktu i zapisy z 1.10.1 otwarte nową wersją). Emulator: aktualizacja z 1.10.1 z danymi, formularze pojazdu i sprzętu, wyjazd dwoma wozami o różnych godzinach na jednej karcie i na osobnych, podgląd wydruku 1 i 2 egzemplarzy, przekazanie mienia, wszystkie karty za miesiąc bez przejazdów
 
-### Karty pracy sprzętu i jedno miejsce dla gospodarza (Dawid, 21.12.2026)
-- [ ] **Karta pracy sprzętu: Marka, Typ, Rodzaj — ujednolicić z formularzem sprzętu** (to samo co przy pojazdach wyżej; decydować razem, jedna konwencja). Dziś (`equipment_card_sheet.dart`): Marka ← „Marka", Typ ← „Model", Rodzaj ← „Nazwa". Dla motopompy z Kielna: Nazwa „Motopompa pływająca", Marka „Niagara", Model „GXV160KN/5" — karta wychodzi dobrze, tylko formularz mówi „Nazwa / Model", a karta „Rodzaj / Typ". Kłopot przy dwóch takich samych urządzeniach: żeby odróżnić je na listach, nazwy muszą się różnić („Pilarka 1", „Pilarka 2"), a wtedy w rubryce „Rodzaj" wychodzi „Pilarka 1". Warianty:
-  - same napisy i podpowiedzi jak na karcie („Rodzaj (np. Pilarka)", „Typ / model (np. MS 462)") — bez zmian w danych;
-  - osobne pole „Rodzaj" obok nazwy — nowe pole w danych (starsza wersja przy poprawce wpisu je zgubi, jak obsługującego w 1.8);
-  - nazwa = rodzaj, a dwa takie same urządzenia odróżnia na listach nr fabryczny (punkt niżej).
+#### Do sprawdzenia na drukarce (Dawid)
+- [ ] NETUM: wyjazd jednym wozem, 1 egzemplarz — czy wydruk ma połowę długości, ten sam rozmiar liter i dobry obrót
+- [ ] NETUM: wyjazd dwoma wozami na jednej karcie, 1 i 2 egzemplarze (czytelność, godziny przy osobach); to samo z „Osobne karty"; przekazanie mienia, 2 egzemplarze
+- [ ] Zwykła drukarka: wyjazd jednym wozem, 1 egzemplarz — karta na lewej połowie A4
+- [ ] Karta pracy sprzętu dwustronnie — czy linia cięcia wypada między kartami
+- [ ] Po wydaniu: wszyscy w jednostce powinni zaktualizować aplikację. Wersja 1.10.1 i starsze przy edycji urządzenia zgubią jego „Rodzaj", bo zapisują cały rekord
 
-  PDF i Excel składa ten sam kod (`CardSheet` z tych samych stron), więc oba wyjdą identyczne — sprawdzić tylko, czy pola trafiają w dobre rubryki (porównać z papierową kartą z Kielna). **Norma bez zmian**: karta urządzenia ma „Norma eksploatacyjna na 1 godz. pracy", tak jak formularz sprzętu (inaczej niż autopompa wozu wyżej)
-- [x] **Rozruch kontrolny — po co?** (pytanie Dawida, wyjaśnione 21.12.2026, bez zmian). Z rozmowy z Deringiem (feature/052): urządzenie z własnym silnikiem uruchamia się okresowo na ok. 15 min, żeby sprawdzić, czy działa, i wpisuje to na karcie pracy jak pracę przy akcji. Przycisk „Rozruch kontrolny" na liście sprzętu dodaje jeden wpis od razu dla zaznaczonych urządzeń (domyślnie całego sprzętu z własnym silnikiem). Na karcie: wiersz „Rozruch kontrolny" w tabeli pracy, a paliwo z rozruchów idzie do pozycji 6 rozliczenia („zużyto na rozruchy i kontrole"), osobno od pracy przy akcjach (pozycja 5). Jednostka, która nie robi rozruchów, po prostu ich nie wpisuje
-- [ ] **Nr fabryczny / inwentarzowy — na razie zostaje** (Dawid: „nie wiem, czy potrzebny"). Dziś zapisywany i synchronizowany, ale nigdzie niepokazywany ani niedrukowany — tylko w formularzu; papierowa karta nie ma tej rubryki. Może się przydać do odróżnienia dwóch takich samych urządzeń na listach (wariant wyżej) albo przy inwentaryzacji. Wrócić przy ujednolicaniu pól
-- [ ] **Druk pracy całego sprzętu za miesiąc i jedno miejsce dla gospodarza.** Druk już jest, ale schowany: Ewidencja przejazdów → Drukuj / Bluetooth / Wyślij PDF / Wyślij Excel → „Wszystkie karty — miesiąc" daje karty drogowe wszystkich pojazdów **i** karty pracy całego sprzętu z własnym silnikiem, także nieużywanego (gmina rozlicza każde, Dawid 9.11.2026; `allCards` w `card_output.dart`). Z listy sprzętu i z karty urządzenia drukuje się tylko jedno urządzenie, więc tej opcji nie widać. Szybka poprawka: na liście sprzętu „Drukuj karty za miesiąc" (`equipmentCards` przyjmuje już listę urządzeń). Do przemyślenia całość dla gospodarza — druk i wysyłka w jednym, przejrzystym miejscu:
-  - ekran „Karty miesięczne" (albo „Rozliczenie miesiąca"): wybór miesiąca, lista kart (każdy wóz, każde urządzenie) z liczbą wpisów i ostrzeżeniami (brak normy, licznik), druk / wysyłka wszystkich albo jednej, do tego „Dodaj przejazd" i „Dodaj pracę sprzętu";
-  - nazwy w menu: „Wyjazdy" (dokumenty z akcji) obok „Ewidencji przejazdów" (karty drogowe) — łatwo pomylić wyjazd z przejazdem, a przy wyjazdach jest „Dodaj wyjazd" i „Wyjazdy", przy przejazdach tylko „Ewidencja przejazdów". Do rozważenia grupy na ekranie głównym, np. Akcje (Dodaj wyjazd, Wyjazdy, Przekazania mienia), Gospodarz (Karty miesięczne, Pojazdy, Sprzęt), Jednostka (Ratownicy, Statystyki, Ustawienia);
+#### Zostawione na później
+- [ ] **Zrzuty ekranu w Sklepie** (`store/zrzuty*`) pokazują jeszcze stare przyciski „Drukuj" i „Bluetooth" — wymienić przy najbliższym wydaniu
+- [ ] **Przerwa między egzemplarzami przy druku dwóch przez Bluetooth** (pomysł Dawida) — 1–2 s po pierwszym, żeby zdążyć urwać kartkę. Do zrobienia: dwa egzemplarze to dziś jedna strona i jedno zadanie druku, trzeba by je wysłać jako dwie strony; przerwa między stronami już istnieje (`_pauseBetweenPages`, 0,8 s), wystarczy ją wydłużyć. Uwaga: dwa oddzielne egzemplarze nie mają już wspólnej kartki do rozcięcia
+- [ ] **Jedno miejsce dla gospodarza** — wszystkie karty za miesiąc da się już wydrukować (Ewidencja przejazdów → Drukuj → „Wszystkie karty — miesiąc", Dawid sprawdził 22.12.2026), tylko trudno to znaleźć. Pomysły:
+  - mały krok: „Drukuj karty za miesiąc" na liście sprzętu (`equipmentCards` przyjmuje już listę urządzeń);
+  - ekran „Karty miesięczne": wybór miesiąca, lista wozów i urządzeń z liczbą wpisów i ostrzeżeniami (brak normy, licznik), druk i wysyłka jednej albo wszystkich, „Dodaj przejazd" i „Dodaj pracę sprzętu";
+  - grupy na ekranie głównym (Akcje / Gospodarz / Jednostka), bo „Wyjazdy" łatwo pomylić z „Ewidencją przejazdów";
   - najpierw makieta ekranów do akceptacji, potem kod
+- [ ] **Stan paliwa i licznik autopompy z poprzedniego miesiąca** — na papierze wpisane ręcznie na początku miesiąca (np. paliwo 200 l, licznik autopompy 217,51), aplikacja zostawia te rubryki puste. Najpierw zapytać gospodarza, skąd bierze te liczby
+- [ ] **Zapytać KP PSP**, co chcą widzieć w kolumnie „Podmiot" — nazwę, typ czy kryptonim. Dziś: nazwa pojazdu i pod nią numer operacyjny
+- [ ] **Zauważone przy feature/113, nieruszone**
+  - kreator wyjazdu: gdy nazwisko wpisze się ręcznie, bez wyboru z podpowiedzi, po oknie „Kontynuuj mimo to" klawiatura zostaje na podsumowaniu i zasłania „Zapisz raport";
+  - kreator wyjazdu, osobne godziny wozu: napisy „Wyjazd pojazdu" i „Powrót pojazdu" są ucięte;
+  - karta drogowa: na papierze w rozliczeniu paliwa jest pionowa linia między numerem pozycji a jej nazwą, w aplikacji jej nie ma
+
+#### Bez zmian
+- **Ręczne układanie wozów na karcie** — bez „Przenieś na górę" i bez numerów przy zaznaczonych wozach (Dawid po rozmowie z kolegami, 22.12.2026); kolejność ustala godzina wyjazdu
+- **Nr fabryczny / inwentarzowy** — zostaje w formularzu sprzętu (Dawid 22.12.2026: może się przydać). Papierowa karta nie ma tej rubryki, więc się nie drukuje
+- [x] **Rozruch kontrolny — po co?** (pytanie Dawida, wyjaśnione 21.12.2026, bez zmian). Z rozmowy z Deringiem (feature/052): urządzenie z własnym silnikiem uruchamia się okresowo na ok. 15 min, żeby sprawdzić, czy działa, i wpisuje to na karcie pracy jak pracę przy akcji. Przycisk „Rozruch kontrolny" na liście sprzętu dodaje jeden wpis od razu dla zaznaczonych urządzeń (domyślnie całego sprzętu z własnym silnikiem). Na karcie: wiersz „Rozruch kontrolny" w tabeli pracy, a paliwo z rozruchów idzie do pozycji 6 rozliczenia („zużyto na rozruchy i kontrole"), osobno od pracy przy akcjach (pozycja 5). Jednostka, która nie robi rozruchów, po prostu ich nie wpisuje
 
 ### Ochrona danych i dysk współdzielony
 Analiza z 26.10.2026 (gałąź `claude/raporty-osp-analysis-1wbpj3`, na wersji
@@ -1478,6 +1505,51 @@ dotknąć obok. Dołączania i usuwania konta na emulatorze nie sprawdzimy
     Zasady serwera na produkcji = `master`. Strona (GitHub Pages z `master`)
     pokazuje już nowe ścieżki Ustawień, a w Sklepie jest jeszcze 1.10 —
     do wydania 1.10.1
+
+## Wydanie 1.10.1 (chore/109, 18.12.2026)
+Dawid 18.12.2026: „przygotuj 1.10.1 i paczkę AAB do Sklepu”. Zawiera
+fix/102–feature/108 (wyżej). Numer **1.10.1+46** (w Sklepie 1.10.0 (45)).
+Kroki w Play Console, notatki o wersji i nowy tekst „Dane logowania”
+(ścieżka „Usuń konto” po feature/107) — `store/sklep-play.md`, sekcja
+„Wersja 1.10.1”. „Bezpieczeństwo danych” bez zmian: adresy PSK
+i dodatkowych odbiorców to „Adres e-mail” (już zadeklarowany, cel
+„Funkcje aplikacji”), e-mail wysyła użytkownik ze swojego programu
+pocztowego. Zasady serwera już na produkcji (feature/108).
+- [x] **Paczka `Pobrane\Raporty-OSP-1.10.1-46.aab`** (65,3 MB):
+  `pl.osp.osp_app` 1.10.1 (46), podpis kluczem wydań (SHA-256
+  `7A:BD:…:EF:09`, ten sam co w 1.10.0), `jarsigner` — zweryfikowany.
+  Uprawnienia bez zmian względem 1.10.0 (24); nowe w manifeście tylko
+  zapytanie o programy `mailto:` i `MailFileProvider` (feature/108)
+- testy: **697** (nowy: paczka w notatkach ma numer z `pubspec.yaml`,
+  notatki i tekst dla recenzenta do 500 znaków, ścieżka „Usuń konto” jak
+  w Ustawieniach — zły numer w `pubspec.yaml` test wykrywa), analiza bez
+  uwag
+- [x] **Test wewnętrzny: 1.10.1 (46) wgrane 19.12.2026** przez API (niżej)
+- [x] **Aktualizacja 1.10.0 → 1.10.1 na emulatorze (19.12.2026)** — Dawid
+  nie widział aktualizacji z testu wewnętrznego, a OSP TEST jej nie
+  sprawdza (osobne dane). Na APK 1.10.0 (45) jednostka offline, pojazd,
+  2 ratowników i wyjazd 0001/2026; na to APK 1.10.1 (46) z tego samego kodu
+  i z tym samym kluczem co AAB: wszystko zostało, nowe Ustawienia działają,
+  adres PSK zapisany na starych danych jest po ponownym uruchomieniu
+  w oknie „Wyślij”, zero awarii. Bez konta Google — logowania
+  i synchronizacji po aktualizacji emulator nie sprawdził. Instalacja APK
+  arm64 na emulatorze x86 wymaga `adb install --abi arm64-v8a`
+- [ ] Dawid: w Play Console „Dane logowania” (tekst w
+  `store/sklep-play.md`)
+- [x] **Produkcja: 1.10.1 (46) wysłane 19.12.2026** („Tak, wydaj na
+  produkcję”), pełne wdrożenie po zatwierdzeniu; w Play „w recenzji”,
+  do tego czasu w Sklepie jest 1.10.0
+- [ ] Po publikacji: sprawdzić `node tool/play/play.mjs status`, scalić
+  chore/109 i chore/110 do `master` (na „scal”)
+- [x] **Wydania w Play bez klikania** (chore/110; „spróbujmy dać Ci dostęp
+  do console google, tak żebyś mógł to zrobić beze mnie”): skrypt
+  `tool/play/play.mjs` (`status`, `internal <aab>`, `production --wydaj`),
+  konto usługi tylko z uprawnieniami do Raportów OSP, klucz poza
+  repozytorium (`~/.keys`). Numer z `pubspec.yaml`, notatki ze
+  `store/sklep-play.md`; na produkcję idzie tylko paczka, która jest już
+  w teście wewnętrznym; trwającej recenzji skrypt nie anuluje. Testy:
+  `node --test tool/play/notes.test.mjs` (4). „Dane logowania” i pozostałe
+  deklaracje nadal ręcznie — w dokumentacji API nie ma do nich dostępu
 
 ## W toku (chore/064-paczka-play)
 18.11.2026 konto osobiste w Play Console założone i zweryfikowane

@@ -53,6 +53,24 @@ class TripOdometer {
     return inChainOrder(earlier).last.odometerEnd;
   }
 
+  /// Stan licznika na początek miesiąca karty — po ostatnim przejeździe
+  /// [vehicleId] przed tym miesiącem.
+  ///
+  /// Inaczej niż [previousReading] nie sięga wstecz ponad przejazd bez
+  /// licznika po powrocie: takiego stanu na karcie nikt by nie poprawił,
+  /// a wóz ma już więcej kilometrów. Wtedy `null` — rubryka do wpisania.
+  static int? openingReading(
+    Iterable<VehicleTrip> allTrips, {
+    required String vehicleId,
+    required int year,
+    required int month,
+  }) {
+    final start = DateTime(year, month);
+    final earlier = inChainOrder(allTrips.where((t) =>
+        t.vehicleId == vehicleId && t.departureTime.isBefore(start)));
+    return earlier.isEmpty ? null : earlier.last.odometerEnd;
+  }
+
   /// Przelicza łańcuch dla jednego pojazdu i zwraca przejazdy, które zmieniły
   /// stan początkowy — do zapisania.
   ///

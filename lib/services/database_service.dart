@@ -313,8 +313,8 @@ class DatabaseService {
   /// przekazania mienia, przejazdy, słownik zagrożeń, dane jednostki
   /// i wszystko, co synchronizacja o niej pamięta.
   ///
-  /// Zostaje to, co należy do telefonu: sparowana drukarka Bluetooth
-  /// i zamknięta karta „Pierwsze kroki". Wcześniej jedynym sposobem na
+  /// Zostaje to, co należy do telefonu: sparowana drukarka Bluetooth, liczba
+  /// egzemplarzy i zamknięta karta „Pierwsze kroki". Wcześniej jedynym sposobem na
   /// usunięcie danych jednostki po odejściu z niej było odinstalowanie
   /// aplikacji.
   Future<void> wipeUnitData() async {
@@ -336,6 +336,9 @@ class DatabaseService {
     await saveConfig(UnitConfig(
       btPrinterMac: config.btPrinterMac,
       btPrinterName: config.btPrinterName,
+      reportCopies: config.reportCopies,
+      handoverCopies: config.handoverCopies,
+      separateCrewCards: config.separateCrewCards,
     ));
     await ensureDefaultThreats();
   }

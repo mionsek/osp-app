@@ -7,13 +7,15 @@ import '../core/constants/handover_property_kinds.dart';
 import '../core/constants/handover_recipient_types.dart';
 import '../core/utils/file_names.dart';
 import '../models/models.dart';
+import 'a5_forms.dart';
 import 'pdf_output.dart';
 import '../core/utils/time_format.dart';
 
 /// „Potwierdzenie przekazania terenu, obiektu lub mienia objętego działaniem
 /// ratowniczym" — § 21 ust. 2 pkt 2 rozp. MSWiA z 17.09.2021 r.
 ///
-/// Jak potwierdzenie udziału: dwa egzemplarze A5 obok siebie na A4 poziomo.
+/// Formularz A5, domyślnie drukowany w dwóch egzemplarzach obok siebie na A4
+/// poziomo: dla odbiorcy i dla straży. Plik do wysłania ma jeden.
 class HandoverPdf {
   HandoverPdf._();
 
@@ -22,7 +24,8 @@ class HandoverPdf {
     UnitConfig config,
     Firefighter? handoverFirefighter,
   ) async {
-    final pdf = await _build(handover, config, handoverFirefighter);
+    final pdf = await _build(
+        handover, config, handoverFirefighter, FormTarget.print);
     await PdfOutput.layoutPdf(pdf, _fileName(handover), format: PdfPageFormat.a4.landscape);
   }
 
@@ -31,7 +34,8 @@ class HandoverPdf {
     UnitConfig config,
     Firefighter? handoverFirefighter,
   ) async {
-    final pdf = await _build(handover, config, handoverFirefighter);
+    final pdf =
+        await _build(handover, config, handoverFirefighter, FormTarget.file);
     await PdfOutput.sharePdf(pdf, _fileName(handover));
   }
 
@@ -41,9 +45,10 @@ class HandoverPdf {
   static Future<Uint8List> bytes(
     PropertyHandover handover,
     UnitConfig config,
-    Firefighter? handoverFirefighter,
-  ) async {
-    final pdf = await _build(handover, config, handoverFirefighter);
+    Firefighter? handoverFirefighter, {
+    FormTarget target = FormTarget.file,
+  }) async {
+    final pdf = await _build(handover, config, handoverFirefighter, target);
     return Uint8List.fromList(await pdf.save());
   }
 
@@ -181,6 +186,7 @@ class HandoverPdf {
     PropertyHandover handover,
     UnitConfig config,
     Firefighter? handoverFirefighter,
+    FormTarget target,
   ) async {
     final pageTheme = await PdfOutput.theme();
 
@@ -225,10 +231,7 @@ class HandoverPdf {
         ? ['']
         : PdfOutput.wrapText(handover.notes!, 4, charsPerLine: 70);
 
-    // Pojedynczy egzemplarz formularza w formacie A5 — drukowany 2 razy
-    // obok siebie na poziomej kartce A4 (jeden dla przekazującego, drugi
-    // zostaje u przejmującego), tak samo jak potwierdzenie udziału w
-    // działaniu ratowniczym.
+    // Pojedynczy egzemplarz formularza w formacie A5.
     pw.Widget buildCopy() => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -431,41 +434,12 @@ class HandoverPdf {
           ],
         );
 
-    // Dwa egzemplarze obok siebie na A4 poziomo (format A5 każdy) — jeden
-    // zostaje u przekazującego, drugi u przejmującego — rozcinane wzdłuż
-    // przerywanej linii pośrodku kartki, tak jak potwierdzenie udziału w
-    // działaniu ratowniczym.
-    pdf.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4.landscape,
-        theme: pageTheme,
-        margin: pw.EdgeInsets.zero,
-        build: (context) => pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-          children: [
-            pw.Expanded(
-              child: pw.Padding(
-                padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 14),
-                child: buildCopy(),
-              ),
-            ),
-            pw.Container(
-              width: 0,
-              decoration: const pw.BoxDecoration(
-                border: pw.Border(
-                  left: pw.BorderSide(width: 0.5, style: pw.BorderStyle.dashed),
-                ),
-              ),
-            ),
-            pw.Expanded(
-              child: pw.Padding(
-                padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 14),
-                child: buildCopy(),
-              ),
-            ),
-          ],
-        ),
-      ),
+    A5Forms.addPages(
+      pdf,
+      pageTheme,
+      [A5Form(body: buildCopy)],
+      target: target,
+      copies: config.handoverCopies,
     );
 
     return pdf;

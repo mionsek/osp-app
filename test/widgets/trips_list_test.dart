@@ -177,8 +177,8 @@ void main() {
         (tester) async {
       await pumpScreen(tester);
 
-      expect(find.byIcon(Icons.print), findsOneWidget);
-      expect(find.byIcon(Icons.bluetooth), findsOneWidget);
+      expect(find.text('Drukuj\nWi-Fi'), findsOneWidget);
+      expect(find.text('Drukuj\nBluetooth'), findsOneWidget);
       // Ikona formatu przy obu „Wyślij" (Dawid, 18.11.2026 — jednolicie).
       expect(find.byIcon(Icons.picture_as_pdf), findsOneWidget);
       expect(find.byIcon(Icons.table_view), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
       await pumpScreen(tester);
       await selectVehicle(tester, noTrips);
 
-      await tester.tap(find.byIcon(Icons.print));
+      await tester.tap(find.text('Drukuj\nWi-Fi'));
       await tester.pumpAndSettle();
       // Najpierw wybór: wszystkie karty miesiąca czy tylko ten pojazd.
       await tester.tap(find.textContaining('Tylko karta drogowa'));

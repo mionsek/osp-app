@@ -29,6 +29,11 @@ class EquipmentCardSheet {
       final b = i + 1 < cards.length ? cards[i + 1] : null;
       final name = b == null ? a.$1.name : '${a.$1.name} i ${b.$1.name}';
       final front = CardPage('Praca $name');
+      // Linia rozcięcia między kartami, jak na papierze (12.2026). Szeroka
+      // na odstęp do drugiej karty, bo ramka bez szerokości nie ma swojej
+      // kolumny w Excelu.
+      front.boxes.add(
+          const CardBox(CardPage.width / 2, 12, 12, 181, left: CardPage.thin));
       _front(front, 0, a, unit, monthLabel);
       if (b != null) _front(front, CardPage.width / 2, b, unit, monthLabel);
       final back = CardPage('Tył $name');
@@ -46,7 +51,7 @@ class EquipmentCardSheet {
       (Equipment, List<EquipmentCardRow>) card, String unit, String month) {
     final (device, rows) = card;
     final x = ox + 12;
-    p.text(x, 12, 22, 6, 'Jednostka', _bold);
+    p.text(x, 12, 22, 6, 'Jednostka', _plain);
     p.text(x + 22, 12, 80, 6, unit, _bold);
     const title = CardText(size: 10, bold: true, align: CardAlign.center);
     p.text(ox + 30, 18, 106, 5.5, 'MIESIĘCZNA KARTA PRACY', title);
@@ -58,7 +63,7 @@ class EquipmentCardSheet {
     p.text(x + 53, 41, 10, 6, 'Typ', _plain);
     p.text(x + 63, 41, 61, 6, device.model, _bold, true);
     p.text(x + 8, 50, 13, 6, 'Rodzaj', _plain);
-    p.text(x + 21, 50, 61, 6, device.name, _bold, true);
+    p.text(x + 21, 50, 61, 6, device.cardKind, _bold, true);
     p.text(x + 83, 50, 41, 6, 'Stan Licznika ..............', _plain);
     p.text(x + 8, 59, 66, 6, 'Norma eksploatacyjna na 1 godz. Pracy', _plain);
     p.text(
@@ -170,7 +175,7 @@ class EquipmentCardSheet {
       const Cell(3, 0, '3. Razem', cs: 3),
       // Pozycje 4 i 5 w jednym wierszu: czas pracy w okienku, litry z prawej.
       const Cell(4, 0, '4. Przepracowano godz. i min.'),
-      Cell(4, 1, work == 0 ? '' : EquipmentCard.hoursAndMinutes(work),
+      Cell(4, 1, work == 0 ? '' : EquipmentCard.clock(work),
           style: center, fit: true),
       const Cell(4, 2, '5.  zużyto'),
       ...litres(4, totals.workFuel, work),

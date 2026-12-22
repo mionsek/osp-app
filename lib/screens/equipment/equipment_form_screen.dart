@@ -35,6 +35,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
   final _normCtrl = TextEditingController();
   final _brandCtrl = TextEditingController();
   final _modelCtrl = TextEditingController();
+  final _kindCtrl = TextEditingController();
   final _serialCtrl = TextEditingController();
   String? _vehicleId;
   bool _poweredByVehicle = false;
@@ -58,6 +59,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
     _normCtrl.text = _num(e.fuelPerHour);
     _brandCtrl.text = e.brand;
     _modelCtrl.text = e.model;
+    _kindCtrl.text = e.kind;
     _serialCtrl.text = e.serialNumber;
     _vehicleId = e.vehicleId;
     _poweredByVehicle = e.poweredByVehicle;
@@ -70,6 +72,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
     _normCtrl.dispose();
     _brandCtrl.dispose();
     _modelCtrl.dispose();
+    _kindCtrl.dispose();
     _serialCtrl.dispose();
     super.dispose();
   }
@@ -93,6 +96,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
       ..fuelPerHour = ownEngine ? _parseNum(_normCtrl.text) : null
       ..brand = _brandCtrl.text.trim()
       ..model = _modelCtrl.text.trim()
+      ..kind = _kindCtrl.text.trim()
       ..serialNumber = _serialCtrl.text.trim();
     if (existing == null) {
       await notifier.add(e);
@@ -129,8 +133,9 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                   controller: _nameCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Nazwa',
-                    hintText: 'np. Agregat prądotwórczy, Pilarka',
+                    hintText: 'np. Pilarka 1, Pompa z GBA',
                     prefixIcon: Icon(Icons.handyman),
+                    helperText: 'Do rozróżniania sprzętu w aplikacji',
                   ),
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: 60,
@@ -205,7 +210,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      labelText: 'Norma zużycia paliwa (litry na godzinę)',
+                      labelText: 'Norma na godzinę pracy (litry)',
                       hintText: 'np. 1,2',
                       prefixIcon: Icon(Icons.speed),
                     ),
@@ -219,7 +224,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                // Marka i model osobno, tak jak w pojeździe.
+                // Napisy jak na karcie pracy: Marka, Typ, Rodzaj.
                 TextFormField(
                   controller: _brandCtrl,
                   textCapitalization: TextCapitalization.words,
@@ -233,11 +238,26 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                 TextFormField(
                   controller: _modelCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Model (opcjonalnie)',
-                    hintText: 'np. MS 462',
+                    labelText: 'Typ / model (opcjonalnie)',
+                    hintText: 'np. MS 251',
                     prefixIcon: Icon(Icons.label_outline),
                   ),
                 ),
+                // Sprzęt zasilany z wozu nie ma karty pracy.
+                if (!_poweredByVehicle) ...[
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _kindCtrl,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Rodzaj (opcjonalnie)',
+                      hintText: 'np. Piła łańcuchowa',
+                      prefixIcon: Icon(Icons.category_outlined),
+                      helperText: 'Na kartę pracy. Puste — karta wpisze nazwę',
+                      helperMaxLines: 2,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _serialCtrl,

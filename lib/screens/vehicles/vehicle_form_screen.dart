@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/utils/polish_text.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
+import '../../services/pdf_output.dart';
 import '../../widgets/navigation.dart';
 
 class VehicleFormScreen extends ConsumerStatefulWidget {
@@ -50,6 +51,18 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
   static String _num(double? v) =>
       v == null ? '' : v.toString().replaceAll('.', ',');
 
+  /// Norma autopompy w l/min, jak na karcie drogowej — w bazie zostaje na
+  /// godzinę.
+  static String _perMinute(Vehicle v) =>
+      PdfOutput.number(v.pumpFuelPerMinute, decimals: 4);
+
+  /// Norma autopompy na godzinę z pola na minutę. Bez zmiany w polu zostaje
+  /// zapisana wartość: zaokrąglenie na ekranie nie może jej ruszyć.
+  double? _pumpPerHour([Vehicle? saved]) =>
+      saved != null && _pumpFuelCtrl.text.trim() == _perMinute(saved)
+          ? saved.pumpFuelPerHour
+          : Vehicle.perHour(_parseNum(_pumpFuelCtrl.text));
+
   static double? _parseNum(String s) =>
       double.tryParse(s.trim().replaceAll(',', '.'));
 
@@ -69,7 +82,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         _operationalCtrl.text = vehicle.operationalNumber;
         _fuelTypeCtrl.text = vehicle.fuelType;
         _fuelPer100Ctrl.text = _num(vehicle.fuelPer100Km);
-        _pumpFuelCtrl.text = _num(vehicle.pumpFuelPerHour);
+        _pumpFuelCtrl.text = _perMinute(vehicle);
         _idleFuelCtrl.text = _num(vehicle.idleFuelPerMinute);
         _startupFuelCtrl.text = _num(vehicle.startupFuelPerMonth);
         // Skoro pojazd ma już te dane, sekcja startuje rozwinięta —
@@ -113,7 +126,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         vehicle.operationalNumber = _operationalCtrl.text.trim();
         vehicle.fuelType = _fuelTypeCtrl.text.trim();
         vehicle.fuelPer100Km = _parseNum(_fuelPer100Ctrl.text);
-        vehicle.pumpFuelPerHour = _parseNum(_pumpFuelCtrl.text);
+        vehicle.pumpFuelPerHour = _pumpPerHour(vehicle);
         vehicle.idleFuelPerMinute = _parseNum(_idleFuelCtrl.text);
         vehicle.startupFuelPerMonth = _parseNum(_startupFuelCtrl.text);
         await ref.read(vehiclesProvider.notifier).update(vehicle);
@@ -130,7 +143,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         operationalNumber: _operationalCtrl.text.trim(),
         fuelType: _fuelTypeCtrl.text.trim(),
         fuelPer100Km: _parseNum(_fuelPer100Ctrl.text),
-        pumpFuelPerHour: _parseNum(_pumpFuelCtrl.text),
+        pumpFuelPerHour: _pumpPerHour(),
         idleFuelPerMinute: _parseNum(_idleFuelCtrl.text),
         startupFuelPerMonth: _parseNum(_startupFuelCtrl.text),
       );
@@ -159,7 +172,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                 controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Nazwa pojazdu',
-                  hintText: 'np. Mercedes Axor',
+                  hintText: 'np. Mercedes GCBA 5/42',
                   prefixIcon: Icon(Icons.fire_truck),
                 ),
                 textCapitalization: TextCapitalization.words,
@@ -222,7 +235,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         leading: const Icon(Icons.description_outlined),
         title: const Text('Dane do karty drogowej'),
         subtitle: const Text(
-          'Marka, model, numer rejestracyjny i normy zużycia paliwa',
+          'Marka, typ, rodzaj, numery i normy zużycia paliwa',
           style: TextStyle(fontSize: 12),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -233,20 +246,24 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
             style: TextStyle(fontSize: 12.5, height: 1.4),
           ),
           const SizedBox(height: 16),
+          // Napisy jak na karcie drogowej: „Typ" to model, „Rodzaj" — typ
+          // pożarniczy (Dawid, 22.12.2026).
           Row(children: [
             Expanded(child: _text(_makeCtrl, 'Marka', 'np. MITSUBISHI')),
             const SizedBox(width: 12),
-            Expanded(child: _text(_modelCtrl, 'Model', 'np. L200')),
+            Expanded(child: _text(_modelCtrl, 'Typ / model', 'np. TGM 320')),
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _text(_kindCtrl, 'Typ', 'np. GCBA, SLRt')),
+            Expanded(child: _text(_kindCtrl, 'Rodzaj', 'np. GCBA 5/42')),
             const SizedBox(width: 12),
             Expanded(child: _text(_plateCtrl, 'Nr rej.', 'np. GWE 2998X')),
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _text(_operationalCtrl, 'Numer operacyjny', '')),
+            Expanded(
+                child: _text(
+                    _operationalCtrl, 'Nr operacyjny', 'np. 559[G]46')),
             const SizedBox(width: 12),
             Expanded(child: _text(_fuelTypeCtrl, 'Rodzaj paliwa', 'ON / ET')),
           ]),
@@ -262,15 +279,18 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Z nich aplikacja wyliczy rozliczenie na dole karty.',
-            style: TextStyle(fontSize: 12.5),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Z nich aplikacja wyliczy rozliczenie na dole karty.',
+              style: TextStyle(fontSize: 12.5),
+            ),
           ),
           const SizedBox(height: 12),
           _text(_fuelPer100Ctrl, 'Na 100 km przebiegu (litry)', 'np. 9,5',
               number: true),
           const SizedBox(height: 12),
-          _text(_pumpFuelCtrl, 'Autopompa — na godzinę pracy (litry)', '',
+          _text(_pumpFuelCtrl, 'Autopompa — na minutę (litry)', 'np. 0,38',
               number: true),
           const SizedBox(height: 12),
           _text(_idleFuelCtrl, 'Praca na postoju — na minutę (litry)',

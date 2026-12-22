@@ -171,6 +171,9 @@ class SyncJson {
         'fuelPerHour': e.fuelPerHour,
         'brand': e.brand,
         'model': e.model,
+        // Tylko gdy jest — bez tego każde dawne urządzenie różniłoby się od
+        // serwera i poszłoby jeszcze raz.
+        if (e.kind.isNotEmpty) 'kind': e.kind,
         'serialNumber': e.serialNumber,
         'updatedAt': e.updatedAt?.toIso8601String(),
       };
@@ -184,6 +187,7 @@ class SyncJson {
         fuelPerHour: (j['fuelPerHour'] as num?)?.toDouble(),
         brand: j['brand'] as String? ?? '',
         model: j['model'] as String? ?? '',
+        kind: j['kind'] as String? ?? '',
         serialNumber: j['serialNumber'] as String? ?? '',
         updatedAt: stampOf(j),
       );

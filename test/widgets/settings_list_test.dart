@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -107,7 +108,8 @@ void main() {
     expect(
         find.text('dawid@gmail.com\nOstatnia synchronizacja: 5 min temu'),
         findsOneWidget);
-    expect(find.text('NETUM G5'), findsOneWidget);
+    expect(find.text('Liczba egzemplarzy, drukarka Bluetooth: NETUM G5'),
+        findsOneWidget);
     expect(find.text('Wersja 1.10.1 · Administrator'), findsOneWidget);
     // Treść kategorii jest na podstronach, nie na liście.
     expect(find.text('Zapisz ustawienia'), findsNothing);
@@ -125,7 +127,8 @@ void main() {
     await pumpList(tester, const SyncState());
     expect(find.text('OSP Kielno'), findsOneWidget);
     expect(find.text('Nie zalogowano'), findsOneWidget);
-    expect(find.text('Nie wybrano'), findsOneWidget);
+    expect(find.textContaining('drukarka Bluetooth: nie wybrano'),
+        findsOneWidget);
     expect(tile('Członkowie jednostki'), findsNothing);
   });
 
@@ -170,12 +173,64 @@ void main() {
     expect(find.text('Usuń jednostkę'), findsNothing);
     await back();
 
-    await open('Drukarka Bluetooth');
+    await open('Drukowanie');
+    expect(find.text('Liczba egzemplarzy'), findsOneWidget);
     expect(find.text('Wybierz drukarkę'), findsOneWidget);
     await back();
 
     await open('O aplikacji');
     expect(find.text('O APLIKACJI'), findsOneWidget);
+  });
+
+  testWidgets('liczba egzemplarzy: wyjazd domyślnie 1, przekazanie 2; każde '
+      'zmienia się osobno i zostaje w telefonie', (tester) async {
+    await pumpList(tester, adminInUnit);
+    await tester.tap(tile('Drukowanie'));
+    await tester.pumpAndSettle();
+    UnitConfig config() => ProviderScope.containerOf(
+            tester.element(find.byType(PrinterSettingsScreen)))
+        .read(unitConfigProvider);
+    expect([config().reportCopies, config().handoverCopies], [1, 2]);
+
+    final rows = find.byType(SegmentedButton<int>);
+    await tester.runAsync(() async {
+      await tester.tap(find.descendant(of: rows.first, matching: find.text('2')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect([config().reportCopies, config().handoverCopies], [2, 2]);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.descendant(of: rows.last, matching: find.text('1')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect([config().reportCopies, config().handoverCopies], [2, 1]);
+    final saved = DatabaseService();
+    expect([saved.getConfig().reportCopies, saved.getConfig().handoverCopies],
+        [2, 1]);
+    expect(saved.unitConfigEditedAt, isNull,
+        reason: 'ustawienie telefonu — nie idzie na serwer');
+  });
+
+  testWidgets('kilka wozów: domyślnie jedna karta, można wybrać osobne',
+      (tester) async {
+    await pumpList(tester, adminInUnit);
+    await tester.tap(tile('Drukowanie'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Wszystkie wozy na jednej karcie'),
+        findsOneWidget);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Osobne karty'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Każdy wóz ma swoją kartę'), findsOneWidget);
+    final saved = DatabaseService();
+    expect(saved.getConfig().separateCrewCards, isTrue);
+    expect(saved.unitConfigEditedAt, isNull,
+        reason: 'ustawienie telefonu — nie idzie na serwer');
   });
 
   testWidgets('strona członków bez uprawnień — tylko wyjaśnienie',
